@@ -1,0 +1,1107 @@
+html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Медный барон 3D — Большой район</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0b1120;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  #hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .pill {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #475569;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  #log {
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #475569;
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 12px;
+    text-align: center;
+    width: 90%;
+    max-width: 380px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  #crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #000;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #joystick-zone {
+    position: absolute;
+    bottom: 26px;
+    left: 22px;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    border: 2px solid rgba(255, 255, 255, 0.32);
+    z-index: 15;
+  }
+  #joystick-stick {
+    position: absolute;
+    top: 37px;
+    left: 37px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    pointer-events: none;
+  }
+  #right-controls {
+    position: absolute;
+    bottom: 26px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    z-index: 15;
+  }
+  button {
+    background: rgba(30, 41, 59, 0.94);
+    color: #fff;
+    border: 2px solid #64748b;
+    border-radius: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  button:active { transform: scale(0.94); }
+  button:disabled { opacity: 0.5; }
+  #btn-inv {
+    padding: 12px 16px;
+    font-size: 14px;
+    background: #334155;
+    border-color: #94a3b8;
+  }
+  #btn-action {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1.25;
+    background: #1d4ed8;
+    border: 3px solid #60a5fa;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 8px;
+  }
+  #btn-action.combat {
+    background: #b91c1c;
+    border-color: #f87171;
+  }
+  .modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.92);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 30;
+  }
+  .panel-box {
+    background: #1e293b;
+    border: 2px solid #475569;
+    border-radius: 18px;
+    padding: 18px;
+    max-width: 340px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel-item {
+    background: #0f172a;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .panel-item button {
+    padding: 10px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .btn-eat { background: #15803d; border-color: #4ade80; }
+  .btn-smoke { background: #a16207; border-color: #facc15; }
+  .btn-buy { background: #1d4ed8; border-color: #60a5fa; }
+  .btn-close { background: #475569; border-color: #94a3b8; padding: 11px; font-size: 14px; }
+</style>
+<script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+<div id="hud">
+  <div class="pill">❤️ <span id="hp">100</span></div>
+  <div class="pill">💰 <span id="money">0</span> / 5000 ₽</div>
+  <div class="pill">🔌 <span id="copper">0</span> кг</div>
+  <div class="pill" id="luck-pill" style="display:none;color:#fde047;border-color:#facc15;">🍀 Удача +20% (<span id="luck-timer">0</span>с)</div>
+</div>
+
+<div id="log">Свайпай по экрану для обзора. Исследуй дворы и улицы — на районе 12 баков!</div>
+<div id="crosshair"></div>
+
+<div id="joystick-zone">
+  <div id="joystick-stick"></div>
+</div>
+
+<div id="right-controls">
+  <button id="btn-inv">🎒 Инвентарь (<span id="inv-count">1</span>)</button>
+  <button id="btn-action">🔍 Обыск /<br>🦶 Пинок</button>
+</div>
+
+<!-- Инвентарь -->
+<div id="inv-modal" class="modal">
+  <div class="panel-box">
+    <h3 style="margin:0;">🎒 Рюкзак</h3>
+    <div class="panel-item">
+      <b>🥫 Еда с помойки (<span id="inv-food">1</span> шт.)</b>
+      <span style="font-size:12px;color:#94a3b8;">Восстанавливает +25 HP. Откат между приёмами: 20 сек.</span>
+      <button id="btn-eat" class="btn-eat" onclick="eat()">Поесть (+25 HP)</button>
+    </div>
+    <div class="panel-item">
+      <b>🚬 Сигареты (<span id="inv-cigs">0</span> шт.)</b>
+      <span style="font-size:12px;color:#94a3b8;">Отнимает 5 HP, но даёт +20% к шансу меди и -20% к нападениям на 40 сек.</span>
+      <button id="btn-smoke" class="btn-smoke" onclick="smoke()">Покурить (-5 HP)</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;">
+      Снаряжение: <b id="inv-boots-status" style="color:#fff;">Обычные кеды</b>
+    </div>
+    <button class="btn-close" onclick="closeModals()">Закрыть рюкзак</button>
+  </div>
+</div>
+
+<!-- Лавка -->
+<div id="shop-modal" class="modal">
+  <div class="panel-box">
+    <h3 style="margin:0;">🏪 Лавка на районе</h3>
+    <div class="panel-item">
+      <b>🥾 Армейские берцы — 2000 ₽</b>
+      <span style="font-size:12px;color:#94a3b8;">Увеличивают скорость бега и урон пинка вдвое</span>
+      <button id="buy-boots" class="btn-buy" onclick="buyBoots()">Купить берцы (2000 ₽)</button>
+    </div>
+    <div class="panel-item">
+      <b>🚬 Пачка сигарет (5 шт.) — 500 ₽</b>
+      <span style="font-size:12px;color:#94a3b8;">Добавляет 5 сигарет в рюкзак</span>
+      <button class="btn-smoke" onclick="buyCigs()">Купить пачку (500 ₽)</button>
+    </div>
+    <button class="btn-close" onclick="closeModals()">Выйти из лавки</button>
+  </div>
+</div>
+
+<!-- Конец игры -->
+<div id="end-modal" class="modal">
+  <h1 id="end-title">Победа!</h1>
+  <p id="end-text" style="color:#cbd5e1;max-width:320px;"></p>
+  <button class="btn-buy" style="padding:14px 28px;font-size:16px;" onclick="restart()">Играть заново</button>
+</div>
+
+<script>
+const MAP_HALF = 110;
+const PLAYER_R = 0.9;
+let state = {};
+let dumpsters = [];
+let enemies = [];
+let colliders = [];
+
+const input = { mx: 0, mz: 0 };
+const keys = {};
+
+// Инициализация Three.js
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x162238);
+scene.fog = new THREE.FogExp2(0x162238, 0.0085);
+
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.2, 220);
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Освещение
+const ambientLight = new THREE.AmbientLight(0x8fa8c8, 0.85);
+scene.add(ambientLight);
+
+const dirLight = new THREE.DirectionalLight(0xffedd5, 0.85);
+dirLight.position.set(50, 90, 40);
+scene.add(dirLight);
+
+// Генератор пиксельных текстур
+function createPixelTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  drawFn(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  if (repeatX > 1 || repeatY > 1) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+  }
+  return tex;
+}
+
+// Набор текстур района
+const texAsphalt = createPixelTex(32, 32, (ctx, w, h) => {
+  ctx.fillStyle = '#262b34';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 180; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? '#1e222a' : '#323844';
+    ctx.fillRect(Math.floor(Math.random()*w), Math.floor(Math.random()*h), 1, 1);
+  }
+}, 40, 40);
+
+const texSidewalk = createPixelTex(16, 16, (ctx, w, h) => {
+  ctx.fillStyle = '#525b68';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#3e4550';
+  ctx.fillRect(0, 0, w, 1);
+  ctx.fillRect(0, 8, w, 1);
+  ctx.fillRect(0, 0, 1, h);
+  ctx.fillRect(8, 0, 1, h);
+  ctx.fillStyle = '#646f7e';
+  ctx.fillRect(2, 2, 2, 2);
+  ctx.fillRect(10, 10, 2, 2);
+}, 14, 14);
+
+const texGrass = createPixelTex(16, 16, (ctx, w, h) => {
+  ctx.fillStyle = '#23422a';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = Math.random() > 0.4 ? '#2d5436' : '#19301e';
+    ctx.fillRect(Math.floor(Math.random()*w), Math.floor(Math.random()*h), 1, 2);
+  }
+}, 12, 12);
+
+const texPanelWall = createPixelTex(32, 64, (ctx, w, h) => {
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(0, 0, w, h);
+  // Швы панелей
+  ctx.fillStyle = '#334155';
+Используйте код с осторожностью.
+for (let y = 0; y < h; y += 16) ctx.fillRect(0, y, w, 1);
+for (let x = 0; x < w; x += 16) ctx.fillRect(x, 0, 1, h);
+// Пиксельный шум бетона
+for (let i = 0; i < 150; i++) {
+ctx.fillStyle = Math.random() > 0.5 ? '#526278' : '#3c4859';
+ctx.fillRect(Math.floor(Math.random()*w), Math.floor(Math.random()*h), 1, 1);
+}
+// Окна (2 колонки, 4 этажа)
+for (let row = 0; row < 4; row++) {
+for (let col = 0; col < 2; col++) {
+const wx = 4 + col * 16;
+const wy = 4 + row * 16;
+ctx.fillStyle = '#1e293b';
+ctx.fillRect(wx - 1, wy - 1, 10, 10);
+const lit = ((row * 3 + col * 7) % 3 === 0);
+ctx.fillStyle = lit ? '#fde047' : '#0f172a';
+ctx.fillRect(wx, wy, 8, 8);
+// Рама окна
+ctx.fillStyle = '#64748b';
+ctx.fillRect(wx + 3, wy, 1, 8);
+ctx.fillRect(wx, wy + 3, 8, 1);
+}
+}
+}, 3, 2);
+const texBrickShop = createPixelTex(16, 16, (ctx, w, h) => {
+ctx.fillStyle = '#7c2d12';
+ctx.fillRect(0, 0, w, h);
+ctx.fillStyle = '#9a3412';
+for (let y = 0; y < h; y += 4) {
+const off = (y % 8 === 0) ? 0 : 4;
+for (let x = off; x < w; x += 8) {
+ctx.fillRect(x, y, 7, 3);
+}
+}
+}, 4, 2);
+const texRustGarage = createPixelTex(16, 16, (ctx, w, h) => {
+ctx.fillStyle = '#3f4a59';
+ctx.fillRect(0, 0, w, h);
+ctx.fillStyle = '#2c3540';
+for (let x = 0; x < w; x += 2) ctx.fillRect(x, 0, 1, h);
+// Ржавчина
+ctx.fillStyle = '#78350f';
+ctx.fillRect(2, 11, 5, 4);
+ctx.fillRect(10, 9, 4, 5);
+}, 2, 1);
+const texDumpsterReady = createPixelTex(16, 16, (ctx, w, h) => {
+ctx.fillStyle = '#15803d';
+ctx.fillRect(0, 0, w, h);
+ctx.fillStyle = '#166534';
+ctx.fillRect(0, 0, w, 2);
+ctx.fillRect(0, 14, w, 2);
+ctx.fillRect(4, 2, 1, 12);
+ctx.fillRect(11, 2, 1, 12);
+ctx.fillStyle = '#22c55e';
+ctx.fillRect(2, 4, 2, 8);
+});
+const texDumpsterEmpty = createPixelTex(16, 16, (ctx, w, h) => {
+ctx.fillStyle = '#475569';
+ctx.fillRect(0, 0, w, h);
+ctx.fillStyle = '#334155';
+ctx.fillRect(4, 2, 1, 12);
+ctx.fillRect(11, 2, 1, 12);
+});
+// 3D таблички над объектами
+function makeSignSprite(title, subtitle, bgCol, borderCol) {
+const c = document.createElement('canvas');
+c.width = 512;
+c.height = 128;
+const ctx = c.getContext('2d');
+ctx.fillStyle = bgCol || 'rgba(15, 23, 42, 0.9)';
+ctx.fillRect(10, 10, 492, 108);
+ctx.strokeStyle = borderCol || '#94a3b8';
+ctx.lineWidth = 6;
+ctx.strokeRect(10, 10, 492, 108);
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 34px sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText(title, 256, subtitle ? 56 : 74);
+if (subtitle) {
+ctx.fillStyle = '#fde047';
+ctx.font = 'bold 24px sans-serif';
+ctx.fillText(subtitle, 256, 94);
+}
+const tex = new THREE.CanvasTexture(c);
+const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+const sp = new THREE.Sprite(mat);
+sp.scale.set(6.5, 1.65, 1);
+return sp;
+}
+function logMsg(t) {
+document.getElementById('log').textContent = t;
+}
+function closeModals() {
+document.getElementById('inv-modal').style.display = 'none';
+document.getElementById('shop-modal').style.display = 'none';
+}
+function addCollider(x, z, w, d) {
+colliders.push({ x, z, hw: w / 2, hd: d / 2 });
+}
+function addBoxMesh(x, y, z, w, h, d, mat, solid = true) {
+const geo = new THREE.BoxGeometry(w, h, d);
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.set(x, y + h / 2, z);
+scene.add(mesh);
+if (solid) addCollider(x, z, w, d);
+return mesh;
+}
+function addStreetLamp(x, z) {
+const poleMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+addBoxMesh(x, 0, z, 0.3, 6.2, 0.3, poleMat, true);
+addBoxMesh(x + 0.6, 5.9, z, 1.4, 0.25, 0.35, poleMat, false);
+addBoxMesh(x + 1.0, 5.75, z, 0.5, 0.2, 0.3, bulbMat, false);
+}
+function addTree(x, z) {
+const trunkMat = new THREE.MeshLambertMaterial({ color: 0x451a03 });
+const leavesMat = new THREE.MeshLambertMaterial({ color: 0x166534 });
+addBoxMesh(x, 0, z, 0.6, 3.2, 0.6, trunkMat, true);
+addBoxMesh(x, 3.0, z, 3.4, 2.8, 3.4, leavesMat, false);
+addBoxMesh(x, 5.5, z, 2.2, 1.8, 2.2, leavesMat, false);
+}
+function addBench(x, z, rotY = 0) {
+const g = new THREE.Group();
+const wood = new THREE.MeshLambertMaterial({ color: 0x92400e });
+const iron = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.15, 0.7), wood);
+seat.position.y = 0.55;
+const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.12), wood);
+back.position.set(0, 0.9, -0.3);
+const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.55, 0.65), iron);
+leg1.position.set(-1.0, 0.27, 0);
+const leg2 = leg1.clone();
+leg2.position.x = 1.0;
+g.add(seat, back, leg1, leg2);
+g.position.set(x, 0, z);
+g.rotation.y = rotY;
+scene.add(g);
+addCollider(x, z, rotY ? 0.8 : 2.4, rotY ? 2.4 : 0.8);
+}
+function buildWorld() {
+colliders = [];
+dumpsters = [];
+// Главный асфальт на весь район (220x220)
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(MAP_HALF * 2, MAP_HALF * 2),
+new THREE.MeshLambertMaterial({ map: texAsphalt })
+);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+// Дорожная разметка на центральном проспекте (Z=0) и поперечных улицах (X=-55, X=55)
+const stripeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+for (let x = -104; x <= 104; x += 8) {
+if (Math.abs(x + 55) < 6 || Math.abs(x - 55) < 6) continue;
+const s = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.35), stripeMat);
+s.rotation.x = -Math.PI / 2;
+s.position.set(x, 0.02, 0);
+scene.add(s);
+}
+for (let z = -104; z <= 104; z += 8) {
+if (Math.abs(z) < 6) continue;
+[-55, 55].forEach(ux => {
+const s = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 4), stripeMat);
+s.rotation.x = -Math.PI / 2;
+s.position.set(ux, 0.02, z);
+scene.add(s);
+});
+}
+// 4 больших жилых квартала с тротуарами и газонами во дворах
+const yardMat = new THREE.MeshLambertMaterial({ map: texSidewalk });
+const lawnMat = new THREE.MeshLambertMaterial({ map: texGrass });
+const quarters = [
+{ cx: -55, cz: -55 }, // Северо-западный двор
+{ cx: 55,  cz: -55 }, // Северо-восточный двор
+{ cx: -55, cz: 55 },  // Юго-западный двор
+{ cx: 55,  cz: 55 }   // Юго-восточный двор
+];
+quarters.forEach((q, idx) => {
+// Тротуарная платформа квартала
+const plat = new THREE.Mesh(new THREE.BoxGeometry(74, 0.18, 74), yardMat);
+plat.position.set(q.cx, 0.09, q.cz);
+scene.add(plat);
+// Зелёный газон в центре каждого двора
+const lawn = new THREE.Mesh(new THREE.BoxGeometry(28, 0.22, 28), lawnMat);
+lawn.position.set(q.cx, 0.11, q.cz);
+scene.add(lawn);
+// Деревья и скамейки во дворе
+addTree(q.cx - 10, q.cz - 10);
+addTree(q.cx + 10, q.cz + 10);
+addBench(q.cx, q.cz - 15, 0);
+addBench(q.cx, q.cz + 15, Math.PI);
+});
+// Центральная площадь (вокруг спавна)
+const centerPlat = new THREE.Mesh(new THREE.BoxGeometry(34, 0.16, 26), yardMat);
+centerPlat.position.set(0, 0.08, -18);
+scene.add(centerPlat);
+// Жилые панельные дома (8 штук образуют реальные дворы-колодцы с проездами)
+const wallMat = new THREE.MeshLambertMaterial({ map: texPanelWall });
+const roofMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+const houseMats = [wallMat, wallMat, roofMat, roofMat, wallMat, wallMat];
+const houses = [
+// Северо-западный двор
+{ x: -55, z: -82, w: 36, d: 14, h: 18 },
+{ x: -82, z: -48, w: 14, d: 34, h: 16 },
+// Северо-восточный двор
+{ x: 55,  z: -82, w: 36, d: 14, h: 20 },
+{ x: 82,  z: -48, w: 14, d: 34, h: 17 },
+// Юго-западный двор
+{ x: -55, z: 82,  w: 36, d: 14, h: 16 },
+{ x: -82, z: 48,  w: 14, d: 34, h: 19 },
+// Юго-восточный двор
+{ x: 55,  z: 82,  w: 36, d: 14, h: 18 },
+{ x: 82,  z: 48,  w: 14, d: 34, h: 16 }
+];
+houses.forEach(h => {
+addBoxMesh(h.x, 0, h.z, h.w, h.h, h.d, houseMats, true);
+});
+// Гаражные кооперативы на окраинах (север и юг)
+const garageMat = new THREE.MeshLambertMaterial({ map: texRustGarage });
+for (let gx = -18; gx <= 18; gx += 6) {
+addBoxMesh(gx, 0, -98, 5.4, 3.2, 7.5, garageMat, true);
+addBoxMesh(gx, 0, 98,  5.4, 3.2, 7.5, garageMat, true);
+}
+// Детская площадка в северо-западном дворе (песочница и горка)
+addBoxMesh(-55, 0.2, -55, 6, 0.4, 6, new THREE.MeshLambertMaterial({ color: 0xd97706 }), false);
+addBoxMesh(-55, 0.25, -55, 5.2, 0.42, 5.2, new THREE.MeshLambertMaterial({ color: 0xfde047 }), false);
+// Металлоприёмка (X: -10, Z: -18)
+const yardBuildingMat = new THREE.MeshLambertMaterial({ map: texBrickShop });
+addBoxMesh(-10, 0, -18, 8, 4.8, 6.5, yardBuildingMat, true);
+addBoxMesh(-10, 4.8, -18, 8.8, 0.4, 7.3, new THREE.MeshLambertMaterial({ color: 0xd97706 }), false);
+const yardSign = makeSignSprite('ПРИЁМ МЕТАЛЛА', '200 ₽/кг • Нажми Обыск', 'rgba(120, 53, 15, 0.92)', '#f59e0b');
+yardSign.position.set(-10, 6.6, -18);
+scene.add(yardSign);
+// Лавка магазина (X: 10, Z: -18)
+addBoxMesh(10, 0, -18, 8, 4.6, 6.5, new THREE.MeshLambertMaterial({ color: 0x1e40af }), true);
+addBoxMesh(10, 4.6, -18, 8.8, 0.4, 7.3, new THREE.MeshLambertMaterial({ color: 0x3b82f6 }), false);
+const shopSign = makeSignSprite('ЛАВКА НА РАЙОНЕ', 'Берцы и сигареты', 'rgba(30, 58, 138, 0.92)', '#60a5fa');
+shopSign.position.set(10, 6.4, -18);
+scene.add(shopSign);
+// Забор по периметру района
+const fenceMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+addBoxMesh(0, 0, -MAP_HALF, MAP_HALF * 2, 3.5, 1, fenceMat, false);
+addBoxMesh(0, 0, MAP_HALF,  MAP_HALF * 2, 3.5, 1, fenceMat, false);
+addBoxMesh(-MAP_HALF, 0, 0, 1, 3.5, MAP_HALF * 2, fenceMat, false);
+addBoxMesh(MAP_HALF,  0, 0, 1, 3.5, MAP_HALF * 2, fenceMat, false);
+// Уличные фонари вдоль дорог
+[-80, -30, 30, 80].forEach(lx => {
+addStreetLamp(lx, -7.5);
+addStreetLamp(lx, 7.5);
+});
+// 12 мусорных баков (по дворам, за домами и у гаражей)
+const dCoords = [
+// Во дворах
+{ x: -34, z: -68 }, { x: -72, z: -72 },
+{ x: 34,  z: -68 }, { x: 72,  z: -72 },
+{ x: -34, z: 68 },  { x: -72, z: 72 },
+{ x: 34,  z: 68 },  { x: 72,  z: 72 },
+// В закоулках и у гаражей
+{ x: -24, z: -98 }, { x: 24,  z: -98 },
+{ x: -24, z: 98 },  { x: 24,  z: 98 }
+];
+const matReady = new THREE.MeshLambertMaterial({ map: texDumpsterReady });
+const matLidReady = new THREE.MeshLambertMaterial({ color: 0x22c55e });
+dCoords.forEach((p, i) => {
+const group = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.4, 2.0), matReady);
+body.position.y = 1.0;
+const lid = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.28, 2.25), matLidReady);
+lid.position.y = 1.84;
+group.add(body, lid);
+group.position.set(p.x, 0, p.z);
+scene.add(group);
+addCollider(p.x, p.z, 3.0, 2.0);
+const sign = makeSignSprite('МУСОРНЫЙ БАК', 'Есть шанс найти медь', 'rgba(20, 83, 45, 0.9)', '#4ade80');
+sign.position.set(p.x, 3.1, p.z);
+scene.add(sign);
+dumpsters.push({
+id: i + 1,
+x: p.x,
+z: p.z,
+cd: 0,
+bodyMesh: body,
+lidMesh: lid,
+sign: sign
+});
+});
+}
+function updateDumpsterVisual(d) {
+const ready = d.cd <= 0;
+d.bodyMesh.material.map = ready ? texDumpsterReady : texDumpsterEmpty;
+d.bodyMesh.material.needsUpdate = true;
+d.lidMesh.material.color.setHex(ready ? 0x22c55e : 0x64748b);
+const c = d.sign.material.map.image.getContext('2d');
+c.clearRect(0, 0, 512, 128);
+c.fillStyle = ready ? 'rgba(20, 83, 45, 0.9)' : 'rgba(30, 41, 59, 0.85)';
+c.fillRect(10, 10, 492, 108);
+c.strokeStyle = ready ? '#4ade80' : '#64748b';
+c.lineWidth = 6;
+c.strokeRect(10, 10, 492, 108);
+c.fillStyle = '#fff';
+c.font = 'bold 34px sans-serif';
+c.textAlign = 'center';
+c.fillText(ready ? 'МУСОРНЫЙ БАК' : 'ПУСТО (' + Math.ceil(d.cd) + 'с)', 256, ready ? 56 : 74);
+if (ready) {
+c.fillStyle = '#fde047';
+c.font = 'bold 24px sans-serif';
+c.fillText('Шанс меди: ' + (state.luck > 0 ? '40%' : '20%'), 256, 94);
+}
+d.sign.material.map.needsUpdate = true;
+}
+function createEnemyMesh(isDog) {
+const g = new THREE.Group();
+if (isDog) {
+const fur = new THREE.MeshLambertMaterial({ color: 0x78350f });
+const dark = new THREE.MeshLambertMaterial({ color: 0x451a03 });
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 1.3), fur);
+body.position.y = 0.7;
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.55), dark);
+head.position.set(0, 1.0, 0.7);
+g.add(body, head);
+} else {
+const pants = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+const jacket = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+const skin = new THREE.MeshLambertMaterial({ color: 0xfed7aa });
+const legs = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.9, 0.4), pants);
+legs.position.y = 0.45;
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.95, 0.48), jacket);
+torso.position.y = 1.37;
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skin);
+head.position.y = 2.08;
+g.add(legs, torso, head);
+}
+const sign = makeSignSprite(isDog ? '🐕 Собака' : '🥊 Конкурент', 'HP', 'rgba(127, 29, 29, 0.9)', '#f87171');
+sign.position.y = isDog ? 1.9 : 2.9;
+g.add(sign);
+scene.add(g);
+return { group: g, sign: sign };
+}
+function restart() {
+document.getElementById('end-modal').style.display = 'none';
+closeModals();
+enemies.forEach(e => scene.remove(e.mesh.group));
+enemies = [];
+dumpsters.forEach(d => {
+d.cd = 0;
+updateDumpsterVisual(d);
+});
+state = {
+over: false,
+x: 0,
+z: -4,
+yaw: 0,
+hp: 100,
+money: 0,
+copper: 0,
+food: 1,
+cigs: 0,
+boots: false,
+luck: 0,
+kickCd: 0,
+eatCd: 0,
+bobTimer: 0
+};
+document.getElementById('buy-boots').disabled = false;
+document.getElementById('buy-boots').textContent = 'Купить берцы (2000 ₽)';
+logMsg('Прямо перед тобой приёмка и лавка. По дворам и гаражам — 12 баков!');
+}
+function checkCollision(nx, nz, radius) {
+if (Math.abs(nx) > MAP_HALF - radius - 1 || Math.abs(nz) > MAP_HALF - radius - 1) return true;
+for (let i = 0; i < colliders.length; i++) {
+const c = colliders[i];
+const closestX = Math.max(c.x - c.hw, Math.min(nx, c.x + c.hw));
+const closestZ = Math.max(c.z - c.hd, Math.min(nz, c.z + c.hd));
+const dx = nx - closestX;
+const dz = nz - closestZ;
+if ((dx * dx + dz * dz) < (radius * radius)) return true;
+}
+return false;
+}
+function spawnEnemy(bx, bz) {
+const isDog = Math.random() < 0.5;
+let sx = bx, sz = bz;
+for (let attempt = 0; attempt < 16; attempt++) {
+const ang = Math.random() * Math.PI * 2;
+const tx = bx + Math.cos(ang) * 4.5;
+const tz = bz + Math.sin(ang) * 4.5;
+if (!checkCollision(tx, tz, 0.7)) {
+sx = tx;
+sz = tz;
+break;
+}
+}
+const mesh = createEnemyMesh(isDog);
+mesh.group.position.set(sx, 0, sz);
+const e = {
+isDog: isDog,
+name: isDog ? 'Бродячая собака' : 'Конкурент',
+x: sx,
+z: sz,
+hp: isDog ? 40 : 60,
+maxHp: isDog ? 40 : 60,
+minD: isDog ? 8 : 10,
+maxD: isDog ? 12 : 15,
+speed: isDog ? 7.8 : 5.6,
+atkCd: 1.0,
+mesh: mesh
+};
+updateEnemySign(e);
+enemies.push(e);
+logMsg('⚠️ Засада! Напал: ' + e.name + '!');
+}
+function updateEnemySign(e) {
+const c = e.mesh.sign.material.map.image.getContext('2d');
+c.clearRect(0, 0, 512, 128);
+c.fillStyle = 'rgba(127, 29, 29, 0.9)';
+c.fillRect(10, 10, 492, 108);
+c.strokeStyle = '#f87171';
+c.lineWidth = 6;
+c.strokeRect(10, 10, 492, 108);
+c.fillStyle = '#fff';
+c.font = 'bold 34px sans-serif';
+c.textAlign = 'center';
+c.fillText((e.isDog ? '🐕 ' : '🥊 ') + e.name, 256, 56);
+c.fillStyle = '#fde047';
+c.font = 'bold 26px sans-serif';
+c.fillText(e.hp + ' / ' + e.maxHp + ' HP', 256, 94);
+e.mesh.sign.material.map.needsUpdate = true;
+}
+function primaryAction() {
+if (state.over) return;
+const fx = -Math.sin(state.yaw);
+const fz = -Math.cos(state.yaw);
+// 1. Удар по врагу перед собой
+let targetEnemyIdx = -1;
+let minEnemyDist = 5.4;
+for (let i = 0; i < enemies.length; i++) {
+const e = enemies[i];
+const dx = e.x - state.x;
+const dz = e.z - state.z;
+const dist = Math.hypot(dx, dz);
+if (dist < minEnemyDist) {
+const dot = (dx * fx + dz * fz) / (dist || 1);
+if (dot > 0.25) {
+minEnemyDist = dist;
+targetEnemyIdx = i;
+}
+}
+}
+if (targetEnemyIdx !== -1) {
+if (state.kickCd > 0) return;
+state.kickCd = 0.9;
+const e = enemies[targetEnemyIdx];
+const base = state.boots ? 24 : 12;
+const dmg = base + Math.floor(Math.random() * 7);
+e.hp -= dmg;
+const pushX = e.x + fx * 2.2;
+const pushZ = e.z + fz * 2.2;
+if (!checkCollision(pushX, pushZ, 0.7)) {
+e.x = pushX;
+e.z = pushZ;
+}
+if (e.hp <= 0) {
+logMsg('💥 ' + e.name + ' повержен!');
+scene.remove(e.mesh.group);
+enemies.splice(targetEnemyIdx, 1);
+} else {
+updateEnemySign(e);
+logMsg('🦶 Пинок по (' + e.name + '): -' + dmg + ' HP!');
+}
+return;
+}
+// 2. Металлоприёмка (-10, -18)
+if (Math.hypot(state.x - (-10), state.z - (-18)) < 8.5) {
+if (state.copper > 0) {
+const cash = state.copper * 200;
+state.money += cash;
+logMsg('💰 Сдано ' + state.copper + ' кг меди за ' + cash + ' ₽!');
+state.copper = 0;
+if (state.money >= 5000) {
+endGame(true, 'Победа!', 'Ты накопил ' + state.money + ' ₽ и стал Медным бароном!');
+}
+} else {
+logMsg('Приёмка: «Медь по 200 ₽/кг. Ищи в зелёных баках во дворах!»');
+}
+return;
+}
+// 3. Лавка магазина (10, -18)
+if (Math.hypot(state.x - 10, state.z - (-18)) < 8.5) {
+document.getElementById('shop-modal').style.display = 'flex';
+return;
+}
+// 4. Мусорные баки
+const d = dumpsters.find(item => Math.hypot(state.x - item.x, state.z - item.z) < 5.6);
+if (d) {
+if (d.cd > 0) {
+logMsg('⏳ Бак пуст! Подожди ещё ' + Math.ceil(d.cd) + ' сек.');
+return;
+}
+d.cd = 30;
+updateDumpsterVisual(d);
+const bonus = state.luck > 0 ? 0.20 : 0;
+const found = [];
+if (Math.random() < 0.20 + bonus) {
+state.copper += 1;
+found.push('+1 кг меди 🔌');
+}
+if (Math.random() < 0.55) {
+state.food += 1;
+found.push('+1 еда 🥫');
+}
+logMsg(found.length ? 'Найдено: ' + found.join(' и ') : 'В баке один мусор...');
+if (Math.random() < Math.max(0.05, 0.50 - bonus)) {
+spawnEnemy(d.x, d.z);
+}
+return;
+}
+if (state.kickCd <= 0) {
+state.kickCd = 0.8;
+logMsg('Подойди ближе к баку, приёмке или врагу.');
+}
+}
+function eat() {
+if (state.over || state.eatCd > 0 || state.food <= 0 || state.hp >= 100) return;
+state.food -= 1;
+state.hp = Math.min(100, state.hp + 25);
+state.eatCd = 20.0;
+logMsg('🥫 Ты поел и восстановил +25 HP!');
+updateUI();
+}
+function smoke() {
+if (state.over || state.cigs <= 0 || state.hp <= 5) return;
+state.cigs -= 1;
+state.hp -= 5;
+state.luck = 40.0;
+logMsg('🚬 Перекур (-5 HP): удача +20% на 40 секунд!');
+updateUI();
+}
+function buyBoots() {
+if (state.boots || state.money < 2000) {
+logMsg('Нужно 2000 ₽ на берцы!');
+return;
+}
+state.money -= 2000;
+state.boots = true;
+document.getElementById('buy-boots').disabled = true;
+document.getElementById('buy-boots').textContent = 'Куплено';
+logMsg('🥾 Берцы куплены! Скорость и урон пинка увеличены!');
+updateUI();
+}
+function buyCigs() {
+if (state.money < 500) {
+logMsg('Нужно 500 ₽ на сигареты!');
+return;
+}
+state.money -= 500;
+state.cigs += 5;
+logMsg('🚬 Куплена пачка сигарет (+5 шт. в рюкзак)!');
+updateUI();
+}
+function endGame(win, title, text) {
+state.over = true;
+closeModals();
+document.getElementById('end-title').textContent = title;
+document.getElementById('end-title').style.color = win ? '#4ade80' : '#f87171';
+document.getElementById('end-text').textContent = text;
+document.getElementById('end-modal').style.display = 'flex';
+}
+// Джойстик
+const jz = document.getElementById('joystick-zone');
+const js = document.getElementById('joystick-stick');
+let joyId = null;
+function moveJoy(cx, cy) {
+const r = jz.getBoundingClientRect();
+let dx = cx - (r.left + r.width / 2);
+let dy = cy - (r.top + r.height / 2);
+const d = Math.hypot(dx, dy);
+if (d > 38) {
+dx = (dx / d) * 38;
+dy = (dy / d) * 38;
+}
+js.style.transform = translate(${dx}px, ${dy}px);
+input.mx = dx / 38;
+input.mz = dy / 38;
+}
+function resetJoy() {
+joyId = null;
+js.style.transform = 'translate(0px, 0px)';
+input.mx = 0;
+input.mz = 0;
+}
+jz.addEventListener('touchstart', e => {
+e.preventDefault();
+const t = e.changedTouches[0];
+joyId = t.identifier;
+moveJoy(t.clientX, t.clientY);
+});
+jz.addEventListener('touchmove', e => {
+e.preventDefault();
+for (let t of e.changedTouches) if (t.identifier === joyId) moveJoy(t.clientX, t.clientY);
+});
+jz.addEventListener('touchend', e => {
+for (let t of e.changedTouches) if (t.identifier === joyId) resetJoy();
+});
+let mJoy = false;
+jz.addEventListener('mousedown', e => { mJoy = true; moveJoy(e.clientX, e.clientY); });
+window.addEventListener('mousemove', e => { if (mJoy) moveJoy(e.clientX, e.clientY); });
+window.addEventListener('mouseup', () => { if (mJoy) { mJoy = false; resetJoy(); } });
+// Поворот свайпом (инвертирован для естественного обзора в Three.js)
+let lookId = null, lastX = 0;
+renderer.domElement.addEventListener('touchstart', e => {
+const t = e.changedTouches[0];
+lookId = t.identifier;
+lastX = t.clientX;
+});
+renderer.domElement.addEventListener('touchmove', e => {
+for (let t of e.changedTouches) {
+if (t.identifier === lookId) {
+state.yaw -= (t.clientX - lastX) * 0.0075;
+lastX = t.clientX;
+}
+}
+});
+renderer.domElement.addEventListener('touchend', e => {
+for (let t of e.changedTouches) if (t.identifier === lookId) lookId = null;
+});
+let mLook = false, mLastX = 0;
+renderer.domElement.addEventListener('mousedown', e => { mLook = true; mLastX = e.clientX; });
+window.addEventListener('mousemove', e => {
+if (mLook) {
+state.yaw -= (e.clientX - mLastX) * 0.006;
+mLastX = e.clientX;
+}
+});
+window.addEventListener('mouseup', () => { mLook = false; });
+document.getElementById('btn-action').addEventListener('click', primaryAction);
+document.getElementById('btn-inv').addEventListener('click', () => {
+updateUI();
+document.getElementById('inv-modal').style.display = 'flex';
+});
+window.addEventListener('keydown', e => {
+keys[e.code] = true;
+if (e.code === 'KeyE' || e.code === 'Space') primaryAction();
+if (e.code === 'KeyI') document.getElementById('inv-modal').style.display = 'flex';
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+function updateUI() {
+document.getElementById('hp').textContent = state.hp;
+document.getElementById('money').textContent = state.money;
+document.getElementById('copper').textContent = state.copper;
+document.getElementById('inv-count').textContent = state.food + state.cigs;
+document.getElementById('inv-food').textContent = state.food;
+document.getElementById('inv-cigs').textContent = state.cigs;
+document.getElementById('inv-boots-status').textContent = state.boots ? '🥾 Армейские берцы' : '👟 Обычные кеды';
+const lp = document.getElementById('luck-pill');
+if (state.luck > 0) {
+lp.style.display = 'block';
+document.getElementById('luck-timer').textContent = Math.ceil(state.luck);
+} else {
+lp.style.display = 'none';
+}
+const be = document.getElementById('btn-eat');
+be.disabled = state.eatCd > 0 || state.food <= 0 || state.hp >= 100;
+be.textContent = state.eatCd > 0 ? 'Откат: ' + Math.ceil(state.eatCd) + ' сек.' : 'Поесть (+25 HP)';
+const bs = document.getElementById('btn-smoke');
+bs.disabled = state.cigs <= 0 || state.hp <= 5;
+bs.textContent = 'Покурить (-5 HP)';
+const actBtn = document.getElementById('btn-action');
+const nearEnemy = enemies.some(e => Math.hypot(e.x - state.x, e.z - state.z) < 5.5);
+if (nearEnemy) {
+actBtn.classList.add('combat');
+actBtn.innerHTML = '🦶 ПИНОК
+ВРАГУ!';
+} else {
+actBtn.classList.remove('combat');
+actBtn.innerHTML = '🔍 Обыск /
+🦶 Пинок';
+}
+}
+// Главный игровой цикл
+let lastTime = performance.now();
+function loop(now) {
+requestAnimationFrame(loop);
+const dt = Math.min(0.05, (now - lastTime) / 1000);
+lastTime = now;
+if (!state.over) {
+if (state.kickCd > 0) state.kickCd -= dt;
+if (state.eatCd > 0) state.eatCd -= dt;
+if (state.luck > 0) state.luck -= dt;
+dumpsters.forEach(d => {
+if (d.cd > 0) {
+const prev = Math.ceil(d.cd);
+d.cd = Math.max(0, d.cd - dt);
+if (Math.ceil(d.cd) !== prev) updateDumpsterVisual(d);
+}
+});
+// Управление с клавиатуры или джойстика
+let moveForward = -input.mz;
+let moveRight = input.mx;
+if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
+if (keys['KeyS'] || keys['ArrowDown']) moveForward -= 1;
+if (keys['KeyD'] || keys['ArrowRight']) moveRight += 1;
+if (keys['KeyA'] || keys['ArrowLeft']) moveRight -= 1;
+const len = Math.hypot(moveForward, moveRight);
+if (len > 0) {
+moveForward /= Math.max(1, len);
+moveRight /= Math.max(1, len);
+const speed = state.boots ? 14.5 : 8.5;
+const fx = -Math.sin(state.yaw);
+const fz = -Math.cos(state.yaw);
+const rx = Math.cos(state.yaw);
+const rz = -Math.sin(state.yaw);
+const vx = (fx * moveForward + rx * moveRight) * speed * dt;
+const vz = (fz * moveForward + rz * moveRight) * speed * dt;
+if (!checkCollision(state.x + vx, state.z, PLAYER_R)) state.x += vx;
+if (!checkCollision(state.x, state.z + vz, PLAYER_R)) state.z += vz;
+state.bobTimer += dt * (state.boots ? 14 : 10);
+}
+// ИИ врагов
+for (let i = 0; i < enemies.length; i++) {
+const e = enemies[i];
+const dx = state.x - e.x;
+const dz = state.z - e.z;
+const dist = Math.hypot(dx, dz);
+e.mesh.group.rotation.y = Math.atan2(dx, dz);
+if (dist > 1.8) {
+const vx = (dx / dist) * e.speed * dt;
+const vz = (dz / dist) * e.speed * dt;
+if (!checkCollision(e.x + vx, e.z, 0.65)) e.x += vx;
+if (!checkCollision(e.x, e.z + vz, 0.65)) e.z += vz;
+} else {
+e.atkCd -= dt;
+if (e.atkCd <= 0) {
+e.atkCd = 1.25;
+const dmg = e.minD + Math.floor(Math.random() * (e.maxD - e.minD + 1));
+state.hp = Math.max(0, state.hp - dmg);
+logMsg('🩸 ' + e.name + ' кусает/бьёт тебя: -' + dmg + ' HP!');
+if (state.hp <= 0) {
+endGame(false, 'Тебя вырубили!', 'Попробуй чаще лечиться едой и не лезь на толпу.');
+}
+}
+}
+e.mesh.group.position.set(e.x, 0, e.z);
+}
+// Обновление позиции камеры с лёгкой покачкой при ходьбе
+const bobOffset = len > 0 ? Math.sin(state.bobTimer) * 0.08 : 0;
+camera.position.set(state.x, 1.85 + bobOffset, state.z);
+camera.rotation.order = 'YXZ';
+camera.rotation.y = state.yaw;
+updateUI();
+}
+renderer.render(scene, camera);
+}
+buildWorld();
+restart();
+requestAnimationFrame(loop);
+
