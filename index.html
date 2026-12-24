@@ -864,33 +864,33 @@
     }
 
     .dialogue-box {
-      border: 1.2px solid var(--gold-dim);
-      border-radius: 8px;
-      background: rgba(18, 12, 7, 0.72);
-      padding: 12px;
+      border: 1.4px solid var(--gold-dim);
+      border-radius: 10px;
+      background: rgba(18, 12, 7, 0.8);
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-height: 150px;
-      max-height: 46vh;
+      gap: 12px;
+      min-height: 190px;
+      max-height: 54vh;
       overflow-y: auto;
     }
 
     .dialogue-entry {
-      border-left: 2.5px solid var(--gold);
-      padding-left: 10px;
-      font-size: 13.5px;
-      line-height: 1.5;
+      border-left: 3px solid var(--gold);
+      padding-left: 12px;
+      font-size: 14.5px;
+      line-height: 1.6;
       color: var(--text-main);
     }
 
     .dialogue-speaker {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--gold-bright);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       text-transform: uppercase;
-      letter-spacing: 0.35px;
+      letter-spacing: 0.4px;
     }
 
     /* SPELLS (mirrors Army aesthetic) */
@@ -918,27 +918,29 @@
 
     .modal-card {
       width: 100%;
-      max-width: 400px;
-      padding: 16px;
+      max-width: 460px;
+      min-height: 190px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .modal-title {
-      font-size: 16.5px;
+      font-size: 18px;
       font-weight: 700;
       color: var(--gold-bright);
       margin: 0;
+      line-height: 1.3;
     }
 
     .modal-text {
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 14.5px;
+      line-height: 1.62;
       color: var(--text-main);
       margin: 0;
       white-space: pre-line;
-      max-height: 55vh;
+      max-height: 62vh;
       overflow-y: auto;
     }
 
@@ -947,6 +949,19 @@
       gap: 8px;
       justify-content: flex-end;
       flex-wrap: wrap;
+    }
+
+    .modal-actions.menu-stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
+    }
+
+    .modal-actions.menu-stack .btn-medieval {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+      letter-spacing: 0.4px;
     }
 
     .toast {
@@ -1086,6 +1101,24 @@
     }
     .b-float.dmg { color: #fca5a5; }
     .b-float.heal { color: #86efac; }
+    .b-status-dots {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      display: flex;
+      gap: 3px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .b-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 0 4px rgba(0,0,0,0.65);
+    }
+    .b-status-dot.curse { background: #ef4444; }
+    .b-status-dot.bless { background: #3b82f6; }
     .b-cell.hit-flash {
       animation: bShake 0.25s ease;
     }
@@ -1512,7 +1545,7 @@
           ]
         ],
         cleric: [
-          [{ id: 'acolyte', name: 'Послушник', role: 'Церковь', hp: 68, atk: 12, def: 10, spd: 5, upkeep: 1, cost: 0, trait: 'Молитва', desc: 'Начальный служитель церкви и монастыря.' }],
+          [{ id: 'acolyte', name: 'Послушница', role: 'Церковь', hp: 68, atk: 12, def: 10, spd: 5, upkeep: 1, cost: 0, trait: 'Молитва', desc: 'Начальный служитель церкви и монастыря.' }],
           [
             { id: 'monk', name: 'Монах', role: 'Ближний бой', hp: 105, atk: 22, def: 15, spd: 6, upkeep: 1, cost: 130, trait: 'Смирение', desc: 'Крепкий воин монастырского ордена.' },
             { id: 'priest', name: 'Священник', role: 'Поддержка', hp: 86, atk: 16, def: 13, spd: 6, upkeep: 2, cost: 150, trait: 'Исцеление', desc: 'Лечит союзников и карает нежить.' }
@@ -1562,7 +1595,7 @@
           { treeKey: 'cavalry', icon: 'cavalry', name: 'Конный воин', price: 140 }
         ],
         church: [
-          { treeKey: 'cleric', icon: 'cleric', name: 'Послушник', price: 90 },
+          { treeKey: 'cleric', icon: 'cleric', name: 'Послушница', price: 90 },
           { treeKey: 'mage', icon: 'mage', name: 'Ученик / Маг', price: 130 }
         ],
         altar: [
@@ -1702,6 +1735,13 @@
         }
 
         const pois = [
+          // PLAYER'S OWN STARTING CASTLE (spawn point & Act I start)
+          {
+            id: 'castle_hero', kind: 'castle', name: 'Замок Старград', lord: 'Вы (Герой)', ownerFaction: 'player',
+            x: 11, y: 12, tiles: rectTiles(11, 12, 2, 2),
+            entrance: { x: 12, y: 13 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 0, visited: true,
+            desc: 'Ваш родовой замок у переправы. Надёжное убежище от врагов и место найма бойцов.'
+          },
           // CITY (12 tiles = 4x3)
           {
             id: 'city_capital', kind: 'city', name: 'Столица Вальдгорн', lord: 'Верховный князь Альбрехт', ownerFaction: 'feudal_blue',
@@ -1920,11 +1960,12 @@
           maxMana: 50,
           day: 1,
           hour: 8,
+          explored: [],
           hero: {
-            x: 13,
-            y: 14,
-            renderX: 13,
-            renderY: 14,
+            x: 12,
+            y: 13,
+            renderX: 12,
+            renderY: 13,
             facing: 1,
             path: [], // array of {x,y}
             pathProgress: 0,
@@ -1977,42 +2018,35 @@
           quests: [
             {
               id: 'q_act1',
-              chapter: 'Акт I',
+              chapter: 'Основная ветка',
               title: 'Тень над переправой',
-              summary: 'Выясните, почему неспокойно у каменного моста, соберите сведения и устраните угрозу тракту.',
+              summary: 'Узнайте, почему неспокойно у каменного моста, и остановите угрозу тракту.',
               completed: false,
               steps: [
                 {
                   id: 's_tavern',
                   kind: 'goal',
+                  received: true,
+                  completed: false,
                   title: 'Посетить таверну «У Очага»',
                   desc: 'Узнать последние слухи о пропавшем гонце',
                   poiId: 'tavern_sw',
-                  completed: false,
+                  unlocks: ['s_bandits'],
                   infoDialogue: [
                     { speaker: 'Трактирщик', text: 'Гонца из Белого Щита перехватила банда «Рваный клинок» прямо за мостом. Говорят, у них нашли странную грамоту из аббатства.' }
                   ]
                 },
                 {
-                  id: 's_village',
-                  kind: 'goal',
-                  title: 'Поговорить в деревне Старый Брод',
-                  desc: 'Узнать от старосты о следах нежити на западе',
-                  poiId: 'village_west',
-                  completed: false,
-                  infoDialogue: [
-                    { speaker: 'Староста Брода', text: 'Ночами с болот тянет пеплом. Наши пастухи боятся выходить к Алтарю — там снова бродит нежить.' }
-                  ]
-                },
-                {
                   id: 's_bandits',
                   kind: 'task',
+                  received: false,
+                  completed: false,
                   title: 'Разбить банду «Рваный клинок»',
                   desc: 'Уничтожить сюжетный отряд разбойников за каменным мостом',
                   targetActorId: 'bandit_blade',
                   rewardGold: 220,
                   rewardMana: 20,
-                  completed: false,
+                  unlocks: ['s_ruins'],
                   infoDialogue: [
                     { speaker: 'Герой', text: 'У главаря банды нашлась обугленная грамота: печать древнего аббатства светится по ночам. Нужно осмотреть руины.' }
                   ]
@@ -2020,10 +2054,12 @@
                 {
                   id: 's_ruins',
                   kind: 'goal',
+                  received: false,
+                  completed: false,
                   title: 'Осмотреть Руины старого аббатства',
                   desc: 'Найти следы печати на восточном берегу',
                   poiId: 'ruins_se',
-                  completed: false,
+                  unlocks: ['s_report'],
                   infoDialogue: [
                     { speaker: 'Маг отряда', text: 'Камень печати треснул. Эту грамоту необходимо срочно передать Барону Олдрику в Замок Белый Щит.' }
                   ]
@@ -2031,12 +2067,14 @@
                 {
                   id: 's_report',
                   kind: 'task',
+                  received: false,
+                  completed: false,
                   title: 'Передать донесение Барону Олдрику',
                   desc: 'Важный разговор в Замке Белый Щит на севере',
                   poiId: 'castle_north',
                   rewardGold: 180,
                   rewardMana: 20,
-                  completed: false,
+                  unlocks: ['s_undead'],
                   infoDialogue: [
                     { speaker: 'Барон Олдрик', text: 'Благодарю за грамоту. Теперь ясно: пока жив «Патруль пепла» у Алтаря, тракт не будет безопасен. Остановите их!' }
                   ]
@@ -2044,13 +2082,14 @@
                 {
                   id: 's_undead',
                   kind: 'task',
+                  received: false,
+                  completed: false,
                   title: 'Уничтожить «Патруль пепла»',
                   desc: 'Разбить сюжетный отряд нежити у Алтаря Пепла',
                   targetActorId: 'undead_ash',
                   rewardGold: 380,
                   rewardMana: 35,
                   isFinale: true,
-                  completed: false,
                   infoDialogue: [
                     { speaker: 'Маг отряда', text: 'Тёмная печать затихла! Переправа спасена, но на востоке всё ещё стоит Алый Орден.' }
                   ]
@@ -2058,7 +2097,85 @@
               ],
               dialogue: [
                 { speaker: 'Староста тракта', text: 'Каменный мост снова неспокоен. Гонец с севера пропал ещё на рассвете.' },
-                { speaker: 'Герой', text: 'Соберу сведения в таверне и деревне, а затем пробьюсь к разбойникам и аббатству.' }
+                { speaker: 'Герой', text: 'Начну с таверны «У Очага» — там всегда знают последние новости.' }
+              ]
+            },
+            {
+              id: 'q_road',
+              chapter: 'Торговая ветка',
+              title: 'Безопасный тракт',
+              summary: 'Помогите западной деревне справиться с разбойниками на дороге.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_village',
+                  kind: 'goal',
+                  received: true,
+                  completed: false,
+                  title: 'Поговорить в деревне Старый Брод',
+                  desc: 'Узнать у старосты о нападениях на обозы',
+                  poiId: 'village_west',
+                  unlocks: ['s_bandit_west'],
+                  infoDialogue: [
+                    { speaker: 'Староста Брода', text: 'К югу от нас засели «Разбойники с тракта». Если отгоните их, мы хорошо заплатим.' }
+                  ]
+                },
+                {
+                  id: 's_bandit_west',
+                  kind: 'task',
+                  received: false,
+                  completed: false,
+                  title: 'Разбить «Разбойников с тракта»',
+                  desc: 'Освободить западную дорогу возле Старого Брода',
+                  targetActorId: 'bandit_west',
+                  rewardGold: 140,
+                  rewardMana: 10,
+                  infoDialogue: [
+                    { speaker: 'Староста Брода', text: 'Дорога свободна! Купцы снова могут возить зерно.' }
+                  ]
+                }
+              ],
+              dialogue: [
+                { speaker: 'Путник', text: 'В Старом Броде ищут того, кто расчистит западный тракт.' }
+              ]
+            },
+            {
+              id: 'q_swamp',
+              chapter: 'Ветка веры',
+              title: 'Шёпот болот',
+              summary: 'Узнайте в Церкви Света о тревожных знамениях с южных болот.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_church',
+                  kind: 'goal',
+                  received: true,
+                  completed: false,
+                  title: 'Поговорить в Церкви Света',
+                  desc: 'Спросить настоятеля о болотной нежити',
+                  poiId: 'church_ne',
+                  unlocks: ['s_swamp_undead'],
+                  infoDialogue: [
+                    { speaker: 'Настоятель', text: 'С болот снова идут «Болотные мертвецы». Прошу, остановите их, пока они не дошли до деревень.' }
+                  ]
+                },
+                {
+                  id: 's_swamp_undead',
+                  kind: 'task',
+                  received: false,
+                  completed: false,
+                  title: 'Разогнать «Болотных мертвецов»',
+                  desc: 'Уничтожить нежить к юго-западу от перекрёстка',
+                  targetActorId: 'undead_swamp',
+                  rewardGold: 160,
+                  rewardMana: 20,
+                  infoDialogue: [
+                    { speaker: 'Настоятель', text: 'Благослови тебя свет! Края вздохнули спокойнее.' }
+                  ]
+                }
+              ],
+              dialogue: [
+                { speaker: 'Монах', text: 'Настоятель Церкви Света просил зайти, если пойдёшь на юг.' }
               ]
             }
           ],
@@ -2101,7 +2218,7 @@
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v13';
+      const SAVE_KEY = 'vremena_razdora_v15';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -2111,6 +2228,9 @@
             state = parsed;
             state.hero.moving = false;
             state.hero.path = [];
+            state.hero.followActorId = null;
+            state.hero.selectedActorId = null;
+            state.hero.selectedTarget = null;
             if (!Array.isArray(state.formation)) state.formation = [];
             while (state.formation.length < 8) state.formation.push(null);
             if (state.formation.length > 8) state.formation = state.formation.slice(0, 8);
@@ -2138,10 +2258,21 @@
         for (const q of (state.quests || [])) {
           if (q.completed || !Array.isArray(q.steps)) continue;
           for (const step of q.steps) {
-            if (step.completed || !matchFn(step, q)) continue;
+            if (step.completed || step.received === false || !matchFn(step, q)) continue;
             step.completed = true;
             if (Array.isArray(step.infoDialogue) && step.infoDialogue.length) {
               q.dialogue = (q.dialogue || []).concat(step.infoDialogue);
+            }
+            // Unlock next step(s) in this quest branch when this step is done!
+            const unlockedSteps = [];
+            if (Array.isArray(step.unlocks)) {
+              for (const uid of step.unlocks) {
+                const ns = q.steps.find(x => x.id === uid);
+                if (ns && !ns.received) {
+                  ns.received = true;
+                  unlockedSteps.push(ns);
+                }
+              }
             }
             let rewardGold = 0;
             let rewardMana = 0;
@@ -2158,14 +2289,14 @@
             }
             const allDone = q.steps.every(s => s.completed);
             if (allDone) q.completed = true;
-            results.push({ quest: q, step, rewardGold, rewardMana, questFinished: allDone, isFinale: !!step.isFinale });
+            results.push({ quest: q, step, rewardGold, rewardMana, unlockedSteps, questFinished: allDone, isFinale: !!step.isFinale });
           }
         }
         return results;
       }
 
       function hasActiveQuestOnPoi(poiId) {
-        return (state.quests || []).some(q => !q.completed && Array.isArray(q.steps) && q.steps.some(s => !s.completed && s.poiId === poiId));
+        return (state.quests || []).some(q => !q.completed && Array.isArray(q.steps) && q.steps.some(s => !s.completed && s.received !== false && s.poiId === poiId));
       }
 
       function maybeShowStoryIntro() {
@@ -2174,7 +2305,7 @@
         saveGame();
         openModal(
           'Акт I: Тень над переправой',
-          'Ваш отряд ещё слаб — начните с разведки и малых стычек с бандитами или болотной нежитью.\nВ журнале открыт квест с целями (информация без награды) и важными заданиями (с наградой).\n\nПервая цель: таверна «У Очага» юго-западнее дороги.',
+          'Вы выступаете из своего родового замка «Старград» у переправы. Отряд ещё слаб — избегайте сильных врагов или прячьтесь в церквях, замках и тавернах (деревни не защищают).\n\nОткройте Журнал и начните с таверны «У Очага».',
           [{ label: 'В путь!' }]
         );
       }
@@ -2240,10 +2371,11 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
       }
 
-      function openModal(title, text, buttons) {
+      function openModal(title, text, buttons, stacked = false) {
         modalTitle.textContent = title;
         modalText.textContent = text;
         modalActions.innerHTML = '';
+        modalActions.classList.toggle('menu-stack', !!stacked);
         buttons.forEach(b => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2289,12 +2421,73 @@
       }
 
       function focusCameraOnTile(gx, gy, label = '') {
+        revealFogAround(gx, gy, 2.5);
+        saveGame();
         const p = isoToWorld(gx, gy);
         cam.followHero = false;
         cam.targetX = p.wx;
         cam.targetY = p.wy;
         spellAnims.push({ x: gx, y: gy, color: '#facc15', kind: 'ring', t: 0, dur: 1.8 });
         if (label) showToast(label);
+      }
+
+      const HERO_VISION = 6;
+      const ENEMY_VISION = 5.5;
+
+      function isShelterPoi(poi) {
+        return Boolean(poi && poi.kind !== 'village');
+      }
+
+      function getHeroShelterPoi() {
+        const p = findPoiAt(Math.round(state.hero.x), Math.round(state.hero.y));
+        return isShelterPoi(p) ? p : null;
+      }
+
+      function getActorShelterPoi(a) {
+        if (!a || a.defeated) return null;
+        const p = findPoiAt(Math.round(a.x), Math.round(a.y));
+        return isShelterPoi(p) ? p : null;
+      }
+
+      function getHeroPower() {
+        ensureFormation8();
+        let total = 0;
+        for (const u of state.formation) {
+          if (!u) continue;
+          const st = computeUnitStats(u);
+          total += (st.atk * 1.6 + st.def * 1.1 + u.hp * 0.12);
+        }
+        return Math.round(total);
+      }
+
+      function ensureExploredArray() {
+        if (!Array.isArray(state.explored) || state.explored.length !== MAP_W * MAP_H) {
+          state.explored = new Array(MAP_W * MAP_H).fill(0);
+        }
+      }
+
+      function revealFogAround(gx, gy, radius = HERO_VISION) {
+        ensureExploredArray();
+        const r2 = radius * radius;
+        const minX = Math.max(0, Math.floor(gx - radius));
+        const maxX = Math.min(MAP_W - 1, Math.ceil(gx + radius));
+        const minY = Math.max(0, Math.floor(gy - radius));
+        const maxY = Math.min(MAP_H - 1, Math.ceil(gy + radius));
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const dx = x - gx;
+            const dy = y - gy;
+            if (dx * dx + dy * dy <= r2) {
+              state.explored[y * MAP_W + x] = 1;
+            }
+          }
+        }
+      }
+
+      function isTileExplored(x, y) {
+        ensureExploredArray();
+        if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return false;
+        return state.explored[y * MAP_W + x] === 1;
       }
 
       function getStepLocation(step) {
@@ -2387,18 +2580,16 @@
           }
         }
         const nowAbs = (state.day - 1) * 24 + state.hour;
-        if (nowAbs - (state.lastReportAbsHour ?? 0) >= 12) {
+        if (nowAbs - (state.lastReportAbsHour ?? 0) >= 12 && !battle && !modalBackdrop.classList.contains('open')) {
           const ps = state.periodStats || { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 };
           state.lastReportAbsHour = nowAbs;
           state.periodStats = { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 };
-          if (!modalBackdrop.classList.contains('open')) {
-            reportPaused = true;
-            openModal(
-              'Отчёт за 12 часов',
-              `Золото: +${ps.goldIn} / −${ps.goldOut} (итого ${ps.goldIn - ps.goldOut >= 0 ? '+' : ''}${ps.goldIn - ps.goldOut})\nМана: +${ps.manaIn} / −${ps.manaOut} (итого ${ps.manaIn - ps.manaOut >= 0 ? '+' : ''}${ps.manaIn - ps.manaOut})`,
-              [{ label: 'Принято', onClick: () => { reportPaused = false; } }]
-            );
-          }
+          reportPaused = true;
+          openModal(
+            'Отчёт за 12 часов',
+            `Золото: +${ps.goldIn} / −${ps.goldOut} (итого ${ps.goldIn - ps.goldOut >= 0 ? '+' : ''}${ps.goldIn - ps.goldOut})\nМана: +${ps.manaIn} / −${ps.manaOut} (итого ${ps.manaIn - ps.manaOut >= 0 ? '+' : ''}${ps.manaIn - ps.manaOut})`,
+            [{ label: 'Принято', onClick: () => { reportPaused = false; } }]
+          );
         }
         updateHUD();
         saveGame();
@@ -2597,13 +2788,24 @@
         lines.push(poi.desc || '');
 
         const buttons = [];
+        // Show sheltered AI actors inside this building (click to view army!)
+        if (isShelterPoi(poi)) {
+          const guests = (state.actors || []).filter(a => !a.defeated && getActorShelterPoi(a)?.id === poi.id);
+          for (const g of guests) {
+            lines.push(`Внутри укрылся: ${g.name} (${g.faction === 'feudal_blue' ? 'мирный' : 'враг'})`);
+            buttons.push({
+              label: `Армия: ${g.name}`,
+              onClick: () => openActorArmyDrawer(g)
+            });
+          }
+        }
 
         // Dedicated quest step button(s) matching this POI (opens dialogue window!)
         const poiSteps = [];
         for (const q of (state.quests || [])) {
           if (q.completed || !Array.isArray(q.steps)) continue;
           for (const s of q.steps) {
-            if (!s.completed && s.poiId === poi.id) poiSteps.push({ quest: q, step: s });
+            if (!s.completed && s.received !== false && s.poiId === poi.id) poiSteps.push({ quest: q, step: s });
           }
         }
         for (const { quest, step } of poiSteps) {
@@ -2625,7 +2827,7 @@
                 dlgLines.push(`\nНаграда получена: ${rTxt}.`);
               }
               // Automatically point out the next contact/location if available
-              const nextStep = (quest.steps || []).find(s => !s.completed);
+              const nextStep = (hit && hit.unlockedSteps && hit.unlockedSteps[0]) || (quest.steps || []).find(s => !s.completed && s.received !== false);
               const nextLoc = nextStep ? getStepLocation(nextStep) : null;
               const dlgBtns = [];
               if (nextLoc) {
@@ -2966,6 +3168,27 @@
       }
 
       function startPursuit(actor) {
+        if (!actor || actor.defeated) return;
+        const distNow = Math.hypot(actor.x - state.hero.x, actor.y - state.hero.y);
+        if (distNow <= 1.8) {
+          state.hero.followActorId = null;
+          state.hero.path = [];
+          state.hero.moving = false;
+          state.hero.selectedTarget = null;
+          if (actor.faction === 'feudal_blue') {
+            openModal(
+              actor.name,
+              `«Приветствую тебя, путник. Земли Северной Короны нынче неспокойны — держись подальше от Алого Ордена и нежити в болотах.»\n\nСила отряда: ${Math.round(actor.power)}`,
+              [
+                { label: 'Спросить о новостях', onClick: () => showToast(`${actor.name}: в деревнях раз в 12 ч. можно собрать дань и ману.`) },
+                { label: 'Попрощаться', onClick: () => { reportPaused = false; state.hero.followActorId = null; } }
+              ]
+            );
+          } else {
+            startBattle(actor);
+          }
+          return;
+        }
         state.hero.followActorId = actor.id;
         const p = findPath(state.hero.x, state.hero.y, actor.x, actor.y);
         if (p.length) {
@@ -3047,7 +3270,7 @@
         }
       }
 
-      function startBattle(actor) {
+      function startBattle(actor, attackerSide = 'ally') {
         ensureActorRoster(actor);
         battleBusy = false;
         clearTimeout(battleAiTimer);
@@ -3078,7 +3301,7 @@
           : (actor.faction === 'bandit' || actor.faction === 'pirate' ? 'добивает раненых' : 'целится в тыл и слабую броню');
 
         battle = {
-          actor, allies, enemies,
+          actor, allies, enemies, attackerSide,
           allUnitsCache: [...allies, ...enemies].filter(Boolean),
           order: [], turnIdx: 0, round: 1,
           inspectUid: allies.find(Boolean)?.uid || enemies.find(Boolean)?.uid,
@@ -3110,6 +3333,10 @@
 
       function getValidTargetsFor(attacker) {
         if (!battle || !attacker) return [];
+        if (attacker.treeKey === 'cleric') {
+          const friends = attacker.side === 'ally' ? battle.allies : battle.enemies;
+          return friends.filter(Boolean);
+        }
         const foes = attacker.side === 'ally' ? battle.enemies : battle.allies;
         const myRow = attacker.slotIdx < 4 ? 0 : 1;
         if (attacker.atkType === 'melee') {
@@ -3129,7 +3356,8 @@
       function rebuildTurnOrder() {
         if (!battle) return;
         const alive = allLivingBattleUnits();
-        alive.sort((a, b) => (b.init - a.init) || (a.side === 'ally' ? -1 : 1));
+        const atkSide = battle.attackerSide || 'ally';
+        alive.sort((a, b) => (b.init - a.init) || (a.side === atkSide ? -1 : 1));
         battle.order = alive.map(u => u.uid);
         battle.turnIdx = 0;
       }
@@ -3201,17 +3429,50 @@
 
       function performStrike(attacker, defender) {
         if (!attacker || !defender || defender.hp <= 0) return;
-        // 100% hit rate (accuracy removed!)
+        // Послушница / Целитель: 1st cast = Благословение (+25% Атк/Защ, blue mark), subsequent = Исцеление!
+        if (attacker.treeKey === 'cleric') {
+          if (defender.side !== attacker.side) return;
+          if (!defender.blessed) {
+            defender.blessed = true;
+            if (defender.hp < defender.maxHp) {
+              defender.hp = Math.min(defender.maxHp, defender.hp + 12);
+            }
+            attacker.dmgDealt += 18;
+            battle.lastFx = { uid: defender.uid, text: '', kind: 'heal' };
+            Sound.spell();
+            battle.log = `${attacker.name} благословляет «${defender.name}»!`;
+          } else {
+            const healAmt = Math.max(14, Math.round(attacker.atk * 1.45));
+            defender.hp = Math.min(defender.maxHp, defender.hp + healAmt);
+            attacker.dmgDealt += 18;
+            battle.lastFx = { uid: defender.uid, text: '', kind: 'heal' };
+            Sound.spell();
+            battle.log = `${attacker.name} исцеляет «${defender.name}»!`;
+          }
+          return;
+        }
+        // Маг: 1st hit ONLY applies Проклятие (−25% Атк/Защ, red mark); 2nd hit on cursed target deals damage!
+        if (attacker.atkType === 'magic' && !defender.cursed) {
+          defender.cursed = true;
+          attacker.dmgDealt += 12;
+          battle.lastFx = { uid: defender.uid, text: '', kind: 'dmg' };
+          Sound.spell();
+          battle.log = `${attacker.name} проклинает «${defender.name}»!`;
+          return;
+        }
+        // 100% hit rate (accuracy removed!) with Curse (−25%) & Bless (+25%) modifiers
+        const atkMult = (attacker.cursed ? 0.75 : 1) * (attacker.blessed ? 1.25 : 1);
+        const defMult = (defender.cursed ? 0.75 : 1) * (defender.blessed ? 1.25 : 1);
         const rawDef = attacker.atkType === 'ranged' ? defender.defRanged
           : (attacker.atkType === 'magic' ? defender.defMagic : defender.defMelee);
-        const effDef = defender.guarding ? Math.round(rawDef * 1.45) : rawDef;
-        const dmg = Math.max(5, Math.round(attacker.atk * (0.92 + Math.random() * 0.18) - effDef * 0.45));
+        const effDef = Math.round(rawDef * defMult * (defender.guarding ? 1.45 : 1));
+        const dmg = Math.max(5, Math.round(attacker.atk * atkMult * (0.92 + Math.random() * 0.18) - effDef * 0.45));
         defender.hp = Math.max(0, defender.hp - dmg);
         attacker.dmgDealt += dmg;
-        battle.lastFx = { uid: defender.uid, text: `−${dmg}`, kind: 'dmg' };
+        battle.lastFx = { uid: defender.uid, text: '', kind: 'dmg' };
         Sound.equip();
         if (defender.hp <= 0) {
-          battle.log = `${attacker.name} нанёс ${dmg} урона и поверг «${defender.name}»!`;
+          battle.log = `${attacker.name} поверг «${defender.name}»!`;
           if (defender.side === 'ally') {
             removeDeadFromGrid(battle.allies, defender.uid);
             autoAdvanceRows(battle.allies, 'Ваш отряд');
@@ -3220,11 +3481,16 @@
             autoAdvanceRows(battle.enemies, battle.actor.name);
           }
         } else {
-          battle.log = `${attacker.name} нанёс ${dmg} урона «${defender.name}»!`;
+          battle.log = `${attacker.name} атаковал «${defender.name}»!`;
         }
       }
 
       function pickAiTarget(attacker, validTargets) {
+        if (attacker.treeKey === 'cleric') {
+          const unblessed = validTargets.filter(u => !u.blessed);
+          if (unblessed.length) return [...unblessed].sort((a, b) => a.hp - b.hp)[0];
+          return [...validTargets].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+        }
         const fac = battle.actor.faction;
         if (fac === 'bandit' || fac === 'pirate') {
           // Bandits/Pirates finish off the LOWEST HP target!
@@ -3385,7 +3651,7 @@
           const isTgtSel = battle.targetUid === u.uid && isTgt;
           return `
             <div class="b-cell ${isActing ? 'acting' : ''} ${isIns ? 'inspected' : ''} ${isTgt ? 'targetable' : ''} ${isTgtSel ? 'target-sel' : ''} ${(battle.lastFx && battle.lastFx.uid === u.uid && battle.lastFx.kind === 'dmg') ? 'hit-flash' : ''}" data-buid="${u.uid}">
-              ${(battle.lastFx && battle.lastFx.uid === u.uid) ? `<div class="b-float ${battle.lastFx.kind}">${battle.lastFx.text}</div>` : ''}
+              ${(u.cursed || u.blessed) ? `<div class="b-status-dots">${u.cursed ? '<span class="b-status-dot curse" title="Проклятие"></span>' : ''}${u.blessed ? '<span class="b-status-dot bless" title="Благословение"></span>' : ''}</div>` : ''}
               <div class="b-dmg-fill" style="height:${missingPct}%"></div>
               ${svgIcon(u.icon)}
               <div class="b-name">${u.name}</div>
@@ -3429,11 +3695,11 @@
 
           <div class="battle-log">${battle.log}</div>
 
-          <div class="section-bar"><span>Ваш отряд · Ход: ${act ? act.name : '—'}${isPlayerTurn ? `<span class="b-turn-banner">· ${act.actionsLeft} х.</span>` : ''}</span></div>
+          <div class="section-bar"><span>Ваш отряд · Ход: ${act ? act.name : '—'}${isPlayerTurn ? `<span class="b-turn-banner">· ${act.actionsLeft}/${act.actionsMax} х.</span>` : ''}</span></div>
           <div class="formation-grid">${allyGrid}</div>
 
           <div class="battle-actions">
-            <button id="btnBatAtk" class="btn-medieval" type="button" ${(isPlayerTurn && validTargets.length) ? '' : 'disabled'}>⚔ Атака</button>
+            <button id="btnBatAtk" class="btn-medieval" type="button" ${(isPlayerTurn && validTargets.length) ? '' : 'disabled'}>${(act && act.treeKey === 'cleric') ? '✚ Лечить' : '⚔ Атака'}</button>
             <button id="btnBatDef" class="btn-medieval" type="button" ${isPlayerTurn ? '' : 'disabled'}>🛡 Защита</button>
             <button id="btnBatSkip" class="btn-medieval" type="button" ${isPlayerTurn ? '' : 'disabled'}>⏳ Ждать</button>
             <button id="btnBatAuto" class="btn-medieval" type="button">${battle.auto ? '⏸ Стоп' : '⚡ Авто'}</button>
@@ -3497,6 +3763,7 @@
         const btnSkip = document.getElementById('btnBatSkip');
         if (btnSkip && isPlayerTurn) {
           btnSkip.addEventListener('click', () => {
+            act.actionsLeft = 1;
             battle.order.splice(battle.turnIdx, 1);
             battle.order.push(act.uid);
             battle.turnIdx -= 1;
@@ -3542,7 +3809,7 @@
                 `«Приветствую тебя, путник. Земли Северной Короны нынче неспокойны — держись подальше от Алого Ордена и нежити в болотах.»\nСила отряда: ${Math.round(actor.power)}`,
                 [
                   { label: 'Спросить о новостях', onClick: () => showToast(`${actor.name}: в деревнях раз в 12 ч. можно собрать дань и ману.`) },
-                  { label: 'Попрощаться' }
+                  { label: 'Попрощаться', onClick: () => { reportPaused = false; state.hero.followActorId = null; } }
                 ]
               );
             }
@@ -3971,75 +4238,89 @@
       }
 
       // ---------- RENDER JOURNAL ----------
+      const expandedQuestIds = new Set(['q_act1']);
+
       function renderJournalDrawer() {
-        const activeQuests = (state.quests || []).filter(q => !q.completed);
+        const activeQuests = (state.quests || []).filter(q => {
+          if (q.completed) return false;
+          const steps = Array.isArray(q.steps) ? q.steps : [];
+          return steps.some(s => !s.completed && s.received !== false);
+        });
         if (!activeQuests.length) {
           journalDrawerBody.innerHTML = `
             <div class="unit-card" style="text-align:center;">
               <div class="unit-name">Активных заданий нет</div>
-              <div class="hint-tiny">Все текущие задания выполнены.</div>
+              <div class="hint-tiny">Все полученные задания выполнены и убраны из журнала.</div>
             </div>
           `;
           return;
         }
-        if (!activeQuests.some(q => q.id === selectedQuestId)) {
-          selectedQuestId = activeQuests[0].id;
-        }
-        const cur = activeQuests.find(q => q.id === selectedQuestId);
-        const steps = Array.isArray(cur.steps) ? cur.steps : [];
-        const currentSteps = steps.filter(s => !s.completed);
 
-        const listHtml = activeQuests.map(q => {
-          const qs = Array.isArray(q.steps) ? q.steps : [];
-          const rem = qs.filter(s => !s.completed).length;
-          return `
-            <div class="quest-item ${q.id === cur.id ? 'selected' : ''}" data-qid="${q.id}">
-              ${q.chapter ? `<div class="hint-tiny" style="color:var(--gold-bright);margin-bottom:2px;">${q.chapter} · осталось: ${rem}</div>` : ''}
-              <div class="quest-item-title">${q.title}</div>
-              <div class="quest-item-goal">${q.summary || ''}</div>
-            </div>
-          `;
-        }).join('');
+        const cardsHtml = activeQuests.map(q => {
+          const isOpen = expandedQuestIds.has(q.id);
+          const receivedActive = (q.steps || []).filter(s => !s.completed && s.received !== false);
 
-        const stepsHtml = currentSteps.map(s => {
-          const loc = getStepLocation(s);
-          return `
-            <div style="padding:7px 9px;margin-bottom:6px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.28);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div style="min-width:0;">
-                <div style="font-size:12.5px;font-weight:700;color:#f5e6c8;">○ ${s.title}</div>
-                <div class="hint-tiny" style="margin-top:2px;">${s.desc}${loc ? ` · ${loc.label}` : ''}</div>
+          const stepsHtml = isOpen ? receivedActive.map(s => {
+            const loc = getStepLocation(s);
+            return `
+              <div style="padding:7px 9px;margin-top:6px;border-radius:6px;background:rgba(255,255,255,0.045);border:1px solid rgba(212,175,55,0.28);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-size:12.5px;font-weight:700;color:#f5e6c8;">○ ${s.title}</div>
+                  <div class="hint-tiny" style="margin-top:2px;">${s.desc}${loc ? ` · ${loc.label}` : ''}</div>
+                </div>
+                ${loc ? `<button type="button" class="btn-medieval" data-locate-step="${s.id}" data-locate-qid="${q.id}" style="padding:4px 8px;font-size:10.5px;white-space:nowrap;flex-shrink:0;">На карте</button>` : ''}
               </div>
-              ${loc ? `<button type="button" class="btn-medieval" data-locate-step="${s.id}" style="padding:4px 8px;font-size:10.5px;white-space:nowrap;flex-shrink:0;">На карте</button>` : ''}
+            `;
+          }).join('') : '';
+
+          const dlgHtml = isOpen ? (q.dialogue || []).map(d => `
+            <div class="dialogue-entry">
+              <div class="dialogue-speaker">${d.speaker}</div>
+              <div>${d.text}</div>
+            </div>
+          `).join('') : '';
+
+          return `
+            <div class="quest-item ${isOpen ? 'selected' : ''}" data-toggle-qid="${q.id}" style="cursor:pointer;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="min-width:0;">
+                  ${q.chapter ? `<div class="hint-tiny" style="color:var(--gold-bright);margin-bottom:2px;">${q.chapter}</div>` : ''}
+                  <div class="quest-item-title">${q.title}</div>
+                </div>
+                <div style="font-size:13px;color:var(--gold-bright);flex-shrink:0;">${isOpen ? '▾' : '▸'}</div>
+              </div>
+              <div class="quest-item-goal" style="margin-top:3px;">${q.summary || ''}</div>
+              ${isOpen ? `
+                <div style="margin-top:6px;" data-inner-stop="1">${stepsHtml}</div>
+                <div class="section-bar" style="margin-top:10px;"><span>Диалог</span></div>
+                <div class="dialogue-box" data-inner-stop="1">${dlgHtml}</div>
+              ` : ''}
             </div>
           `;
         }).join('');
-
-        const dlgHtml = (cur.dialogue || []).map(d => `
-          <div class="dialogue-entry">
-            <div class="dialogue-speaker">${d.speaker}</div>
-            <div>${d.text}</div>
-          </div>
-        `).join('');
 
         journalDrawerBody.innerHTML = `
-          <div class="section-bar"><span>Текущие задания</span></div>
-          <div class="quest-list">${listHtml}</div>
-          <div>${stepsHtml || '<div class="hint-tiny">Текущих задач нет.</div>'}</div>
-          <div class="section-bar"><span>Диалог</span></div>
-          <div class="dialogue-box">${dlgHtml}</div>
+          <div class="section-bar"><span>Полученные задания (${activeQuests.length})</span><span class="hint-tiny" style="text-transform:none;">Нажмите, чтобы раскрыть</span></div>
+          <div>${cardsHtml}</div>
         `;
 
-        journalDrawerBody.querySelectorAll('[data-qid]').forEach(el => {
-          el.addEventListener('click', () => {
+        journalDrawerBody.querySelectorAll('[data-toggle-qid]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-locate-step]')) return;
+            if (e.target.closest('[data-inner-stop]')) return;
             Sound.click();
-            selectedQuestId = el.dataset.qid;
+            const qid = el.dataset.toggleQid;
+            if (expandedQuestIds.has(qid)) expandedQuestIds.delete(qid);
+            else expandedQuestIds.add(qid);
             renderJournalDrawer();
           });
         });
 
         journalDrawerBody.querySelectorAll('[data-locate-step]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const st = currentSteps.find(x => x.id === btn.dataset.locateStep);
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const q = activeQuests.find(x => x.id === btn.dataset.locateQid);
+            const st = q && (q.steps || []).find(x => x.id === btn.dataset.locateStep);
             const loc = getStepLocation(st);
             if (!loc) return;
             Sound.click();
@@ -4651,9 +4932,34 @@
           drawDiamond(wCtx, lp.wx, lp.wy, TILE_W - 6, TILE_H - 3, 'rgba(250, 204, 21, 0.25)', '#fde047');
         }
 
-        // Draw roaming AI actors (Feudal Lords, Bandits, Undead)
+        // Highlight shelter buildings occupied by hero (gold) or AI (blue peaceful / red hostile)
+        const heroSh = getHeroShelterPoi();
+        if (heroSh) {
+          for (const t of (heroSh.tiles || [{ x: heroSh.x, y: heroSh.y }])) {
+            const tp = isoToWorld(t.x, t.y);
+            drawDiamond(wCtx, tp.wx, tp.wy, TILE_W - 2, TILE_H - 1, 'rgba(250, 204, 21, 0.28)', '#fde047');
+          }
+        }
         for (const a of (state.actors || [])) {
           if (a.defeated) continue;
+          if (!isTileExplored(Math.round(a.renderX), Math.round(a.renderY))) continue;
+          const sh = getActorShelterPoi(a);
+          if (sh) {
+            const isPeace = a.faction === 'feudal_blue';
+            const fill = isPeace ? 'rgba(59, 130, 246, 0.30)' : 'rgba(239, 68, 68, 0.32)';
+            const stroke = isPeace ? '#60a5fa' : '#f87171';
+            for (const t of (sh.tiles || [{ x: sh.x, y: sh.y }])) {
+              const tp = isoToWorld(t.x, t.y);
+              drawDiamond(wCtx, tp.wx, tp.wy, TILE_W - 2, TILE_H - 1, fill, stroke);
+            }
+          }
+        }
+
+        // Draw roaming AI actors (hide if inside fog of war OR sheltered inside a building!)
+        for (const a of (state.actors || [])) {
+          if (a.defeated) continue;
+          if (!isTileExplored(Math.round(a.renderX), Math.round(a.renderY))) continue;
+          if (getActorShelterPoi(a)) continue;
           const ap = isoToWorld(a.renderX, a.renderY);
           const aOnWater = state.mapGrid[Math.round(a.renderY)]?.[Math.round(a.renderX)] === 4 || (a.waterOnly && isRiverUnderBridge(Math.round(a.renderX), Math.round(a.renderY)));
           const abob = Math.hypot(a.x - a.renderX, a.y - a.renderY) > 0.05 ? Math.abs(Math.sin(timeMs * 0.01 + a.renderX)) * 3 : 0;
@@ -4700,20 +5006,14 @@
             wCtx.beginPath(); wCtx.arc(ap.wx, ap.wy - 23 - abob, 4.8, 0, Math.PI * 2); wCtx.fill();
           }
 
-                    // Compact power badge pill
-          wCtx.font = 'bold 8.5px Georgia';
-          const lbl = `${a.id === 'merchant_bran' ? '◈' : (a.faction.startsWith('feudal') ? '♛' : (a.faction === 'pirate' ? '⚓' : (a.faction === 'bandit' ? '⚔' : '☠')))} ${Math.round(a.power)}`;
-          const lw = wCtx.measureText(lbl).width;
-          wCtx.fillStyle = 'rgba(20, 14, 9, 0.8)';
-          wCtx.beginPath(); wCtx.roundRect(ap.wx - lw / 2 - 4, ap.wy - 42 - abob, lw + 8, 12, 3); wCtx.fill();
-          wCtx.fillStyle = a.faction === 'feudal_blue' ? '#93c5fd' : (a.faction === 'feudal_red' ? '#fca5a5' : (a.faction === 'pirate' ? '#e5e7eb' : (a.faction === 'bandit' ? '#fdba74' : '#d8b4fe')));
-          wCtx.textAlign = 'center'; wCtx.textBaseline = 'middle';
-          wCtx.fillText(lbl, ap.wx, ap.wy - 36 - abob);
+          // Clean character sprites — no floating text above characters
         }
 
-        // Draw Hero smoothly
+        // Draw Hero smoothly (hidden when sheltered inside a building!)
+        const heroHiddenInPoi = Boolean(getHeroShelterPoi());
         const hp = isoToWorld(state.hero.renderX, state.hero.renderY);
         const bob = state.hero.moving ? Math.abs(Math.sin(timeMs * 0.011)) * 4 : 0;
+        if (!heroHiddenInPoi) {
 
         const onWater = state.mapGrid[Math.round(state.hero.renderY)]?.[Math.round(state.hero.renderX)] === 4;
         if (onWater) {
@@ -4789,6 +5089,18 @@
         }
 
         // Spell animations right on target tiles!
+        } // end hero visible
+
+        // Fog of War overlay on main isometric map
+        ensureExploredArray();
+        for (let y = 0; y < MAP_H; y++) {
+          for (let x = 0; x < MAP_W; x++) {
+            if (state.explored[y * MAP_W + x] === 1) continue;
+            const fp = isoToWorld(x, y);
+            drawDiamond(wCtx, fp.wx, fp.wy, TILE_W + 2, TILE_H + 2, '#000000', '#000000');
+          }
+        }
+
         for (let i = spellAnims.length - 1; i >= 0; i--) {
           const sa = spellAnims[i];
           const p = isoToWorld(sa.x, sa.y);
@@ -4838,44 +5150,79 @@
         const th = ch / MAP_H;
 
         mCtx.clearRect(0, 0, cw, ch);
-        const colors = { 0: '#6c8a50', 1: '#cbb079', 2: '#355c37', 3: '#737670', 4: '#2e6da4', 5: '#3d4d31' };
+        ensureExploredArray();
+        const colors = { 0: '#6f9650', 1: '#d9bc7a', 2: '#2f6234', 3: '#7a7e77', 4: '#2974b8', 5: '#3e5230' };
         for (let y = 0; y < MAP_H; y++) {
           for (let x = 0; x < MAP_W; x++) {
-            mCtx.fillStyle = colors[state.mapGrid[y][x]];
+            if (state.explored[y * MAP_W + x] !== 1) {
+              mCtx.fillStyle = '#000000';
+            } else {
+              mCtx.fillStyle = colors[state.mapGrid[y][x]];
+            }
             mCtx.fillRect(x * tw, y * th, Math.ceil(tw), Math.ceil(th));
           }
         }
-        // Building footprints on minimap
+
+        // Bright, high-contrast building markers (visible once explored)
         const miniColors = {
-          city: '#facc15', castle: '#60a5fa', fortress: '#ef4444', tower: '#cbd5e1',
-          village: '#d4a373', tavern: '#f59e0b', market: '#eab308',
-          church: '#ffffff', monastery: '#fde047', mill: '#a3e635',
-          mine: '#a8a29e', ruins: '#84a98c', altar: '#c084fc',
+          city: '#fde047', castle: '#3b82f6', fortress: '#ef4444', tower: '#e2e8f0',
+          village: '#f59e0b', tavern: '#fb923c', market: '#facc15',
+          church: '#ffffff', monastery: '#fef08a', mill: '#a3e635',
+          mine: '#cbd5e1', ruins: '#2dd4bf', altar: '#d946ef',
           bandit_tower: '#dc2626', garrison: '#38bdf8', port: '#0ea5e9', castle_port: '#2563eb'
         };
         for (const p of state.pois) {
-          mCtx.fillStyle = miniColors[p.kind] || '#facc15';
           const ts = p.tiles || [{ x: p.x, y: p.y }];
+          const seen = p.id === 'castle_hero' || ts.some(t => isTileExplored(t.x, t.y));
+          if (!seen) continue;
+          mCtx.fillStyle = p.id === 'castle_hero' ? '#fde047' : (miniColors[p.kind] || '#facc15');
+          mCtx.strokeStyle = '#111827';
+          mCtx.lineWidth = 0.8;
           for (const t of ts) {
-            mCtx.fillRect(t.x * tw, t.y * th, Math.ceil(tw), Math.ceil(th));
+            mCtx.fillRect(t.x * tw, t.y * th, Math.max(2, Math.ceil(tw)), Math.max(2, Math.ceil(th)));
+            mCtx.strokeRect(t.x * tw, t.y * th, Math.max(2, Math.ceil(tw)), Math.max(2, Math.ceil(th)));
           }
         }
-        // AI actors on minimap
+
+        // Bright AI actor dots (visible only if explored)
         for (const a of (state.actors || [])) {
           if (a.defeated) continue;
-          mCtx.fillStyle = a.faction === 'feudal_blue' ? '#38bdf8' : (a.faction === 'feudal_red' ? '#f87171' : (a.faction === 'pirate' ? '#111827' : (a.faction === 'bandit' ? '#f97316' : '#c084fc')));
+          if (!isTileExplored(Math.round(a.renderX), Math.round(a.renderY))) continue;
+          mCtx.fillStyle = a.faction === 'feudal_blue' ? '#60a5fa' : (a.faction === 'feudal_red' ? '#f87171' : (a.faction === 'pirate' ? '#e5e7eb' : (a.faction === 'bandit' ? '#fb923c' : '#e879f9')));
+          mCtx.strokeStyle = '#09090b';
+          mCtx.lineWidth = 1;
           mCtx.beginPath();
-          mCtx.arc((a.renderX + 0.5) * tw, (a.renderY + 0.5) * th, 2.8, 0, Math.PI * 2);
+          mCtx.arc((a.renderX + 0.5) * tw, (a.renderY + 0.5) * th, 3.6, 0, Math.PI * 2);
           mCtx.fill();
+          mCtx.stroke();
         }
-        // Hero dot
-        mCtx.fillStyle = '#ff4d4f';
-        mCtx.strokeStyle = '#ffffff';
-        mCtx.lineWidth = 1.4;
+
+        // Hero dot (bright gold/red beacon)
+        mCtx.fillStyle = '#fef08a';
+        mCtx.strokeStyle = '#b91c1c';
+        mCtx.lineWidth = 1.6;
         mCtx.beginPath();
-        mCtx.arc((state.hero.renderX + 0.5) * tw, (state.hero.renderY + 0.5) * th, 4.2, 0, Math.PI * 2);
+        mCtx.arc((state.hero.renderX + 0.5) * tw, (state.hero.renderY + 0.5) * th, 4.6, 0, Math.PI * 2);
         mCtx.fill();
         mCtx.stroke();
+
+        // Current viewport rectangle on minimap for easy orientation
+        const rect = worldCanvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const corners = [
+            screenToGrid(0, 0),
+            screenToGrid(rect.width, 0),
+            screenToGrid(rect.width, rect.height),
+            screenToGrid(0, rect.height)
+          ];
+          const minX = Math.max(0, Math.min(...corners.map(c => c.x)));
+          const maxX = Math.min(MAP_W, Math.max(...corners.map(c => c.x)));
+          const minY = Math.max(0, Math.min(...corners.map(c => c.y)));
+          const maxY = Math.min(MAP_H, Math.max(...corners.map(c => c.y)));
+          mCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+          mCtx.lineWidth = 1.4;
+          mCtx.strokeRect(minX * tw, minY * th, Math.max(6, (maxX - minX) * tw), Math.max(6, (maxY - minY) * th));
+        }
       }
 
       function aiPoolForFaction(faction) {
@@ -4980,12 +5327,25 @@
         const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
         for (const a of actors) {
           if (a.defeated) continue;
+          // Small chance (15%) that a character pauses on the map for 1 hour
+          if (Math.random() < 0.15) continue;
           const stepsAllowed = ((state.mapGrid[a.y]?.[a.x] === 4 || isRiverUnderBridge(a.x, a.y)) && (a.hasBoat || a.waterOnly)) ? 2 : 1;
           for (let st = 0; st < stepsAllowed; st++) {
+
+          // Enemy AI chases & attacks player if in enemy vision, hero NOT sheltered, and enemy >= hero power!
+          const heroSheltered = Boolean(getHeroShelterPoi());
+          const isHostileToHero = a.faction !== 'feudal_blue' && a.faction !== 'player';
+          const distHero = Math.hypot(state.hero.x - a.x, state.hero.y - a.y);
+          const heroPow = getHeroPower();
+          const chaseHero = isHostileToHero && !heroSheltered && distHero <= ENEMY_VISION && a.power >= heroPow * 0.95 && !battle;
 
           // Scan nearby hostile actors (all different factions are hostile!)
           let targetWeak = null, targetStrong = null;
           let dWeak = 99, dStrong = 99;
+          if (chaseHero) {
+            targetWeak = { x: state.hero.x, y: state.hero.y, isHero: true };
+            dWeak = distHero;
+          }
           for (const b of actors) {
             if (b.id === a.id || b.defeated || b.faction === a.faction) continue;
             const d = Math.hypot(b.x - a.x, b.y - a.y);
@@ -5064,6 +5424,16 @@
           a.x = pick.x;
           a.y = pick.y;
 
+          // If hostile AI reaches unsheltered hero -> enemy attacks first (attackerSide = 'enemy')!
+          if (isHostileToHero && !getHeroShelterPoi() && !battle && Math.hypot(state.hero.x - a.x, state.hero.y - a.y) <= 1.25 && a.power >= heroPow * 0.95) {
+            state.hero.moving = false;
+            state.hero.path = [];
+            state.hero.followActorId = null;
+            showToast(`${a.name} напал на вас!`);
+            startBattle(a, 'enemy');
+            return;
+          }
+
           // Shared 12-hour village tribute rule (undead do NOT collect!)
           const poi = findPoiAt(a.x, a.y);
           if (poi) { aiTryBuyItem(a, poi); aiRecruitOrUpgrade(a, false); }
@@ -5137,6 +5507,11 @@
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
 
+        // Safety guard: never leave movement permanently frozen when no modal or battle is open
+        if (reportPaused && !battle && !modalBackdrop.classList.contains('open')) {
+          reportPaused = false;
+        }
+
         // Smooth hero movement (~2x slower, relaxed pace) — paused during 12h report!
         if (!reportPaused && state.hero.moving && state.hero.path.length > 0) {
           const next = state.hero.path[0];
@@ -5163,6 +5538,7 @@
             state.hero.renderY = next.y;
             state.hero.x = next.x;
             state.hero.y = next.y;
+            revealFogAround(state.hero.x, state.hero.y, HERO_VISION);
             state.hero.path.shift();
             const curTileCode = state.mapGrid[state.hero.y]?.[state.hero.x];
             if (curTileCode === 4) {
@@ -5195,7 +5571,7 @@
                       `«Приветствую тебя, путник. Земли Северной Короны нынче неспокойны — держись подальше от Алого Ордена и нежити в болотах.»\nСила отряда: ${Math.round(targetA.power)}`,
                       [
                         { label: 'Спросить о новостях', onClick: () => showToast(`${targetA.name}: в деревнях раз в 12 ч. можно собрать дань и ману.`) },
-                        { label: 'Попрощаться' }
+                        { label: 'Попрощаться', onClick: () => { reportPaused = false; state.hero.followActorId = null; } }
                       ]
                     );
                   } else {
@@ -5343,7 +5719,7 @@
       }, { passive: false });
 
       function handleMapTap(clientX, clientY) {
-        if (openDrawer) return;
+        if (openDrawer || modalBackdrop.classList.contains('open')) return;
         const rect = worldCanvas.getBoundingClientRect();
         const tile = screenToGrid(clientX - rect.left, clientY - rect.top);
         if (tile.x < 0 || tile.y < 0 || tile.x >= MAP_W || tile.y >= MAP_H) return;
@@ -5458,9 +5834,6 @@
         state.hero.selectedTarget = { x: tile.x, y: tile.y };
         setInfoText(`${poi ? poi.name : tInfo.name} · Путь: ${path.length} ч. Нажми ещё раз — идти.`);
         return;
-
-        // Single tap inspects tile
-        setInfoText(`${poi ? poi.name : tInfo.name}. Двойное нажатие — проложить маршрут.`);
       }
 
       // ---------- MINIMAP INTERACTION ----------
@@ -5509,12 +5882,152 @@
         Sound.click();
       });
 
+      const SLOT_KEYS = ['vremena_razdora_slot_1', 'vremena_razdora_slot_2', 'vremena_razdora_slot_3'];
+
+      function readSaveSlotMeta(idx) {
+        try {
+          const raw = localStorage.getItem(SLOT_KEYS[idx]);
+          if (!raw) return null;
+          const pack = JSON.parse(raw);
+          if (!pack || !pack.state || !pack.meta) return null;
+          return pack.meta;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveToSlot(idx) {
+        try {
+          // Capture exact live state including every hero & actor coordinate
+          const snapshot = JSON.parse(JSON.stringify(state));
+          snapshot.hero.renderX = state.hero.x;
+          snapshot.hero.renderY = state.hero.y;
+          snapshot.hero.moving = false;
+          snapshot.hero.path = [];
+          snapshot.hero.followActorId = null;
+          snapshot.hero.selectedActorId = null;
+          snapshot.hero.selectedTarget = null;
+          if (Array.isArray(snapshot.actors)) {
+            snapshot.actors.forEach(a => {
+              a.renderX = a.x;
+              a.renderY = a.y;
+            });
+          }
+          const hh = String(state.hour).padStart(2, '0');
+          const d = new Date();
+          const stamp = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          const meta = {
+            slot: idx + 1,
+            savedAt: stamp,
+            day: state.day,
+            hour: hh,
+            gold: state.gold,
+            mana: state.mana,
+            heroX: state.hero.x,
+            heroY: state.hero.y,
+            units: getUnitCount()
+          };
+          const camState = { x: cam.x, y: cam.y, zoom: cam.zoom, followHero: cam.followHero };
+          localStorage.setItem(SLOT_KEYS[idx], JSON.stringify({ meta, state: snapshot, cam: camState }));
+          Sound.coin();
+          showToast(`Сохранено в слот ${idx + 1} (День ${meta.day}, ${meta.hour}:00)`);
+        } catch (err) {
+          showToast('Не удалось сохранить игру (ошибка памяти браузера)');
+        }
+      }
+
+      function loadFromSlot(idx) {
+        try {
+          const raw = localStorage.getItem(SLOT_KEYS[idx]);
+          if (!raw) {
+            showToast(`Слот ${idx + 1} пуст`);
+            return;
+          }
+          const pack = JSON.parse(raw);
+          if (!pack || !pack.state || !pack.state.hero || !pack.state.mapGrid) {
+            showToast(`Слот ${idx + 1} повреждён`);
+            return;
+          }
+          // Cleanly tear down any open battle / drawer / pause state before restoring
+          if (battle) closeBattleScreen();
+          closeAllDrawers();
+          reportPaused = false;
+          pendingSpell = null;
+          state = JSON.parse(JSON.stringify(pack.state));
+          state.hero.renderX = state.hero.x;
+          state.hero.renderY = state.hero.y;
+          state.hero.moving = false;
+          state.hero.path = [];
+          state.hero.followActorId = null;
+          state.hero.selectedActorId = null;
+          state.hero.selectedTarget = null;
+          if (Array.isArray(state.actors)) {
+            state.actors.forEach(a => {
+              a.renderX = a.x;
+              a.renderY = a.y;
+            });
+          }
+          ensureFormation8();
+          selectedSlot = Math.max(0, state.formation.findIndex(Boolean));
+          selectedQuestId = (state.quests || []).find(q => !q.completed)?.id || null;
+          showTreeView = false;
+          if (pack.cam && typeof pack.cam.x === 'number' && typeof pack.cam.y === 'number') {
+            cam.x = pack.cam.x;
+            cam.y = pack.cam.y;
+            cam.targetX = pack.cam.x;
+            cam.targetY = pack.cam.y;
+            if (typeof pack.cam.zoom === 'number') cam.zoom = pack.cam.zoom;
+            cam.followHero = Boolean(pack.cam.followHero);
+          } else {
+            centerCameraOnHero(true);
+          }
+          saveGame();
+          updateHUD();
+          setInfoText(`Загружен слот ${idx + 1}: День ${state.day}, ${String(state.hour).padStart(2, '0')}:00.`);
+          showToast(`Слот ${idx + 1} загружен`);
+        } catch (err) {
+          showToast('Ошибка загрузки сохранения');
+        }
+      }
+
+      function formatSlotLine(idx) {
+        const m = readSaveSlotMeta(idx);
+        if (!m) return `Слот ${idx + 1}: пусто`;
+        return `Слот ${idx + 1}: День ${m.day}, ${m.hour}:00 · ${m.gold} зол. · ${m.units} бойц. (${m.heroX},${m.heroY}) · [${m.savedAt}]`;
+      }
+
+      function openSaveSlotsModal() {
+        const lines = [0, 1, 2].map(formatSlotLine).join('\n');
+        openModal('Сохранить игру', `Выберите слот (сохраняются точные позиции героя и всех персонажей):\n\n${lines}`, [
+          { label: 'Слот 1', onClick: () => saveToSlot(0) },
+          { label: 'Слот 2', onClick: () => saveToSlot(1) },
+          { label: 'Слот 3', onClick: () => saveToSlot(2) },
+          { label: 'Отмена' }
+        ]);
+      }
+
+      function openLoadSlotsModal() {
+        const lines = [0, 1, 2].map(formatSlotLine).join('\n');
+        const btns = [0, 1, 2].map(i => {
+          const m = readSaveSlotMeta(i);
+          return {
+            label: m ? `Загрузить ${i + 1}` : `Слот ${i + 1} пуст`,
+            onClick: () => loadFromSlot(i)
+          };
+        });
+        btns.push({ label: 'Отмена' });
+        openModal('Загрузить игру', `Выберите сохранение:\n\n${lines}`, btns);
+      }
+
       document.getElementById('btnMenu').addEventListener('click', () => {
         Sound.click();
         const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-        openModal('Меню', 'Прогресс автоматически сохраняется в браузере.', [
+        openModal('Меню', 'Выберите действие:', [
+          { label: 'Продолжить' },
+          { label: 'Сохранить игру', onClick: () => openSaveSlotsModal() },
+          { label: 'Загрузить игру', onClick: () => openLoadSlotsModal() },
           {
-            label: fsEl ? 'Выйти из полн. экр.' : 'Полный экран',
+            label: fsEl ? 'Оконный режим' : 'Полный экран',
             onClick: () => {
               const curFs = document.fullscreenElement || document.webkitFullscreenElement;
               if (!curFs) {
@@ -5533,24 +6046,39 @@
             }
           },
           {
-            label: Sound.muted ? 'Вкл. звук' : 'Выкл. звук',
+            label: Sound.muted ? 'Звук: выкл.' : 'Звук: вкл.',
             onClick: () => { Sound.muted = !Sound.muted; showToast(Sound.muted ? 'Звук выключен' : 'Звук включён'); }
           },
           {
             label: 'Новая игра',
             onClick: () => {
+              if (battle) closeBattleScreen();
+              reportPaused = false;
+              pendingSpell = null;
               state = createDefaultState();
-              saveGame();
+              state.hero.moving = false;
+              state.hero.path = [];
+              state.hero.followActorId = null;
+              state.hero.selectedActorId = null;
+              state.hero.selectedTarget = null;
+              state.hero.renderX = state.hero.x;
+              state.hero.renderY = state.hero.y;
+              ensureFormation8();
+              ensureExploredArray();
+              revealFogAround(state.hero.x, state.hero.y, HERO_VISION);
               selectedSlot = 0;
+              selectedQuestId = 'q_act1';
+              expandedQuestIds.clear();
+              expandedQuestIds.add('q_act1');
               showTreeView = false;
+              saveGame();
               centerCameraOnHero(true);
               updateHUD();
               closeAllDrawers();
               showToast('Новая игра начата');
             }
-          },
-          { label: 'Закрыть' }
-        ]);
+          }
+        ], true);
       });
 
       document.getElementById('navHero').addEventListener('click', () => {
@@ -5581,6 +6109,8 @@
 
       window.addEventListener('resize', resizeCanvases);
       window.addEventListener('load', () => {
+        ensureExploredArray();
+        revealFogAround(state.hero.x, state.hero.y, HERO_VISION);
         resizeCanvases();
         centerCameraOnHero(true);
         refreshShopsIfNeeded();
