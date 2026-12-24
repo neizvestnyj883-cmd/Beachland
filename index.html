@@ -661,16 +661,24 @@
       justify-content: center;
       gap: 2px;
       cursor: pointer;
-      min-height: 60px;
+      height: 68px;
+      min-height: 68px;
+      max-height: 68px;
+      box-sizing: border-box;
       text-align: center;
+      overflow: hidden;
       transition: border-color 0.12s ease, transform 0.08s ease;
     }
 
     .unit-cell.empty {
+      height: 68px;
+      min-height: 68px;
+      max-height: 68px;
       background: rgba(20, 14, 9, 0.45);
-      border-style: dashed;
+      border: 1.2px dashed var(--gold-dim);
       color: var(--text-muted);
       font-size: 9.5px;
+      pointer-events: auto;
     }
 
     .unit-cell.selected {
@@ -1569,6 +1577,7 @@
       function openRecruitModal(title, poolKey) {
         const listData = RECRUIT_POOL[poolKey] || RECRUIT_POOL.castle;
         modalTitle.textContent = `Наём: ${title}`;
+        while (state.formation.length < 8) state.formation.push(null);
         const freeSlot = state.formation.findIndex(x => !x);
         modalText.textContent = freeSlot >= 0
           ? `Свободных мест: ${state.formation.filter(x => !x).length} · Золото: ${state.gold}`
@@ -1594,6 +1603,7 @@
           hireBtn.type = 'button'; hireBtn.className = 'btn-medieval';
           hireBtn.style.padding = '4px 9px'; hireBtn.textContent = 'Нанять';
           hireBtn.addEventListener('click', () => {
+            while (state.formation.length < 8) state.formation.push(null);
             const slot = state.formation.findIndex(x => !x);
             if (slot < 0) { showToast('Нет свободных мест в отряде (8/8)'); return; }
             if (state.gold < r.price) { showToast('Недостаточно золота'); return; }
@@ -1960,7 +1970,8 @@
               name: 'Маг', role: 'Чародей', level: 1, trait: 'Магический поток', icon: 'mage',
               hp: 38, maxHp: 38, atk: 11, def: 4, spd: 5, upkeep: 1,
               equip: { weapon: null, armor: null, acc1: null, acc2: null }
-            }
+            },
+            null, null, null, null
           ],
           storyIntroShown: false,
           quests: [
@@ -2100,6 +2111,9 @@
             state = parsed;
             state.hero.moving = false;
             state.hero.path = [];
+            if (!Array.isArray(state.formation)) state.formation = [];
+            while (state.formation.length < 8) state.formation.push(null);
+            if (state.formation.length > 8) state.formation = state.formation.slice(0, 8);
             state.hero.selectedTarget = null;
             if (!Array.isArray(state.actors)) state.actors = createDefaultState().actors;
             if (!state.periodStats) state.periodStats = { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 };
@@ -3040,6 +3054,7 @@
         closeAllDrawers();
         reportPaused = true;
 
+        ensureFormation8();
         const allies = state.formation.map((u, slotIdx) => {
           if (!u || u.hp <= 0) return null;
           const st = computeUnitStats(u);
@@ -3548,7 +3563,14 @@
       }
 
       // ---------- UNIT STAT HELPERS ----------
+      function ensureFormation8() {
+        if (!Array.isArray(state.formation)) state.formation = [];
+        while (state.formation.length < 8) state.formation.push(null);
+        if (state.formation.length > 8) state.formation = state.formation.slice(0, 8);
+      }
+
       function renderArmyDrawer() {
+        ensureFormation8();
         if (showTreeView) {
           armyDrawerTitle.textContent = 'Древо развития';
           btnArmyBack.style.display = 'inline-block';
@@ -5489,7 +5511,27 @@
 
       document.getElementById('btnMenu').addEventListener('click', () => {
         Sound.click();
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
         openModal('Меню', 'Прогресс автоматически сохраняется в браузере.', [
+          {
+            label: fsEl ? 'Выйти из полн. экр.' : 'Полный экран',
+            onClick: () => {
+              const curFs = document.fullscreenElement || document.webkitFullscreenElement;
+              if (!curFs) {
+                const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+                if (req) {
+                  Promise.resolve(req.call(document.documentElement)).catch(() => {
+                    showToast('Браузер не разрешил полный экран. На ПК нажмите F11.');
+                  });
+                } else {
+                  showToast('На iPhone: «Поделиться» → «На экран „Домой“».');
+                }
+              } else {
+                const ex = document.exitFullscreen || document.webkitExitFullscreen;
+                if (ex) ex.call(document);
+              }
+            }
+          },
           {
             label: Sound.muted ? 'Вкл. звук' : 'Выкл. звук',
             onClick: () => { Sound.muted = !Sound.muted; showToast(Sound.muted ? 'Звук выключен' : 'Звук включён'); }
