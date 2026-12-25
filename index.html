@@ -3466,7 +3466,7 @@
             desc: 'Главный рынок западного берега среди замков Северной Короны.'
           },
           {
-            id: 'tower_nw', kind: 'tower', name: 'Дозорная башня', lord: null, ownerFaction: null,
+            id: 'tower_nw', kind: 'tower', name: 'Дозорная башня', lord: null, ownerFaction: 'bandit',
             x: 18, y: 8, tiles: rectTiles(18, 8, 2, 2),
             entrance: { x: 19, y: 9 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 12, gold: 90, visited: false,
             desc: 'Башня у каменного моста — может быть захвачена любым феодалом.'
@@ -3484,7 +3484,7 @@
             desc: 'Западная деревня. Дань доступна раз в 12 часов.'
           },
           {
-            id: 'mill_west', kind: 'mill', name: 'Ветряная мельница', lord: null, ownerFaction: null,
+            id: 'mill_west', kind: 'mill', name: 'Ветряная мельница', lord: null, ownerFaction: 'bandit',
             x: 11, y: 18, tiles: rectTiles(11, 18, 2, 2),
             entrance: { x: 12, y: 19 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 15, captured: false, gold: 0, visited: false,
             desc: 'При захвате героем приносит дополнительный доход (+15/день).'
@@ -3496,7 +3496,7 @@
             desc: 'Придорожная таверна для слухов, встреч и заданий.'
           },
           {
-            id: 'mine_west', kind: 'mine', name: 'Западный рудник', lord: null, ownerFaction: null,
+            id: 'mine_west', kind: 'mine', name: 'Западный рудник', lord: null, ownerFaction: 'bandit',
             x: 4, y: 24, tiles: rectTiles(4, 24, 2, 2),
             entrance: { x: 5, y: 25 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 25, captured: false, gold: 0, visited: false,
             desc: 'Горный рудник у западных хребтов (+25/день при захвате).'
@@ -3610,7 +3610,7 @@
             desc: 'Сторожевая башня враждебных феодалов на севере.'
           },
           {
-            id: 'mine_east', kind: 'mine', name: 'Железный рудник', lord: null, ownerFaction: null,
+            id: 'mine_east', kind: 'mine', name: 'Железный рудник', lord: null, ownerFaction: 'bandit',
             x: 48, y: 4, tiles: rectTiles(48, 4, 2, 2),
             entrance: { x: 48, y: 5 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 25, captured: false, gold: 0, visited: false,
             desc: 'Рудник в северо-восточных горах (+25/день при захвате).'
@@ -4467,7 +4467,7 @@
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v36';
+      const SAVE_KEY = 'vremena_razdora_v37';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -4550,6 +4550,21 @@
                     found.step.received = true;
                     unlockedSteps.push(found.step);
                   }
+                }
+              }
+            }
+            // Auto-complete newly unlocked steps if their target POI is already owned by player or target actor already killed by player
+            for (const us of unlockedSteps) {
+              if (us.completed) continue;
+              if (us.requiresCapture && us.targetPoiId) {
+                const tp = (state.pois || []).find(p => p.id === us.targetPoiId);
+                if (tp && tp.ownerFaction === 'player') {
+                  completeQuestSteps(s => s.id === us.id);
+                }
+              } else if (us.targetActorId) {
+                const ta = (state.actors || []).find(a => a.id === us.targetActorId);
+                if (ta && ta.defeated && ta._killedByPlayer) {
+                  completeQuestSteps(s => s.id === us.id);
                 }
               }
             }
@@ -4880,20 +4895,20 @@
 
       function getHoldingIncome(poi) {
         if (!poi) return 0;
-        if (typeof poi.incomeBonus === 'number' && poi.incomeBonus > 0) return poi.incomeBonus;
-        if (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) return poi.dailyIncome;
+        if (typeof poi.incomeBonus === 'number' && poi.incomeBonus > 0) return poi.incomeBonus * 2;
+        if (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) return poi.dailyIncome * 2;
         switch (poi.kind) {
-          case 'city': return 60;
-          case 'castle_port': return 45;
-          case 'castle': return 35;
-          case 'fortress': return 30;
-          case 'mine': return 25;
-          case 'altar': return 25;
-          case 'bandit_tower': return 25;
-          case 'tower': return 20;
-          case 'garrison': return 20;
-          case 'mill': return 15;
-          case 'ruins': return 30;
+          case 'city': return 120;
+          case 'castle_port': return 90;
+          case 'castle': return 70;
+          case 'fortress': return 60;
+          case 'mine': return 50;
+          case 'altar': return 50;
+          case 'bandit_tower': return 50;
+          case 'tower': return 40;
+          case 'garrison': return 40;
+          case 'mill': return 30;
+          case 'ruins': return 60;
           default: return 0;
         }
       }
@@ -4958,11 +4973,27 @@
           }
           return poi.garrison;
         }
-        const fac = poi.ownerFaction || (poi.kind === 'ruins' ? 'undead' : (poi.kind === 'garrison' ? 'feudal_blue' : (poi.kind === 'tower' ? 'bandit' : 'neutral')));
-        const grp = (poi.kind === 'city' || poi.kind === 'castle_port' || poi.kind === 'castle' || poi.kind === 'fortress')
-          ? 'medium'
-          : (poi.kind === 'altar' || poi.kind === 'bandit_tower' ? 'medium' : 'weak');
-        let count = 2;
+        const fac = poi.ownerFaction || (poi.kind === 'ruins' ? 'undead' : (poi.kind === 'garrison' ? 'feudal_blue' : 'bandit'));
+        const ownerActor = (state.actors || []).find(a => !a.defeated && (a.homeId === poi.id || (poi.lord && a.name === poi.lord)));
+        const ownerPow = ownerActor ? (ownerActor.power || 100) : 95;
+        let grp = 'weak';
+        let count = 3;
+        if (poi.kind === 'city' || poi.kind === 'castle_port' || poi.kind === 'castle' || poi.kind === 'fortress') {
+          grp = ownerPow >= 130 ? 'strong' : 'medium';
+          count = ownerPow >= 130 ? 6 : 5;
+        } else if (poi.kind === 'bandit_tower' || poi.kind === 'altar') {
+          grp = 'medium';
+          count = 5;
+        } else if (poi.kind === 'tower' || poi.kind === 'garrison') {
+          grp = 'weak';
+          count = 3;
+        } else if (poi.kind === 'ruins') {
+          grp = 'medium';
+          count = 4;
+        } else {
+          grp = 'weak';
+          count = 2;
+        }
         if (poi.kind === 'city') count = 5;
         else if (poi.kind === 'castle' || poi.kind === 'castle_port' || poi.kind === 'fortress') count = 4;
         else if (poi.kind === 'altar' || poi.kind === 'bandit_tower') count = 3;
@@ -5059,13 +5090,13 @@
             regenNote = `\nРегенерация в походе: +10% HP (${healedCount} боев.)`;
           }
         }
-        if (nowAbs - (state.lastReportAbsHour ?? 0) >= 12 && !battle && !modalBackdrop.classList.contains('open')) {
+        if (nowAbs - (state.lastReportAbsHour ?? 0) >= 24 && !battle && !modalBackdrop.classList.contains('open')) {
           const ps = state.periodStats || { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 };
           state.lastReportAbsHour = nowAbs;
           state.periodStats = { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 };
           reportPaused = true;
           openModal(
-            'Отчёт за 12 часов',
+            'Отчёт за 24 часа',
             `Золото: +${ps.goldIn} / −${ps.goldOut} (итого ${ps.goldIn - ps.goldOut >= 0 ? '+' : ''}${ps.goldIn - ps.goldOut})\nМана: +${ps.manaIn} / −${ps.manaOut} (итого ${ps.manaIn - ps.manaOut >= 0 ? '+' : ''}${ps.manaIn - ps.manaOut})${regenNote}`,
             [{ label: 'Принято', onClick: () => { reportPaused = false; } }]
           );
@@ -5578,7 +5609,7 @@
           const hasRecruit = !!getRecruitPool();
           const hasGuests = getGuests().length > 0;
           if (hasRecruit || hasGuests) tabs.push({ id: 'barracks', label: 'Казарма' });
-          if (hasGarrisonSupport(poi)) tabs.push({ id: 'garrison_mgmt', label: 'Гарнизон' });
+          if (hasGarrisonSupport(poi) && poi.ownerFaction === 'player') tabs.push({ id: 'garrison_mgmt', label: 'Гарнизон' });
           if (poi.kind === 'market' || poi.kind === 'city') tabs.push({ id: 'market', label: 'Рынок' });
           if (poi.kind === 'church' || poi.kind === 'monastery' || poi.kind === 'city') tabs.push({ id: 'relics', label: 'Реликвии' });
           if (poi.kind === 'port' || poi.kind === 'castle_port') tabs.push({ id: 'port', label: 'Порт' });
@@ -6793,7 +6824,7 @@
         wrath: { text: 'Гнев Господень (+20 чист. урона)', cls: '' },
         evasion: { text: 'Увёртливость (30% уклонение)', cls: 'pos' },
         fastAttack: { text: 'Быстрая атака (+1 ход на 1-м раунде)', cls: '' },
-        splash: { text: 'Шквальная атака (1-й ход, игнор брони, площадь)', cls: '' },
+        splash: { text: 'Шквальная атака (1-й ход, игнор брони, 1 цель)', cls: '' },
         poison: { text: 'Отравленное оружие (−15% HP/ход)', cls: 'neg' },
         undeadBody: { text: 'Мертвец (−40% от стрел, 0 зол.)', cls: 'neg' },
         fastDead: { text: 'Быстрый мертвец (иммун. к стрелам)', cls: 'neg' },
@@ -7464,6 +7495,11 @@
         if (isHereticLine(attacker)) {
           return [...foes.filter(Boolean), ...friends.filter(Boolean)];
         }
+        // Лучники в 1 ряду могут атаковать только 1 ряд противника (если он не пуст)
+        if (attacker.atkType === 'ranged' && myRow === 0) {
+          const frontRow = foes.slice(0, 4).filter(Boolean);
+          return frontRow.length ? frontRow : foes.filter(Boolean);
+        }
         // Ranged & Magic in back row can attack BOTH enemy rows!
         return foes.filter(Boolean);
       }
@@ -7657,13 +7693,7 @@
           return;
         }
         const isPhys = isHybridMonk(attacker) ? (attacker.slotIdx < 4) : (attacker.atkType !== 'magic');
-        // EVASION: 30% шанс отменить физическую атаку (70% проходят)
-        if (defender.ability === 'evasion' && isPhys && Math.random() < 0.30) {
-          battle.lastFx = { uid: defender.uid, text: '', kind: 'dmg' };
-          Sound.click();
-          battle.log = `${defender.name} уклоняется от атаки «${attacker.name}»!`;
-          return;
-        }
+        // EVASION (Увертливость): -30% входящего физического урона (без промаха)
         // FAST_UNDEAD (Рыцарь смерти): невосприимчивость к стрелковому оружию
         if (defender.ability === 'fastDead' && attacker.atkType === 'ranged') {
           battle.log = `${defender.name} невосприимчив к стрелам «${attacker.name}»!`;
@@ -7672,8 +7702,8 @@
         // Curse (−25%) & Bless (+25%) modifiers
         const atkMult = (attacker.cursed ? 0.75 : 1) * (attacker.blessed ? 1.25 : 1);
         const defMult = (defender.cursed ? 0.75 : 1) * (defender.blessed ? 1.25 : 1);
-        let rawDef = attacker.atkType === 'ranged' ? (defender.defRanged || 0)
-          : (attacker.atkType === 'magic' ? 0 : (defender.defMelee || 0));
+        let rawDef = !isPhys ? 0
+          : (attacker.atkType === 'ranged' ? (defender.defRanged || 0) : (defender.defMelee || 0));
         // LONG_WEAPON (Стражник, Алебардист, Гвардеец): Защита * 3 против физ. атак!
         if (isPhys && defender.ability === 'longWeapon') rawDef *= 3;
         // GARRISON: +70% защиты союзникам при обороне строения
@@ -7694,6 +7724,10 @@
         // UNDEAD: сниженный урон от стрелкового оружия (−40%)
         if (defender.ability === 'undeadBody' && attacker.atkType === 'ranged') {
           dmg = Math.max(1, Math.round(dmg * 0.6));
+        }
+        // Увертливость: −30% от физического урона
+        if (defender.ability === 'evasion' && isPhys) {
+          dmg = Math.max(1, Math.round(dmg * 0.7));
         }
         // Тёмный дар (Вурдалак/Вампир/Носферату) и Бесплотность (Дух/Призрак): снижение физ. урона
         if (defender.physResist && isPhys) {
@@ -7764,26 +7798,7 @@
             ? `${attacker.name} отравляет «${defender.name}»!`
             : `${attacker.name} атаковал «${defender.name}»!`;
         }
-        // Шквальная атака (Бомбардир / Пушкарь): 50% урона по площади ещё до 2 врагам!
-        if (attacker.ability === 'splash') {
-          const splashGrid = defender.side === 'ally' ? battle.allies : battle.enemies;
-          const others = splashGrid.filter(u => u && u.uid !== defender.uid && u.hp > 0);
-          const splashTargets = others.slice(0, 2);
-          const splashDmg = Math.max(5, Math.round(dmg * 0.5));
-          let hitNames = [];
-          for (const st of splashTargets) {
-            st.hp = Math.max(0, st.hp - splashDmg);
-            attacker.dmgDealt += splashDmg;
-            hitNames.push(st.name);
-            if (st.hp <= 0) {
-              removeDeadFromGrid(splashGrid, st.uid);
-            }
-          }
-          if (hitNames.length) {
-            autoAdvanceRows(splashGrid, defender.side === 'ally' ? 'Ваш отряд' : battle.actor.name);
-            battle.log = `${attacker.name} накрывает залпом «${defender.name}» и ещё ${hitNames.join(', ')}!`;
-          }
-        }
+        // Бомбардир: урон только по 1 цели (без сплеша по остальным)
       }
 
       function pickAiTarget(attacker, validTargets) {
@@ -10227,6 +10242,21 @@
       function stepActorsTurn() {
         const actors = state.actors || [];
         const absHour = (state.day - 1) * 24 + state.hour;
+
+        // Grow AI garrisons gradually over time, capped by owner's power
+        if (absHour > 0 && absHour % 12 === 0) {
+          for (const p of (state.pois || [])) {
+            if (!hasGarrisonSupport(p) || !p.ownerFaction || p.ownerFaction === 'player' || p.noSpawn) continue;
+            if (!Array.isArray(p.garrison)) continue;
+            if (p.garrison.length >= 8) continue;
+            const ownerA = actors.find(x => !x.defeated && (x.homeId === p.id || (p.lord && x.name === p.lord)));
+            const capPow = ownerA ? Math.max(60, ownerA.power) : (p.kind === 'castle' || p.kind === 'fortress' || p.kind === 'city' ? 140 : 95);
+            const curPow = p.garrison.reduce((s, u) => s + (u ? ((u.hp || 30) * 0.4 + (u.atk || 10) * 1.8) : 0), 0);
+            if (curPow < capPow && typeof buildTieredUnit === 'function') {
+              p.garrison.push(buildTieredUnit(p.ownerFaction, curPow > capPow * 0.5 ? 'medium' : 'weak'));
+            }
+          }
+        }
 
         // 1. Check 12-hour respawns (ONLY if home building still belongs to their faction!)
         for (const a of actors) {
