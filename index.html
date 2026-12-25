@@ -86,10 +86,10 @@
         height: 100dvh;
         margin: 0;
         padding:
-          calc(3px + env(safe-area-inset-top, 0px))
-          calc(6px + env(safe-area-inset-right, 0px))
-          calc(3px + env(safe-area-inset-bottom, 0px))
-          calc(6px + env(safe-area-inset-left, 0px));
+          calc(2px + env(safe-area-inset-top, 0px))
+          0
+          calc(2px + env(safe-area-inset-bottom, 0px))
+          0;
         display: flex;
         flex-direction: column;
         gap: 3px;
@@ -6058,8 +6058,12 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = mapStage.clientWidth;
         const h = mapStage.clientHeight;
-        worldCanvas.width = Math.max(1, Math.floor(w * dpr));
-        worldCanvas.height = Math.max(1, Math.floor(h * dpr));
+        const targetW = Math.max(1, Math.floor(w * dpr));
+        const targetH = Math.max(1, Math.floor(h * dpr));
+        if (worldCanvas.width !== targetW || worldCanvas.height !== targetH) {
+          worldCanvas.width = targetW;
+          worldCanvas.height = targetH;
+        }
         wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
@@ -6075,8 +6079,16 @@
       }
 
       function drawWorld(timeMs) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const vw = mapStage.clientWidth;
         const vh = mapStage.clientHeight;
+        const targetW = Math.max(1, Math.floor(vw * dpr));
+        const targetH = Math.max(1, Math.floor(vh * dpr));
+        if (worldCanvas.width !== targetW || worldCanvas.height !== targetH) {
+          worldCanvas.width = targetW;
+          worldCanvas.height = targetH;
+          wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
         wCtx.clearRect(0, 0, vw, vh);
         wCtx.fillStyle = '#3d532d';
         wCtx.fillRect(0, 0, vw, vh);
@@ -7877,6 +7889,17 @@
       document.addEventListener('contextmenu', (e) => e.preventDefault());
       document.addEventListener('selectstart', (e) => e.preventDefault());
       window.addEventListener('resize', resizeCanvases);
+      window.addEventListener('orientationchange', () => {
+        resizeCanvases();
+        setTimeout(resizeCanvases, 80);
+        setTimeout(resizeCanvases, 260);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeCanvases);
+      }
+      if (typeof ResizeObserver !== 'undefined' && mapStage) {
+        new ResizeObserver(() => resizeCanvases()).observe(mapStage);
+      }
       window.addEventListener('load', () => {
         ensureExploredArray();
         revealFogAround(state.hero.x, state.hero.y, HERO_VISION);
