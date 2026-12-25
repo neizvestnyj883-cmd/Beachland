@@ -1835,6 +1835,20 @@
       font-size: 8.5px;
       color: #c9b590;
     }
+    #drawerBattle .dt-army-layout {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #drawerBattle .dt-unit-panel {
+      display: none !important;
+    }
+    #drawerBattle .bt-field-col {
+      width: 100% !important;
+      flex: 1 1 auto !important;
+      justify-content: space-between !important;
+      overflow: hidden !important;
+    }
     .b-cell.acting {
       border-color: #fde047;
       box-shadow: 0 0 0 1.5px #fde047, 0 0 10px rgba(253, 224, 71, 0.45);
@@ -3325,22 +3339,10 @@
       };
 
       function createWorldMap() {
-        const grid = [];
-        for (let y = 0; y < MAP_H; y++) {
-          const row = [];
-          for (let x = 0; x < MAP_W; x++) {
-            // Deterministic rich terrain
-            const n = Math.sin(x * 0.72 + y * 0.43) + Math.cos(x * 0.31 - y * 0.88);
-            let t = 0;
-            if (n > 1.32) t = 3;
-            else if (n < -1.18) t = 4;
-            else if ((x * 7 + y * 13) % 5 === 0) t = 2;
-            row.push(t);
-          }
-          grid.push(row);
-        }
+        // Logical river-split map: grass base, clustered groves & mountain ridges,
+        // central river (x=24..26), southern sea bay, 2 tiny scenic ponds, 3 bridges.
+        const grid = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(0));
 
-        // Helper to generate exact rectangular even footprints
         function rectTiles(x0, y0, w, h) {
           const arr = [];
           for (let dy = 0; dy < h; dy++) {
@@ -3351,313 +3353,376 @@
           return arr;
         }
 
-        // Clean river channel at x=18..19 widening into a southern/eastern sea bay for pirates & merchant!
-        for (let y = 0; y < MAP_H; y++) {
-          grid[y][18] = 4;
-          grid[y][19] = 4;
-          if (y >= 26) {
-            for (let sx = 14; sx <= 28; sx++) grid[y][sx] = 4;
-          }
-        }
-        // Main crossroad & regional roads
-        for (let i = 1; i < MAP_W - 1; i++) {
-          grid[14][i] = 1;
-          grid[i][13] = 1;
-        }
-        for (let x = 4; x <= 50; x++) {
-          grid[7][x] = 1;
-          grid[22][x] = 1;
-          grid[36][x] = 1;
-        }
-        for (let y = 4; y <= 48; y++) {
-          grid[y][6] = 1;
-          grid[y][25] = 1;
-          grid[y][32] = 1;
-          grid[y][42] = 1;
-          grid[y][49] = 1;
-        }
-        for (let x = 6; x <= 48; x++) {
-          grid[45][x] = 1;
+        function setTerrain(x, y, t) {
+          if (x >= 0 && x < MAP_W && y >= 0 && y < MAP_H) grid[y][x] = t;
         }
 
+        function paintCluster(cx, cy, rx, ry, t, seed) {
+          for (let y = Math.max(0, cy - ry); y <= Math.min(MAP_H - 1, cy + ry); y++) {
+            for (let x = Math.max(0, cx - rx); x <= Math.min(MAP_W - 1, cx + rx); x++) {
+              const dx = (x - cx) / Math.max(0.5, rx);
+              const dy = (y - cy) / Math.max(0.5, ry);
+              const d = dx * dx + dy * dy;
+              const wobble = ((x * 31 + y * 17 + seed * 13) % 11) / 28;
+              if (d <= 0.85 + wobble && grid[y][x] === 0) grid[y][x] = t;
+            }
+          }
+        }
+
+        // Clustered mountain ridges (edges, mine framing, ruins framing)
+        paintCluster(1, 2, 2, 3, 3, 1);
+        paintCluster(2, 23, 2, 3, 3, 2);     // frames west mine
+        paintCluster(2, 46, 3, 4, 3, 3);
+        paintCluster(51, 3, 3, 3, 3, 4);    // frames east mine
+        paintCluster(52, 20, 2, 4, 3, 5);
+        paintCluster(51, 46, 3, 4, 3, 6);   // frames east altar
+        paintCluster(21, 2, 2, 2, 3, 7);
+        paintCluster(29, 2, 2, 2, 3, 8);
+        paintCluster(8, 41, 2, 2, 3, 9);    // frames western ruins
+
+        // Clustered forest groves (no random scattered speckles)
+        paintCluster(6, 13, 3, 2, 2, 11);
+        paintCluster(14, 15, 2, 2, 2, 12);
+        paintCluster(8, 28, 3, 2, 2, 13);
+        paintCluster(19, 31, 2, 2, 2, 14);
+        paintCluster(4, 35, 2, 2, 2, 15);
+        paintCluster(35, 6, 3, 2, 2, 16);
+        paintCluster(47, 15, 3, 2, 2, 17);
+        paintCluster(39, 25, 3, 2, 2, 18);
+        paintCluster(31, 31, 2, 2, 2, 19);
+        paintCluster(45, 32, 2, 2, 2, 20);
+        paintCluster(37, 45, 2, 2, 2, 21);
+
+        // Realistic gently meandering central river anchored at x=25 near bridges (y=14, 26, 43)
+        function riverCenterX(y) {
+          if (y <= 14) return Math.round(25 + Math.sin((y - 14) * 0.42) * 1.4);
+          if (y <= 26) return Math.round(25 + Math.sin((y - 14) * (Math.PI / 12)) * 2.1);
+          if (y <= 43) return Math.round(25 - Math.sin((y - 26) * (Math.PI / 17)) * 1.6);
+          return 25;
+        }
+        for (let y = 0; y < MAP_H; y++) {
+          const cx = riverCenterX(y);
+          const halfW = (y >= 18 && y <= 22) ? 1 : (y >= 30 && y <= 37 ? 2 : 1);
+          for (let rx = cx - halfW; rx <= cx + halfW; rx++) setTerrain(rx, y, 4);
+          // Ensure clean bridge crossings at y=14, y=26, y=43
+          if (y === 14 || y === 26 || y === 43) {
+            setTerrain(24, y, 4); setTerrain(25, y, 4); setTerrain(26, y, 4);
+          }
+          if (y >= 40) {
+            for (let rx = 21; rx <= 29; rx++) setTerrain(rx, y, 4);
+          }
+          if (y >= 43) {
+            for (let rx = 14; rx <= 33; rx++) setTerrain(rx, y, 4);
+          }
+          if (y >= 46) {
+            for (let rx = 10; rx <= 36; rx++) setTerrain(rx, y, 4);
+          }
+        }
+
+        // Only 2 small scenic ponds ringed with swamps (terrain 5)
+        function paintPondWithSwamp(px, py) {
+          for (let y = py - 2; y <= py + 2; y++) {
+            for (let x = px - 2; x <= px + 2; x++) {
+              if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) continue;
+              const d = Math.hypot(x - px, y - py);
+              if (d <= 1.15) grid[y][x] = 4;
+              else if (d <= 2.35 && grid[y][x] !== 4 && grid[y][x] !== 3) grid[y][x] = 5;
+            }
+          }
+        }
+        paintPondWithSwamp(7, 8);
+        paintPondWithSwamp(45, 8);
+
         const pois = [
-          // PLAYER'S OWN STARTING CASTLE (spawn point & Act I start)
+          // === WEST SIDE (x=2..22): Player, Blue Feudals, Village, Bandit Lair, Undead Altar + 3 Ruins, Pirate Lair ===
           {
             id: 'castle_hero', kind: 'castle', name: 'Замок Старград', lord: 'Вы (Герой)', ownerFaction: 'player',
-            x: 11, y: 12, tiles: rectTiles(11, 12, 2, 2),
-            entrance: { x: 12, y: 13 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 0, visited: true,
-            desc: 'Ваш родовой замок у переправы. Надёжное убежище от врагов и место найма бойцов.'
+            x: 10, y: 9, tiles: rectTiles(10, 9, 2, 2),
+            entrance: { x: 11, y: 10 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 0, visited: true,
+            desc: 'Ваш родовой замок на западном берегу у переправы. Надёжное убежище и место найма бойцов.'
           },
-          // CITY (12 tiles = 4x3)
           {
             id: 'city_capital', kind: 'city', name: 'Столица Вальдгорн', lord: 'Верховный князь Альбрехт', ownerFaction: 'feudal_blue',
-            x: 11, y: 1, tiles: rectTiles(11, 1, 4, 3),
-            entrance: { x: 13, y: 3 }, sizeLabel: '12 клеток (4×3)', dailyIncome: 60, gold: 400, visited: false,
-            desc: 'Редкий огромный город: объединяет функции Замка, Рынка и Монастыря.'
+            x: 14, y: 2, tiles: rectTiles(14, 2, 4, 3),
+            entrance: { x: 16, y: 4 }, sizeLabel: '12 клеток (4×3)', dailyIncome: 60, gold: 400, visited: false,
+            desc: 'Крупная столица на севере западного берега: объединяет функции Замка, Рынка и Монастыря.'
           },
-          // FACTION 1: Blue Feudals
           {
             id: 'castle_north', kind: 'castle', name: 'Замок Белый Щит', lord: 'Барон Олдрик', ownerFaction: 'feudal_blue',
-            x: 8, y: 4, tiles: rectTiles(8, 4, 2, 2),
-            entrance: { x: 9, y: 5 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 35, gold: 250, visited: false,
-            desc: 'Твердыня фракции «Северная Корона».'
+            x: 4, y: 3, tiles: rectTiles(4, 3, 2, 2),
+            entrance: { x: 5, y: 4 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 35, gold: 250, visited: false,
+            desc: 'Северная твердыня фракции «Северная Корона».'
           },
           {
-            id: 'castle_port_ne', kind: 'castle_port', name: 'Замок-порт Гавань', lord: 'Граф Рейнард', ownerFaction: 'feudal_blue',
-            x: 16, y: 4,
-            tiles: [{x:16,y:4},{x:17,y:4},{x:16,y:5},{x:17,y:5},{x:18,y:5},{x:19,y:5}],
-            landTiles: [{x:16,y:4},{x:17,y:4},{x:16,y:5},{x:17,y:5}],
-            waterTiles: [{x:18,y:5},{x:19,y:5}],
-            entrance: { x: 17, y: 5 }, sizeLabel: '6 клеток (4 суша + 2 вода)', dailyIncome: 45, gold: 280, visited: false,
-            desc: 'Совмещает замок и порт (покупка лодки).'
-          },
-          // FACTION 2: Red Rival Feudals (distant castles!)
-          {
-            id: 'fortress_east', kind: 'fortress', name: 'Крепость Чёрный Утёс', lord: 'Воевода Рагнар', ownerFaction: 'feudal_red',
-            x: 24, y: 11, tiles: rectTiles(24, 11, 2, 2),
-            entrance: { x: 25, y: 12 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 220, visited: false,
-            desc: 'Цитадель соперничающей фракции «Алый Орден».'
+            id: 'village_nw', kind: 'village', name: 'Деревня Тихий Холм', lord: null,
+            x: 9, y: 2, tiles: rectTiles(9, 2, 2, 2),
+            entrance: { x: 10, y: 3 }, sizeLabel: '4 клетки (2×2)', tributeGold: 180, lastTributeAbsHour: -24, gold: 180, visited: false,
+            desc: 'Северная деревня у владений барона Олдрика. Дань доступна раз в 12 часов.'
           },
           {
-            id: 'castle_far_east', kind: 'castle', name: 'Замок Восточный Бастион', lord: 'Лорд Годвин', ownerFaction: 'feudal_red',
-            x: 31, y: 5, tiles: rectTiles(31, 5, 2, 2),
-            entrance: { x: 32, y: 6 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 35, gold: 260, visited: false,
-            desc: 'Дальний замок «Алого Ордена».'
+            id: 'market_west', kind: 'market', name: 'Королевский рынок', lord: 'Купец Бран', ownerFaction: 'feudal_blue',
+            x: 11, y: 13, tiles: rectTiles(11, 13, 2, 2),
+            entrance: { x: 12, y: 14 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Главный рынок западного берега среди замков Северной Короны.'
           },
-          {
-            id: 'castle_far_south', kind: 'fortress', name: 'Крепость Южный Рубеж', lord: 'Маршал Кассиан', ownerFaction: 'feudal_red',
-            x: 30, y: 20, tiles: rectTiles(30, 20, 2, 2),
-            entrance: { x: 31, y: 21 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 32, gold: 240, visited: false,
-            desc: 'Южная крепость враждующих феодалов.'
-          },
-          // NEUTRAL / CAPTURABLE TOWER
           {
             id: 'tower_nw', kind: 'tower', name: 'Дозорная башня', lord: null, ownerFaction: null,
-            x: 8, y: 9, tiles: rectTiles(8, 9, 2, 2),
-            entrance: { x: 9, y: 10 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 12, gold: 90, visited: false,
-            desc: 'Не имеет своего феодала — может быть захвачена любым феодалом.'
-          },
-          // VILLAGES (5 villages across the expanded map!)
-          {
-            id: 'village_west', kind: 'village', name: 'Деревня Старый Брод', lord: null,
-            x: 3, y: 12, tiles: rectTiles(3, 12, 2, 2),
-            entrance: { x: 4, y: 13 }, sizeLabel: '4 клетки (2×2)', tributeGold: 60, lastTributeAbsHour: -24, gold: 60, visited: false,
-            desc: 'Только для сбора дани. Заходить за деньгами можно раз в 12 часов.'
-          },
-          {
-            id: 'village_north', kind: 'village', name: 'Деревня Тихий Холм', lord: null,
-            x: 3, y: 6, tiles: rectTiles(3, 6, 2, 2),
-            entrance: { x: 4, y: 7 }, sizeLabel: '4 клетки (2×2)', tributeGold: 55, lastTributeAbsHour: -24, gold: 55, visited: false,
-            desc: 'Северная деревня. Дань доступна раз в 12 часов.'
-          },
-          {
-            id: 'village_east', kind: 'village', name: 'Деревня Каменный Плёс', lord: null,
-            x: 28, y: 12, tiles: rectTiles(28, 12, 2, 2),
-            entrance: { x: 29, y: 13 }, sizeLabel: '4 клетки (2×2)', tributeGold: 65, lastTributeAbsHour: -24, gold: 65, visited: false,
-            desc: 'Восточная деревня на землях Алого Ордена.'
-          },
-          {
-            id: 'village_far_east', kind: 'village', name: 'Деревня Сосновка', lord: null,
-            x: 34, y: 14, tiles: rectTiles(34, 14, 2, 2),
-            entrance: { x: 34, y: 14 }, sizeLabel: '4 клетки (2×2)', tributeGold: 50, lastTributeAbsHour: -24, gold: 50, visited: false,
-            desc: 'Дальняя деревня у восточной границы.'
-          },
-          {
-            id: 'village_sw', kind: 'village', name: 'Деревня Луговая', lord: null,
-            x: 8, y: 26, tiles: rectTiles(8, 26, 2, 2),
-            entrance: { x: 9, y: 26 }, sizeLabel: '4 клетки (2×2)', tributeGold: 60, lastTributeAbsHour: -24, gold: 60, visited: false,
-            desc: 'Юго-западная деревня недалеко от залива.'
-          },
-          // TAVERN, MARKET, CHURCH, MONASTERY
-          {
-            id: 'tavern_sw', kind: 'tavern', name: 'Таверна «У Очага»', lord: null,
-            x: 8, y: 15, tiles: rectTiles(8, 15, 2, 2),
-            entrance: { x: 9, y: 15 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Квесты, заклинания и путники без жалованья.'
-          },
-          {
-            id: 'market_se', kind: 'market', name: 'Торговый рынок', lord: 'Купец Бран', ownerFaction: 'feudal_blue',
-            x: 14, y: 15, tiles: rectTiles(14, 15, 2, 2),
-            entrance: { x: 14, y: 15 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Хозяин — купец, часто путешествующий по воде на корабле.'
+            x: 18, y: 8, tiles: rectTiles(18, 8, 2, 2),
+            entrance: { x: 19, y: 9 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 12, gold: 90, visited: false,
+            desc: 'Башня у каменного моста — может быть захвачена любым феодалом.'
           },
           {
             id: 'church_ne', kind: 'church', name: 'Церковь Света', lord: null,
-            x: 14, y: 9, tiles: rectTiles(14, 9, 2, 2),
-            entrance: { x: 14, y: 10 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Лечение, воскрешение павших, особые юниты и реликвии.'
+            x: 15, y: 11, tiles: rectTiles(15, 11, 2, 2),
+            entrance: { x: 16, y: 12 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Ближайшая к замку церковь: благословение, советы священника и светлые воины.'
           },
           {
-            id: 'monastery_south', kind: 'monastery', name: 'Монастырь Тихой Зари', lord: null,
-            x: 10, y: 20, tiles: rectTiles(10, 20, 2, 2),
-            entrance: { x: 11, y: 20 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Расширенная церковь: больше юнитов, вещей и изучение заклинаний.'
+            id: 'village_west', kind: 'village', name: 'Деревня Старый Брод', lord: null,
+            x: 5, y: 18, tiles: rectTiles(5, 18, 2, 2),
+            entrance: { x: 6, y: 19 }, sizeLabel: '4 клетки (2×2)', tributeGold: 220, lastTributeAbsHour: -24, gold: 220, visited: false,
+            desc: 'Западная деревня. Дань доступна раз в 12 часов.'
           },
-          // MILL & MINE
           {
             id: 'mill_west', kind: 'mill', name: 'Ветряная мельница', lord: null, ownerFaction: null,
-            x: 4, y: 17, tiles: rectTiles(4, 17, 2, 2),
-            entrance: { x: 5, y: 17 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 15, captured: false, gold: 0, visited: false,
+            x: 11, y: 18, tiles: rectTiles(11, 18, 2, 2),
+            entrance: { x: 12, y: 19 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 15, captured: false, gold: 0, visited: false,
             desc: 'При захвате героем приносит дополнительный доход (+15/день).'
           },
           {
-            id: 'mine_east', kind: 'mine', name: 'Железный рудник', lord: null, ownerFaction: null,
-            x: 22, y: 5, tiles: rectTiles(22, 5, 2, 2),
-            entrance: { x: 22, y: 6 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 25, captured: false, gold: 0, visited: false,
-            desc: 'При захвате героем приносит дополнительный доход (+25/день).'
-          },
-          // RUINS, ALTAR, BANDIT TOWER, PIRATE SHORE TOWER
-          {
-            id: 'ruins_se', kind: 'ruins', name: 'Руины старого аббатства', lord: null, ownerFaction: 'undead', hasGarrison: true,
-            x: 21, y: 18, tiles: rectTiles(21, 18, 2, 2),
-            entrance: { x: 21, y: 18 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Мрачные развалины, облюбованные нежитью.'
+            id: 'tavern_sw', kind: 'tavern', name: 'Таверна «У Очага»', lord: null,
+            x: 16, y: 18, tiles: rectTiles(16, 18, 2, 2),
+            entrance: { x: 17, y: 19 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Придорожная таверна для слухов, встреч и заданий.'
           },
           {
-            id: 'altar_sw', kind: 'altar', name: 'Алтарь Пепла', lord: 'Некромант Морвен', ownerFaction: 'undead',
-            x: 4, y: 23, tiles: rectTiles(4, 23, 2, 2),
-            entrance: { x: 5, y: 23 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Покупка нежити, изучение тёмных заклинаний и задания некроманта.'
+            id: 'mine_west', kind: 'mine', name: 'Западный рудник', lord: null, ownerFaction: null,
+            x: 4, y: 24, tiles: rectTiles(4, 24, 2, 2),
+            entrance: { x: 5, y: 25 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 25, captured: false, gold: 0, visited: false,
+            desc: 'Горный рудник у западных хребтов (+25/день при захвате).'
           },
+          {
+            id: 'monastery_south', kind: 'monastery', name: 'Монастырь Тихой Зари', lord: 'Отец Ансельм', ownerFaction: 'neutral',
+            x: 11, y: 24, tiles: rectTiles(11, 24, 2, 2),
+            entrance: { x: 12, y: 25 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 15, gold: 120, visited: false,
+            desc: 'Древняя обитель: монахи, послушницы и изучение светлых заклинаний.'
+          },
+          // Bandit lair near village & middle wooden bridge
           {
             id: 'bandit_tower', kind: 'bandit_tower', name: 'Башня Ворон', lord: null, ownerFaction: 'bandit',
             gang: 'Банда «Рваный клинок»',
-            x: 23, y: 22, tiles: rectTiles(23, 22, 2, 2),
-            entrance: { x: 23, y: 22 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Логово бандитов. Без феодала, взаимодействие через квесты.'
+            x: 18, y: 23, tiles: rectTiles(18, 23, 2, 2),
+            entrance: { x: 19, y: 24 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Логово бандитов недалеко от деревни и деревянного моста.'
+          },
+          {
+            id: 'ruins_bandit_w', kind: 'ruins', name: 'Развалины сторожки', lord: null, ownerFaction: 'bandit', hasGarrison: true,
+            x: 20, y: 20, tiles: rectTiles(20, 20, 2, 2),
+            entrance: { x: 21, y: 21 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Полуразрушенная застава, занятая разбойниками.'
+          },
+          {
+            id: 'village_sw', kind: 'village', name: 'Деревня Луговая', lord: null,
+            x: 5, y: 31, tiles: rectTiles(5, 31, 2, 2),
+            entrance: { x: 6, y: 32 }, sizeLabel: '4 клетки (2×2)', tributeGold: 240, lastTributeAbsHour: -24, gold: 240, visited: false,
+            desc: 'Юго-западная деревня. Дань доступна раз в 12 часов.'
+          },
+          {
+            id: 'village_sw_2', kind: 'village', name: 'Деревня Ясенево', lord: null,
+            x: 10, y: 40, tiles: rectTiles(10, 40, 2, 2),
+            entrance: { x: 11, y: 41 }, sizeLabel: '4 клетки (2×2)', tributeGold: 210, lastTributeAbsHour: -24, gold: 210, visited: false,
+            desc: 'Южная деревня на западном берегу.'
+          },
+          // Undead altar + 3 ruins further south
+          {
+            id: 'altar_sw', kind: 'altar', name: 'Алтарь Пепла', lord: 'Некромант Морвен', ownerFaction: 'undead',
+            x: 10, y: 34, tiles: rectTiles(10, 34, 2, 2),
+            entrance: { x: 11, y: 35 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Обитель некромантии на юге западного берега.'
+          },
+          {
+            id: 'ruins_se', kind: 'ruins', name: 'Руины старого аббатства', lord: null, ownerFaction: 'undead', hasGarrison: true,
+            x: 15, y: 32, tiles: rectTiles(15, 32, 2, 2),
+            entrance: { x: 16, y: 33 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Мрачные развалины, облюбованные нежитью.'
+          },
+          {
+            id: 'ruins_ashes_w', kind: 'ruins', name: 'Пепельный погост', lord: null, ownerFaction: 'undead', hasGarrison: true,
+            x: 5, y: 37, tiles: rectTiles(5, 37, 2, 2),
+            entrance: { x: 6, y: 38 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Развалины старой усыпальницы у гор.'
+          },
+          {
+            id: 'ruins_bandit_s', kind: 'ruins', name: 'Мёртвые своды', lord: null, ownerFaction: 'undead', hasGarrison: true,
+            x: 15, y: 38, tiles: rectTiles(15, 38, 2, 2),
+            entrance: { x: 16, y: 39 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Заброшенные катакомбы, откуда выбирается нежить.'
+          },
+          // River port + Pirate lair on southern coast
+          {
+            id: 'port_south', kind: 'port', name: 'Речной порт', lord: null,
+            x: 22, y: 34,
+            tiles: [{x:22,y:34},{x:23,y:34},{x:24,y:34},{x:25,y:34}],
+            landTiles: [{x:22,y:34},{x:23,y:34}],
+            waterTiles: [{x:24,y:34},{x:25,y:34}],
+            entrance: { x: 23, y: 34 }, sizeLabel: '4 клетки (2 суша + 2 вода)', gold: 0, visited: false,
+            desc: 'Здесь можно купить лодку, чтобы переправляться по воде.'
           },
           {
             id: 'pirate_lair', kind: 'bandit_tower', name: 'Пиратский маяк', lord: null, ownerFaction: 'pirate',
             gang: 'Корсары чёрного паруса',
-            x: 27, y: 28, tiles: rectTiles(27, 28, 2, 2),
-            entrance: { x: 27, y: 28 }, sizeLabel: '4 клетки (берег)', gold: 0, visited: false,
-            desc: 'Прибрежное логово морских пиратов, обитающих в заливе.'
+            x: 19, y: 41, tiles: rectTiles(19, 41, 2, 2),
+            entrance: { x: 19, y: 42 }, sizeLabel: '4 клетки (берег)', gold: 0, visited: false,
+            desc: 'Прибрежное логово пиратов у сломанного южного моста.'
           },
-          // PORT (2 land + 2 water)
+
+          // === BRIDGE GARRISONS (Stone bridge at y=14, x=24..26) ===
           {
-            id: 'port_south', kind: 'port', name: 'Речной порт', lord: null,
-            x: 16, y: 20,
-            tiles: [{x:16,y:20},{x:17,y:20},{x:18,y:20},{x:19,y:20}],
-            landTiles: [{x:16,y:20},{x:17,y:20}],
-            waterTiles: [{x:18,y:20},{x:19,y:20}],
-            entrance: { x: 17, y: 20 }, sizeLabel: '4 клетки (2 суша + 2 вода)', gold: 0, visited: false,
-            desc: 'Здесь можно купить лодку, чтобы передвигаться по воде.'
-          },
-          // ROADSIDE GARRISONS at the START and END of the long bridge
-          {
-            id: 'garrison_start', kind: 'garrison', name: 'Гарнизон (начало моста)', lord: null,
-            x: 17, y: 14, tiles: [{x:17,y:14}],
-            entrance: { x: 17, y: 14 }, sizeLabel: '1 клетка (начало моста)', isBridge: true, gold: 0, visited: false,
-            desc: 'Стоит в начале длинного моста. Здесь можно нанимать юнитов.'
+            id: 'garrison_start', kind: 'garrison', name: 'Гарнизон (запад моста)', lord: null, ownerFaction: 'feudal_blue',
+            x: 23, y: 14, tiles: [{x:23,y:14}],
+            entrance: { x: 23, y: 14 }, sizeLabel: '1 клетка (запад моста)', isBridge: true, gold: 0, visited: false,
+            desc: 'Укреплённый пост в начале верхнего каменного моста.'
           },
           {
-            id: 'garrison_end', kind: 'garrison', name: 'Гарнизон (конец моста)', lord: null,
-            x: 20, y: 14, tiles: [{x:20,y:14}],
-            entrance: { x: 20, y: 14 }, sizeLabel: '1 клетка (конец моста)', isBridge: true, gold: 0, visited: false,
-            desc: 'Стоит в конце длинного моста. Здесь можно нанимать юнитов.'
-          }
-        ];
-        pois.push(
+            id: 'garrison_end', kind: 'garrison', name: 'Гарнизон (восток моста)', lord: null, ownerFaction: 'feudal_red',
+            x: 27, y: 14, tiles: [{x:27,y:14}],
+            entrance: { x: 27, y: 14 }, sizeLabel: '1 клетка (восток моста)', isBridge: true, gold: 0, visited: false,
+            desc: 'Укреплённый пост в конце верхнего каменного моста.'
+          },
+
+          // === EAST SIDE (x=28..50): Enemy Feudals (North), Bandits/Pirates/Deserters (Mid), Allied City + 3 Castles (South) ===
           {
-            id: 'castle_east_2', kind: 'castle', name: 'Замок Железный Холм', lord: 'Барон Вольф', ownerFaction: 'feudal_red',
-            x: 41, y: 12, tiles: rectTiles(41, 12, 2, 2),
-            entrance: { x: 42, y: 13 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 35, gold: 280, visited: false,
-            desc: 'Восточный оплот баронов. Здесь нанимают ополченцев и охотников.'
+            id: 'fortress_east', kind: 'fortress', name: 'Крепость Чёрный Утёс', lord: 'Воевода Рагнар', ownerFaction: 'feudal_red',
+            x: 31, y: 10, tiles: rectTiles(31, 10, 2, 2),
+            entrance: { x: 32, y: 11 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 220, visited: false,
+            desc: 'Пограничная цитадель «Алого Ордена» у каменного моста.'
           },
           {
-            id: 'city_east_trade', kind: 'city', name: 'Вольный город Остпорт', lord: 'Совет гильдий', ownerFaction: 'feudal_blue',
-            x: 40, y: 34, tiles: rectTiles(40, 34, 4, 3),
-            entrance: { x: 42, y: 36 }, sizeLabel: '12 клеток (4×3)', dailyIncome: 65, gold: 450, visited: false,
-            desc: 'Крупный торговый город. Здесь доступны арбалетчики, кавалерия и бомбардиры.'
+            id: 'castle_far_east', kind: 'castle', name: 'Замок Восточный Бастион', lord: 'Лорд Годвин', ownerFaction: 'feudal_red',
+            x: 41, y: 4, tiles: rectTiles(41, 4, 2, 2),
+            entrance: { x: 42, y: 5 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 35, gold: 260, visited: false,
+            desc: 'Северный замок соперничающего «Алого Ордена».'
           },
           {
-            id: 'monastery_south', kind: 'monastery', name: 'Монастырь Тихих Вод', lord: 'Отец Ансельм', ownerFaction: 'neutral',
-            x: 9, y: 35, tiles: rectTiles(9, 35, 2, 2),
-            entrance: { x: 10, y: 36 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 15, gold: 120, visited: false,
-            desc: 'Древняя обитель. Помимо послушниц и паломников, здесь можно сразу нанять монаха.'
+            id: 'tower_east', kind: 'tower', name: 'Алая башня', lord: null, ownerFaction: 'feudal_red',
+            x: 31, y: 4, tiles: rectTiles(31, 4, 2, 2),
+            entrance: { x: 32, y: 5 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 15, gold: 120, visited: false,
+            desc: 'Сторожевая башня враждебных феодалов на севере.'
           },
           {
-            id: 'altar_se', kind: 'altar', name: 'Алтарь Чёрных Костей', lord: 'Тёмный орден', ownerFaction: 'undead',
-            x: 48, y: 44, tiles: rectTiles(48, 44, 2, 2),
-            entrance: { x: 48, y: 45 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
-            desc: 'Мрачное святилище на окраине мира, откуда приходят сильные отряды нежити.'
+            id: 'mine_east', kind: 'mine', name: 'Железный рудник', lord: null, ownerFaction: null,
+            x: 48, y: 4, tiles: rectTiles(48, 4, 2, 2),
+            entrance: { x: 48, y: 5 }, sizeLabel: '4 клетки (2×2)', incomeBonus: 25, captured: false, gold: 0, visited: false,
+            desc: 'Рудник в северо-восточных горах (+25/день при захвате).'
           },
           {
-            id: 'tavern_south', kind: 'tavern', name: 'Трактир «Три монеты»', lord: 'Хозяин Марк', ownerFaction: 'neutral',
-            x: 31, y: 35, tiles: rectTiles(31, 35, 2, 2),
-            entrance: { x: 32, y: 36 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
-            desc: 'Придорожная таверна, полная бродяг, бандитов и лихих наёмников.'
+            id: 'market_se', kind: 'market', name: 'Торговый рынок', lord: 'Купец Бран', ownerFaction: 'feudal_blue',
+            x: 37, y: 11, tiles: rectTiles(37, 11, 2, 2),
+            entrance: { x: 38, y: 12 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Большой рынок у восточного тракта.'
           },
           {
-            id: 'bandit_camp_east', kind: 'tower', name: 'Логово Красного Лиса', lord: 'Атаман Гор', ownerFaction: 'bandit',
-            x: 48, y: 20, tiles: rectTiles(48, 20, 2, 2),
-            entrance: { x: 48, y: 21 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
-            desc: 'Укреплённый лагерь разбойников на восточном тракте.'
-          },
-          {
-            id: 'castle_south_west', kind: 'fortress', name: 'Форт Стальной Дозор', lord: 'Рыцарь Герхард', ownerFaction: 'feudal_blue',
-            x: 5, y: 44, tiles: rectTiles(5, 44, 2, 2),
-            entrance: { x: 6, y: 45 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 220, visited: false,
-            desc: 'Пограничная крепость на юго-западе.'
+            id: 'village_east', kind: 'village', name: 'Деревня Каменный Плёс', lord: null,
+            x: 45, y: 11, tiles: rectTiles(45, 11, 2, 2),
+            entrance: { x: 46, y: 12 }, sizeLabel: '4 клетки (2×2)', tributeGold: 260, lastTributeAbsHour: -24, gold: 260, visited: false,
+            desc: 'Восточная деревня на землях Алого Ордена.'
           },
           {
             id: 'church_east', kind: 'church', name: 'Часовня Рассвета', lord: 'Сестра Елена', ownerFaction: 'neutral',
-            x: 34, y: 12, tiles: rectTiles(34, 12, 2, 2),
-            entrance: { x: 35, y: 13 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
-            desc: 'Тихая часовня у дороги. Можно нанять послушницу или паломника.'
-          },
-          // Additional Undead Ruins
-          {
-            id: 'ruins_crypt_n', kind: 'ruins', name: 'Склеп забытых королей', lord: null, ownerFaction: 'undead', hasGarrison: true,
-            x: 25, y: 4, tiles: rectTiles(25, 4, 2, 2),
-            entrance: { x: 26, y: 5 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Древний склеп, захваченный нежитью.'
+            x: 36, y: 15, tiles: rectTiles(36, 15, 2, 2),
+            entrance: { x: 37, y: 16 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Тихая часовня у развилки трактов.'
           },
           {
-            id: 'ruins_bone_e', kind: 'ruins', name: 'Руины Костяного дома', lord: null, ownerFaction: 'undead', hasGarrison: true,
-            x: 45, y: 29, tiles: rectTiles(45, 29, 2, 2),
-            entrance: { x: 46, y: 30 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Обитель мертвецов на восточных землях.'
+            id: 'village_far_east', kind: 'village', name: 'Деревня Сосновка', lord: null,
+            x: 43, y: 16, tiles: rectTiles(43, 16, 2, 2),
+            entrance: { x: 44, y: 17 }, sizeLabel: '4 клетки (2×2)', tributeGold: 160, lastTributeAbsHour: -24, gold: 160, visited: false,
+            desc: 'Деревня неподалёку от замков дезертиров.'
           },
+          // Middle (near wooden bridge y=26): bandit lairs, pirate lair, deserter lords' castles
           {
-            id: 'ruins_hollow_s', kind: 'ruins', name: 'Мёртвые своды', lord: null, ownerFaction: 'undead', hasGarrison: true,
-            x: 26, y: 44, tiles: rectTiles(26, 44, 2, 2),
-            entrance: { x: 27, y: 45 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Заброшенные катакомбы, где обитает нежить.'
+            id: 'bandit_camp_east', kind: 'bandit_tower', name: 'Логово Красного Лиса', lord: 'Атаман Гор', ownerFaction: 'bandit',
+            x: 30, y: 23, tiles: rectTiles(30, 23, 2, 2),
+            entrance: { x: 31, y: 24 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
+            desc: 'Укреплённый лагерь разбойников прямо у деревянного моста.'
           },
-          {
-            id: 'ruins_ashes_w', kind: 'ruins', name: 'Пепельный погост', lord: null, ownerFaction: 'undead', hasGarrison: true,
-            x: 3, y: 31, tiles: rectTiles(3, 31, 2, 2),
-            entrance: { x: 4, y: 32 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Развалины старой усыпальницы на западе.'
-          },
-          // Additional Bandit Ruins & Towers
           {
             id: 'ruins_bandit_c', kind: 'ruins', name: 'Развалины заставы', lord: null, ownerFaction: 'bandit', hasGarrison: true,
-            x: 36, y: 22, tiles: rectTiles(36, 22, 2, 2),
-            entrance: { x: 37, y: 23 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            x: 35, y: 22, tiles: rectTiles(35, 22, 2, 2),
+            entrance: { x: 36, y: 23 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
             desc: 'Укреплённые руины, занятые шайкой разбойников.'
           },
           {
-            id: 'ruins_bandit_s', kind: 'ruins', name: 'Сгоревший двор', lord: null, ownerFaction: 'bandit', hasGarrison: true,
-            x: 14, y: 41, tiles: rectTiles(14, 41, 2, 2),
-            entrance: { x: 15, y: 42 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Развалины хутора, облюбованные разбойниками.'
+            id: 'pirate_lair_east', kind: 'bandit_tower', name: 'Речная бухта пиратов', lord: null, ownerFaction: 'pirate',
+            gang: 'Береговое братство',
+            x: 28, y: 28, tiles: rectTiles(28, 28, 2, 2),
+            entrance: { x: 29, y: 28 }, sizeLabel: '4 клетки (берег)', gold: 0, visited: false,
+            desc: 'Пристанище речных и морских пиратов к югу от деревянного моста.'
           },
           {
-            id: 'tower_bandit_n', kind: 'tower', name: 'Башня Лиходеев', lord: null, ownerFaction: 'bandit',
-            x: 44, y: 6, tiles: rectTiles(44, 6, 2, 2),
-            entrance: { x: 45, y: 7 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 18, gold: 0, visited: false,
-            desc: 'Разбойничья башня на северном тракте.'
+            id: 'tower_bandit_n', kind: 'castle', name: 'Замок Изгнанников', lord: 'Мятежный барон Карл', ownerFaction: 'bandit',
+            x: 43, y: 21, tiles: rectTiles(43, 21, 2, 2),
+            entrance: { x: 44, y: 22 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 20, gold: 180, visited: false,
+            desc: 'Замок лорда-дезертира Карла и его наёмной дружины.'
           },
           {
-            id: 'tower_bandit_sw', kind: 'tower', name: 'Разбойничий дозор', lord: null, ownerFaction: 'bandit',
-            x: 6, y: 36, tiles: rectTiles(6, 36, 2, 2),
-            entrance: { x: 7, y: 37 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 18, gold: 0, visited: false,
-            desc: 'Башня бандитов, следящих за юго-западной дорогой.'
+            id: 'tower_bandit_sw', kind: 'castle', name: 'Форт Отступников', lord: 'Отступник сир Дитрих', ownerFaction: 'bandit',
+            x: 47, y: 27, tiles: rectTiles(47, 27, 2, 2),
+            entrance: { x: 48, y: 28 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 20, gold: 160, visited: false,
+            desc: 'Укрепление дезертира сира Дитриха у восточного тракта.'
+          },
+          // South (allied city + 3 allied castles with dialogue)
+          {
+            id: 'city_east_trade', kind: 'city', name: 'Вольный город Остпорт', lord: 'Совет гильдий', ownerFaction: 'feudal_blue',
+            x: 39, y: 36, tiles: rectTiles(39, 36, 4, 3),
+            entrance: { x: 41, y: 38 }, sizeLabel: '12 клеток (4×3)', dailyIncome: 65, gold: 450, visited: false,
+            desc: 'Крупный союзный город на юге восточного берега.'
+          },
+          {
+            id: 'castle_ally_1', kind: 'castle', name: 'Замок Южный Щит', lord: 'Барон Эдмунд', ownerFaction: 'feudal_blue',
+            x: 32, y: 34, tiles: rectTiles(32, 34, 2, 2),
+            entrance: { x: 33, y: 35 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 220, visited: false,
+            desc: 'Союзный замок у залива. Лорд Эдмунд охотно делится новостями с юга.'
+          },
+          {
+            id: 'castle_ally_2', kind: 'castle', name: 'Замок Светлой Стражи', lord: 'Графиня Изольда', ownerFaction: 'feudal_blue',
+            x: 47, y: 36, tiles: rectTiles(47, 36, 2, 2),
+            entrance: { x: 48, y: 37 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 220, visited: false,
+            desc: 'Союзный замок к востоку от Остпорта. Местная знать готова к переговорам.'
+          },
+          {
+            id: 'castle_ally_3', kind: 'fortress', name: 'Цитадель Морской Гранд', lord: 'Командор Роланд', ownerFaction: 'feudal_blue',
+            x: 40, y: 44, tiles: rectTiles(40, 44, 2, 2),
+            entrance: { x: 41, y: 45 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 32, gold: 240, visited: false,
+            desc: 'Южная союзная крепость, охраняющая подступы к Остпорту.'
+          },
+          {
+            id: 'village_se_1', kind: 'village', name: 'Деревня Заливная', lord: null,
+            x: 34, y: 46, tiles: rectTiles(34, 46, 2, 2),
+            entrance: { x: 35, y: 47 }, sizeLabel: '4 клетки (2×2)', tributeGold: 200, lastTributeAbsHour: -24, gold: 200, visited: false,
+            desc: 'Южная деревня возле союзных замков.'
+          },
+          {
+            id: 'village_se_2', kind: 'village', name: 'Деревня Береговая', lord: null,
+            x: 45, y: 41, tiles: rectTiles(45, 41, 2, 2),
+            entrance: { x: 46, y: 42 }, sizeLabel: '4 клетки (2×2)', tributeGold: 220, lastTributeAbsHour: -24, gold: 220, visited: false,
+            desc: 'Юго-восточная деревня у владений Остпорта.'
+          },
+          {
+            id: 'tavern_south', kind: 'tavern', name: 'Трактир «Три монеты»', lord: 'Хозяин Марк', ownerFaction: 'neutral',
+            x: 34, y: 41, tiles: rectTiles(34, 41, 2, 2),
+            entrance: { x: 35, y: 42 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
+            desc: 'Придорожная таверна рядом со сломанным южным мостом.'
+          },
+          {
+            id: 'altar_se', kind: 'altar', name: 'Алтарь Чёрных Костей', lord: 'Тёмный орден', ownerFaction: 'undead',
+            x: 48, y: 45, tiles: rectTiles(48, 45, 2, 2),
+            entrance: { x: 48, y: 46 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
+            desc: 'Дальнее тёмное святилище среди юго-восточных гор.'
           }
-        );
+        ];
 
+        // Assign 1-2 nearby villages per castle
         (function assignCastleVillages() {
           const castles = pois.filter(p => p.kind === 'castle' || p.kind === 'castle_port' || p.kind === 'fortress');
           const villages = pois.filter(p => p.kind === 'village');
@@ -3675,6 +3740,102 @@
             }
           }
         })();
+
+        // Carve roads strictly between buildings (no dead ends, no water adjacency except bridges)
+        function isNearWater(x, y) {
+          for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < MAP_W && ny >= 0 && ny < MAP_H && grid[ny][nx] === 4) return true;
+          }
+          return false;
+        }
+        function carveRoadTile(x, y, allowNearWater = false) {
+          if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return;
+          if (grid[y][x] === 4) return;
+          if (!allowNearWater && isNearWater(x, y)) return;
+          grid[y][x] = 1;
+        }
+        const poiById = Object.fromEntries(pois.map(p => [p.id, p]));
+        function connectPois(idA, idB, mode = 'xy') {
+          const a = poiById[idA], b = poiById[idB];
+          if (!a || !b) return;
+          const ax = a.entrance.x, ay = a.entrance.y;
+          const bx = b.entrance.x, by = b.entrance.y;
+          if (mode === 'xy') {
+            for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) carveRoadTile(x, ay);
+            for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) carveRoadTile(bx, y);
+          } else {
+            for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) carveRoadTile(ax, y);
+            for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) carveRoadTile(x, by);
+          }
+        }
+
+        // West road network
+        connectPois('castle_north', 'city_capital', 'xy');
+        connectPois('castle_north', 'castle_hero', 'yx');
+        connectPois('city_capital', 'tower_nw', 'yx');
+        connectPois('castle_north', 'village_nw', 'xy');
+        connectPois('village_nw', 'city_capital', 'xy');
+        connectPois('castle_hero', 'market_west', 'yx');
+        connectPois('market_west', 'church_ne', 'xy');
+        connectPois('castle_hero', 'church_ne', 'xy');
+        connectPois('church_ne', 'garrison_start', 'xy');
+        connectPois('tower_nw', 'church_ne', 'yx');
+        connectPois('castle_hero', 'mill_west', 'yx');
+        connectPois('village_west', 'mill_west', 'xy');
+        connectPois('mill_west', 'tavern_sw', 'xy');
+        connectPois('tavern_sw', 'bandit_tower', 'yx');
+        connectPois('tavern_sw', 'ruins_bandit_w', 'xy');
+        connectPois('village_west', 'mine_west', 'yx');
+        connectPois('mill_west', 'monastery_south', 'yx');
+        connectPois('monastery_south', 'bandit_tower', 'xy');
+        connectPois('mine_west', 'village_sw', 'yx');
+        connectPois('village_sw', 'altar_sw', 'xy');
+        connectPois('altar_sw', 'ruins_se', 'xy');
+        connectPois('altar_sw', 'ruins_ashes_w', 'yx');
+        connectPois('ruins_se', 'ruins_bandit_s', 'yx');
+        connectPois('ruins_bandit_s', 'pirate_lair', 'xy');
+        connectPois('monastery_south', 'village_sw', 'yx');
+
+        // East road network
+        connectPois('garrison_end', 'fortress_east', 'xy');
+        connectPois('fortress_east', 'tower_east', 'yx');
+        connectPois('tower_east', 'castle_far_east', 'xy');
+        connectPois('castle_far_east', 'mine_east', 'xy');
+        connectPois('fortress_east', 'market_se', 'xy');
+        connectPois('market_se', 'village_east', 'xy');
+        connectPois('market_se', 'church_east', 'yx');
+        connectPois('church_east', 'village_far_east', 'xy');
+        connectPois('village_east', 'village_far_east', 'yx');
+        connectPois('bandit_camp_east', 'ruins_bandit_c', 'xy');
+        connectPois('ruins_bandit_c', 'church_east', 'yx');
+        connectPois('ruins_bandit_c', 'tower_bandit_n', 'xy');
+        connectPois('tower_bandit_n', 'tower_bandit_sw', 'yx');
+        connectPois('bandit_camp_east', 'castle_ally_1', 'yx');
+        connectPois('castle_ally_1', 'city_east_trade', 'xy');
+        connectPois('city_east_trade', 'castle_ally_2', 'xy');
+        connectPois('city_east_trade', 'castle_ally_3', 'yx');
+        connectPois('castle_ally_1', 'tavern_south', 'yx');
+        connectPois('tavern_south', 'castle_ally_3', 'xy');
+        connectPois('village_sw', 'village_sw_2', 'yx');
+        connectPois('castle_ally_3', 'village_se_1', 'xy');
+        connectPois('castle_ally_2', 'village_se_2', 'yx');
+        connectPois('castle_ally_3', 'altar_se', 'xy');
+        connectPois('castle_ally_2', 'altar_se', 'yx');
+
+        // Intact Bridge 1: Upper stone bridge (y=14, x=23..27)
+        for (let bx = 23; bx <= 27; bx++) grid[14][bx] = 1;
+        // Intact Bridge 2: Middle wooden bridge (y=26, x=23..27) connecting bandit_tower <-> bandit_camp_east
+        for (let bx = 23; bx <= 27; bx++) grid[26][bx] = 1;
+        carveRoadTile(22, 26, true); carveRoadTile(21, 26, true); carveRoadTile(20, 26, true);
+        carveRoadTile(20, 25, false); carveRoadTile(19, 25, false);
+        carveRoadTile(28, 26, true); carveRoadTile(29, 26, true); carveRoadTile(30, 26, true);
+        carveRoadTile(31, 25, false);
+
+        // Broken Bridge 3: Southern broken wooden bridge (y=43, gap at x=25 stays water!)
+        grid[43][24] = 4;
+        grid[43][25] = 4;
+        grid[43][26] = 4;
 
         for (const p of pois) {
           if (p.waterTiles) {
@@ -3726,10 +3887,10 @@
           hour: 8,
           explored: [],
           hero: {
-            x: 12,
-            y: 13,
-            renderX: 12,
-            renderY: 13,
+            x: 11,
+            y: 10,
+            renderX: 11,
+            renderY: 10,
             facing: 1,
             path: [], // array of {x,y}
             pathProgress: 0,
@@ -3820,7 +3981,7 @@
                   unlocks: ['s_village_reward']
                 },
                 {
-                  id: 's_village_reward', kind: 'task', received: false, completed: false,
+                  id: 's_village_reward', kind: 'task', received: false, completed: false, requiresAll: ['s_village_b1', 's_village_b2'],
                   title: 'Вернуться в деревню «Старый Брод»',
                   poiId: 'village_west',
                   rewardGold: 120, rewardMana: 15,
@@ -3881,7 +4042,7 @@
                   unlocks: ['s_bishop_reward1']
                 },
                 {
-                  id: 's_bishop_reward1', kind: 'task', received: false, completed: false,
+                  id: 's_bishop_reward1', kind: 'task', received: false, completed: false, requiresAll: ['s_bishop_u1', 's_bishop_u2'],
                   title: 'Получить награду у епископа',
                   poiId: 'monastery_south',
                   rewardGold: 100, rewardMana: 40,
@@ -3932,7 +4093,7 @@
                   unlocks: ['s_king_ruins_task']
                 },
                 {
-                  id: 's_king_ruins_task', kind: 'goal', received: false, completed: false,
+                  id: 's_king_ruins_task', kind: 'goal', received: false, completed: false, requiresAll: ['s_king_br1', 's_king_br2'],
                   title: 'Получить следующее задание у короля',
                   poiId: 'city_capital',
                   infoDialogue: [
@@ -3957,9 +4118,109 @@
                   poiId: 'city_capital',
                   rewardGold: 250, rewardMana: 20,
                   infoDialogue: [
-                    { speaker: 'Король', text: 'Бесценный документ! Пока новых поручений нет — возвращайся в свой замок и наведи порядок во владениях.' }
+                    { speaker: 'Король', text: 'Бесценный документ! Но есть тревожные вести: доходят жалобы на рынок — не все товары в наличии, а цены баснословные. Пойди в свободное время на рынок и узнай у торговца, в чём дело.' },
+                    { speaker: 'Король', text: 'А пока главное поручение: отправляйся в город Остпорт на юге восточного берега и проведи переговоры. Нам нужно точно знать, на чьей они стороне.' }
                   ],
-                  unlocks: ['s_msg_bishop2']
+                  unlocks: ['s_king_market_check', 's_king_south_talks']
+                },
+                {
+                  id: 's_king_market_check', kind: 'goal', received: false, completed: false,
+                  title: 'Узнать у торговца на рынке о дефиците товаров',
+                  poiId: 'market_west',
+                  infoDialogue: [
+                    { speaker: 'Торговец', text: 'Нас начали очень сильно грабить пираты! Топить суда у залива — их любимое дело. Прошу тебя, найди их логово на юге слева и уничтожь его!' }
+                  ],
+                  unlocks: ['s_king_pirate_lair']
+                },
+                {
+                  id: 's_king_pirate_lair', kind: 'task', received: false, completed: false,
+                  title: 'Уничтожить пиратский маяк на юге слева',
+                  poiId: 'pirate_lair', targetPoiId: 'pirate_lair', requiresCapture: true,
+                  rewardGold: 260, rewardMana: 20,
+                  infoDialogue: [
+                    { speaker: 'Летопись', text: 'Логово пиратов разгромлено! Набеги в южном заливе прекратились, и пираты здесь больше не появятся.' }
+                  ]
+                },
+                {
+                  id: 's_king_south_talks', kind: 'goal', received: false, completed: false,
+                  title: 'Переговоры в городе Остпорт (на юге)',
+                  poiId: 'city_east_trade',
+                  infoDialogue: [
+                    { speaker: 'Феодал Остпорта', text: 'Между берегами давно был спор и неприязнь — они постоянно делили эту реку. Чья река, того и торговля. Алые щиты решили начать войну. Они давно предлагали нам, но мы отказались.' },
+                    { speaker: 'Феодал Остпорта', text: 'Пока они пытались отвоевать себе кусок, часть их феодалов-дезертиров провозгласила независимость и получила поддержку разбойников. На их землях творится ужас — они грабят всех! Передай королю, что мы всё ещё союзники, и попроси у него помощи для нас.' }
+                  ],
+                  unlocks: ['s_king_south_report']
+                },
+                {
+                  id: 's_king_south_report', kind: 'goal', received: false, completed: false,
+                  title: 'Передать королю ответ Остпорта',
+                  poiId: 'city_capital',
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Вот как повернулось дело… Раз дезертиры грабят всех подряд — немедленно выдвигайся на восточный берег и помоги Остпорту устранить обоих мятежных лордов!' }
+                  ],
+                  unlocks: ['s_king_deserter_1', 's_king_deserter_2']
+                },
+                {
+                  id: 's_king_deserter_1', kind: 'goal', received: false, completed: false,
+                  title: 'Устранить мятежного барона Карла (1/2)',
+                  targetActorId: 'deserter_karl',
+                  unlocks: ['s_king_deserter_reward']
+                },
+                {
+                  id: 's_king_deserter_2', kind: 'goal', received: false, completed: false,
+                  title: 'Устранить отступника сира Дитриха (2/2)',
+                  targetActorId: 'deserter_dietrich',
+                  unlocks: ['s_king_deserter_reward']
+                },
+                {
+                  id: 's_king_deserter_reward', kind: 'task', received: false, completed: false, requiresAll: ['s_king_deserter_1', 's_king_deserter_2'],
+                  title: 'Доложить королю об устранении дезертиров',
+                  poiId: 'city_capital',
+                  rewardGold: 350, rewardMana: 30,
+                  rewardItem: { name: 'Перстень наместника', slot: 'acc1', atk: 2, def: 3, init: 1, desc: 'Королевская награда за спасение восточных земель от дезертиров.' },
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Прекрасная работа! Без главарей бандиты в той зоне разбежались. Теперь ступай в южный город Остпорт и узнай, какая помощь им ещё требуется.' }
+                  ],
+                  unlocks: ['s_king_final_aid']
+                },
+                {
+                  id: 's_king_final_aid', kind: 'goal', received: false, completed: false,
+                  title: 'Узнать в Остпорте, какая помощь ещё требуется',
+                  poiId: 'city_east_trade',
+                  infoDialogue: [
+                    { speaker: 'Феодал Остпорта', text: 'Благодарим тебя! Сейчас мы готовы держать оборону, но к атаке ещё не готовы. Впрочем, есть способ закончить всё быстрее: мы узнали о главе «восстания». Было бы логично сначала убрать его, чтобы остальные феодалы передумали и сложили оружие.' }
+                  ],
+                  unlocks: ['s_king_rebel_order']
+                },
+                {
+                  id: 's_king_rebel_order', kind: 'goal', received: false, completed: false,
+                  title: 'Сообщить королю о главе восстания',
+                  poiId: 'city_capital',
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Что?! Глава восстания объявился у бандитского моста?.. Со скрипом в душе приказываю: выдвигайся и разбей его войско, но самого феодала оставь в живых — я хочу, чтобы ты допросил его!' }
+                  ],
+                  unlocks: ['s_defeat_rebel_prince']
+                },
+                {
+                  id: 's_defeat_rebel_prince', kind: 'goal', received: false, completed: false,
+                  title: 'Одолеть и допросить главу восстания',
+                  targetActorId: 'rebel_prince',
+                  infoDialogue: [
+                    { speaker: 'Глава восстания', text: 'Пощади… Я скажу правду. Я — сын короля. Я никогда не любил его и всегда мечтал о собственной власти, чтобы доказать всем, что я лучше своего жестокого отца. Прости меня…' }
+                  ],
+                  unlocks: ['s_king_epilogue']
+                },
+                {
+                  id: 's_king_epilogue', kind: 'task', received: false, completed: false,
+                  title: 'Доложить королю правду о мятежнике',
+                  poiId: 'city_capital',
+                  rewardGold: 1500, rewardMana: 100,
+                  isFinale: true,
+                  rewardItem: { name: 'Корона Наследника', slot: 'helm', atk: 4, def: 6, hp: 50, init: 2, desc: 'Символ власти и победы нашего королевства.' },
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Вот оно что… Значит, я действительно плохо воспитал своего сына. Но отряды наших феодалов уже готовы пройти через пустой «бандитский мост» и застать врага с тыла — война выиграна!' },
+                    { speaker: 'Король', text: 'Меня поразили твои способности полководца. Отныне именно ты — мой наследник престола. Ты достоин трона больше, чем мой мятежный сын!' }
+                  ]
                 }
               ],
               dialogue: []
@@ -4136,7 +4397,7 @@
                   unlocks: ['s_king_medal']
                 },
                 {
-                  id: 's_king_medal', kind: 'task', received: false, completed: false,
+                  id: 's_king_medal', kind: 'task', received: false, completed: false, requiresAll: ['s_king_final_cap1', 's_king_final_cap2'],
                   title: 'Получить медаль у короля и объявить перемирие',
                   poiId: 'city_capital',
                   rewardGold: 1000, rewardMana: 100,
@@ -4166,52 +4427,47 @@
           periodStats: { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 },
           hasteBoost: false,
           actors: [
-            // === BLUE FEUDALS (weak/medium/strong) ===
-            { id: 'lord_oldric', name: 'Барон Олдрик', isStory: true, tierGroup: 'strong', faction: 'feudal_blue', homeId: 'castle_north', x: 9, y: 6, renderX: 9, renderY: 6, power: 135, maxPower: 135, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'lord_reynard', name: 'Граф Рейнард', tierGroup: 'strong', faction: 'feudal_blue', homeId: 'castle_port_ne', x: 18, y: 5, renderX: 18, renderY: 5, power: 125, maxPower: 125, color: '#0284c7', facing: -1, hasBoat: true, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'knight_gerhard', name: 'Рыцарь Герхард', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'castle_south_west', x: 7, y: 44, renderX: 7, renderY: 44, power: 98, maxPower: 98, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'patrol_city', name: 'Дозор Вальдгорна', tierGroup: 'weak', faction: 'feudal_blue', homeId: 'city_capital', x: 14, y: 8, renderX: 14, renderY: 8, power: 52, maxPower: 52, color: '#3b82f6', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'patrol_ostport', name: 'Стража Остпорта', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'city_east_trade', x: 42, y: 38, renderX: 42, renderY: 38, power: 95, maxPower: 95, color: '#0284c7', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'merchant_bran', name: 'Купец Бран', tierGroup: 'weak', faction: 'feudal_blue', homeId: 'market_se', x: 18, y: 18, renderX: 18, renderY: 18, power: 48, maxPower: 48, color: '#eab308', facing: 1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
-            // === RED RIVAL FEUDALS (medium/strong) ===
-            { id: 'lord_ragnar', name: 'Воевода Рагнар', tierGroup: 'strong', faction: 'feudal_red', homeId: 'fortress_east', x: 25, y: 12, renderX: 25, renderY: 12, power: 155, maxPower: 155, color: '#b91c1c', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'lord_godwin', name: 'Лорд Годвин', tierGroup: 'strong', faction: 'feudal_red', homeId: 'castle_far_east', x: 32, y: 6, renderX: 32, renderY: 6, power: 145, maxPower: 145, color: '#dc2626', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'baron_wolf', name: 'Барон Вольф', tierGroup: 'strong', faction: 'feudal_red', homeId: 'castle_east_2', x: 43, y: 14, renderX: 43, renderY: 14, power: 165, maxPower: 165, color: '#991b1b', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'red_scouts', name: 'Авангард Рагнара', tierGroup: 'medium', faction: 'feudal_red', homeId: 'fortress_east', x: 29, y: 14, renderX: 29, renderY: 14, power: 88, maxPower: 88, color: '#dc2626', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            // === BANDITS (weak/medium/strong) ===
-            { id: 'bandit_blade', name: 'Банда «Рваный клинок»', isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 22, y: 16, renderX: 22, renderY: 16, power: 54, maxPower: 54, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_west', name: 'Разбойники с тракта', tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 6, y: 15, renderX: 6, renderY: 15, power: 40, maxPower: 40, color: '#991b1b', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_north', name: 'Шайка у дозора', tierGroup: 'weak', faction: 'bandit', homeId: 'tower_nw', x: 11, y: 10, renderX: 11, renderY: 10, power: 46, maxPower: 46, color: '#991b1b', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_east', name: 'Мародёры перелеска', tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_tower', x: 26, y: 17, renderX: 26, renderY: 17, power: 78, maxPower: 78, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_crossroad', name: 'Лихие люди', tierGroup: 'weak', faction: 'bandit', homeId: 'tavern_south', x: 30, y: 34, renderX: 30, renderY: 34, power: 50, maxPower: 50, color: '#991b1b', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_steppe', name: 'Вольная шайка степи', tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_camp_east', x: 39, y: 22, renderX: 39, renderY: 22, power: 96, maxPower: 96, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_fox', name: 'Охрана Красного Лиса', tierGroup: 'strong', faction: 'bandit', homeId: 'bandit_camp_east', x: 47, y: 22, renderX: 47, renderY: 22, power: 150, maxPower: 150, color: '#450a0a', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_sw_gang', name: 'Южные грабители', tierGroup: 'medium', faction: 'bandit', homeId: 'tavern_south', x: 14, y: 45, renderX: 14, renderY: 45, power: 82, maxPower: 82, color: '#7f1d1d', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            // === SEA PIRATES ===
-            { id: 'pirate_corsairs', name: 'Корсары чёрного паруса', tierGroup: 'medium', faction: 'pirate', homeId: 'pirate_lair', x: 21, y: 29, renderX: 21, renderY: 29, power: 92, maxPower: 92, color: '#111827', facing: -1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'pirate_raiders', name: 'Береговое братство', tierGroup: 'strong', faction: 'pirate', homeId: 'pirate_lair', x: 24, y: 38, renderX: 24, renderY: 38, power: 138, maxPower: 138, color: '#1f2937', facing: 1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
-            // === UNDEAD (weak/medium/strong) ===
-            { id: 'undead_ash', name: 'Патруль пепла', isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 6, y: 22, renderX: 6, renderY: 22, power: 78, maxPower: 78, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_swamp', name: 'Болотные мертвецы', tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 7, y: 19, renderX: 7, renderY: 19, power: 44, maxPower: 44, color: '#581c87', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_ruins', name: 'Скелеты аббатства', tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 20, y: 19, renderX: 20, renderY: 19, power: 55, maxPower: 55, color: '#6b21a8', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_moor', name: 'Тени пустоши', tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 5, y: 26, renderX: 5, renderY: 26, power: 84, maxPower: 84, color: '#4c1d95', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_south_marsh', name: 'Мертвецы южных топей', tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 11, y: 39, renderX: 11, renderY: 39, power: 92, maxPower: 92, color: '#581c87', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_east_crypt', name: 'Вампиры курганов', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 45, y: 42, renderX: 45, renderY: 42, power: 165, maxPower: 165, color: '#3b0764', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_altar_guard', name: 'Стражи Чёрных Костей', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 49, y: 47, renderX: 49, renderY: 47, power: 205, maxPower: 205, color: '#2e1065', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'q_bandit_v1', name: 'Грабитель у деревни', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 5, y: 13, renderX: 5, renderY: 13, facing: -1, power: 48, maxPower: 48, defeated: false, hasBoat: false },
-            { id: 'q_bandit_v2', name: 'Налётчик у деревни', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 4, y: 11, renderX: 4, renderY: 11, facing: 1, power: 52, maxPower: 52, defeated: false, hasBoat: false },
-            { id: 'q_undead_m1', name: 'Нежить у монастыря', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 12, y: 21, renderX: 12, renderY: 21, facing: -1, power: 55, maxPower: 55, defeated: false, hasBoat: false },
-            { id: 'q_undead_m2', name: 'Скелеты у монастыря', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 9, y: 21, renderX: 9, renderY: 21, facing: 1, power: 58, maxPower: 58, defeated: false, hasBoat: false },
-            { id: 'q_bandit_br1', name: 'Бандит у моста', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 16, y: 14, renderX: 16, renderY: 14, facing: 1, power: 62, maxPower: 62, defeated: false, hasBoat: false },
-            { id: 'q_bandit_br2', name: 'Разбойник у переправы', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_tower', x: 21, y: 14, renderX: 21, renderY: 14, facing: -1, power: 68, maxPower: 68, defeated: false, hasBoat: false },
-            { id: 'q_undead_altar', name: 'Страж Алтаря Пепла', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 6, y: 23, renderX: 6, renderY: 23, facing: 1, power: 85, maxPower: 85, defeated: false, hasBoat: false },
-            { id: 'q_necromancer', name: 'Некромант Морвен', noRespawn: true, isStory: true, tierGroup: 'strong', faction: 'undead', homeId: 'altar_sw', x: 7, y: 22, renderX: 7, renderY: 22, facing: 1, power: 135, maxPower: 135, defeated: true, respawnAtAbsHour: 999999, hasBoat: false },
-            { id: 'undead_roads', name: 'Бродячие упыри', tierGroup: 'medium', faction: 'undead', homeId: 'altar_se', x: 35, y: 45, renderX: 35, renderY: 45, power: 102, maxPower: 102, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 }
+            // === BLUE FEUDALS (West & South-East Allies) ===
+            { id: 'lord_oldric', name: 'Барон Олдрик', isStory: true, tierGroup: 'strong', faction: 'feudal_blue', homeId: 'castle_north', x: 5, y: 5, renderX: 5, renderY: 5, power: 135, maxPower: 135, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'lord_edmund', name: 'Барон Эдмунд', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'castle_ally_1', x: 33, y: 36, renderX: 33, renderY: 36, power: 112, maxPower: 112, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'patrol_ostport', name: 'Стража Остпорта', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'city_east_trade', x: 41, y: 39, renderX: 41, renderY: 39, power: 98, maxPower: 98, color: '#0284c7', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'merchant_bran', name: 'Купец Бран', tierGroup: 'weak', faction: 'feudal_blue', homeId: 'market_se', x: 38, y: 13, renderX: 38, renderY: 13, power: 50, maxPower: 50, color: '#eab308', facing: 1, hasBoat: true, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+
+            // === RED RIVAL FEUDALS (Balanced with Blue & contesting river garrisons) ===
+            { id: 'lord_ragnar', name: 'Воевода Рагнар', tierGroup: 'strong', faction: 'feudal_red', homeId: 'fortress_east', x: 30, y: 14, renderX: 30, renderY: 14, power: 155, maxPower: 155, color: '#b91c1c', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'lord_godwin', name: 'Лорд Годвин', tierGroup: 'strong', faction: 'feudal_red', homeId: 'castle_far_east', x: 42, y: 6, renderX: 42, renderY: 6, power: 145, maxPower: 145, color: '#dc2626', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'red_guard_bridge', name: 'Капитан Торвальд', tierGroup: 'medium', faction: 'feudal_red', homeId: 'tower_east', x: 32, y: 6, renderX: 32, renderY: 6, power: 110, maxPower: 110, color: '#dc2626', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'red_patrol_east', name: 'Сир Вальтер', tierGroup: 'medium', faction: 'feudal_red', homeId: 'garrison_end', x: 28, y: 13, renderX: 28, renderY: 13, power: 98, maxPower: 98, color: '#b91c1c', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+
+            // === BANDITS & DESERTER LORDS (Trimmed) ===
+            { id: 'bandit_blade', name: 'Банда «Рваный клинок»', isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 19, y: 25, renderX: 19, renderY: 25, power: 54, maxPower: 54, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_east', name: 'Шайка Красного Лиса', tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_camp_east', x: 31, y: 25, renderX: 31, renderY: 25, power: 86, maxPower: 86, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'deserter_karl', name: 'Мятежный барон Карл', isDeserter: true, tierGroup: 'strong', faction: 'bandit', homeId: 'tower_bandit_n', x: 44, y: 23, renderX: 44, renderY: 23, facing: -1, power: 130, maxPower: 130, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'deserter_dietrich', name: 'Отступник сир Дитрих', isDeserter: true, tierGroup: 'medium', faction: 'bandit', homeId: 'tower_bandit_sw', x: 48, y: 29, renderX: 48, renderY: 29, facing: -1, power: 105, maxPower: 105, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+
+            // === SEA / RIVER PIRATES ===
+            { id: 'pirate_corsairs', name: 'Корсары чёрного паруса', tierGroup: 'medium', faction: 'pirate', homeId: 'pirate_lair', x: 25, y: 36, renderX: 25, renderY: 36, power: 92, maxPower: 92, color: '#111827', facing: -1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'pirate_raiders', name: 'Береговое братство', tierGroup: 'strong', faction: 'pirate', homeId: 'pirate_lair_east', x: 25, y: 29, renderX: 25, renderY: 29, power: 128, maxPower: 128, color: '#1f2937', facing: 1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
+
+            // === UNDEAD (Trimmed) ===
+            { id: 'undead_ash', name: 'Патруль пепла', isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 11, y: 36, renderX: 11, renderY: 36, power: 78, maxPower: 78, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_east_crypt', name: 'Стражи Чёрных Костей', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 47, y: 46, renderX: 47, renderY: 46, power: 175, maxPower: 175, color: '#3b0764', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+
+            // === STORY / QUEST ACTORS (Respawn if killed by AI; permanent only when defeated by player) ===
+            { id: 'q_bandit_v1', name: 'Грабитель у деревни', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'weak', faction: 'bandit', homeId: 'village_west', x: 7, y: 19, renderX: 7, renderY: 19, facing: -1, power: 48, maxPower: 48, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_bandit_v2', name: 'Налётчик у деревни', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'weak', faction: 'bandit', homeId: 'village_west', x: 6, y: 20, renderX: 6, renderY: 20, facing: 1, power: 52, maxPower: 52, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_undead_m1', name: 'Нежить у монастыря', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'weak', faction: 'undead', homeId: 'monastery_south', x: 13, y: 25, renderX: 13, renderY: 25, facing: -1, power: 55, maxPower: 55, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_undead_m2', name: 'Скелеты у монастыря', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'weak', faction: 'undead', homeId: 'monastery_south', x: 10, y: 25, renderX: 10, renderY: 25, facing: 1, power: 58, maxPower: 58, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'rebel_prince', name: 'Глава восстания (Принц)', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'strong', faction: 'feudal_red', homeId: 'tower_bandit_n', x: 33, y: 26, renderX: 33, renderY: 26, facing: -1, power: 145, maxPower: 145, defeated: true, respawnAtAbsHour: 999999, hasBoat: false },
+            { id: 'q_bandit_br1', name: 'Бандит у моста', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 22, y: 14, renderX: 22, renderY: 14, facing: 1, power: 62, maxPower: 62, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_bandit_br2', name: 'Разбойник у переправы', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_tower', x: 28, y: 14, renderX: 28, renderY: 14, facing: -1, power: 68, maxPower: 68, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_undead_altar', name: 'Страж Алтаря Пепла', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 12, y: 35, renderX: 12, renderY: 35, facing: 1, power: 85, maxPower: 85, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_necromancer', name: 'Некромант Морвен', noRespawn: true, isStory: true, tierGroup: 'strong', faction: 'undead', homeId: 'altar_sw', x: 11, y: 37, renderX: 11, renderY: 37, facing: 1, power: 135, maxPower: 135, defeated: true, respawnAtAbsHour: 999999, hasBoat: false }
           ]
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v32';
+      const SAVE_KEY = 'vremena_razdora_v36';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -4246,6 +4502,21 @@
       let selectedTreeNodeId = null;
       let selectedQuestId = state.quests.find(q => !q.completed)?.id || null;
 
+      function markPoiCapturedForQuests(poi) {
+        if (!poi) return [];
+        if (poi.id === 'pirate_lair') {
+          poi.noSpawn = true;
+          (state.actors || []).forEach(x => { if (x.id === 'pirate_corsairs') { x.defeated = true; x.noRespawn = true; } });
+        }
+        const capHits = completeQuestSteps(s => s.requiresCapture && s.targetPoiId === poi.id);
+        for (const ch of capHits) {
+          let msg = `Задание «${ch.step.title}» выполнено!`;
+          if (ch.step.rewardItem) msg += ` Получено: ${ch.step.rewardItem.name}.`;
+          showToast(msg);
+        }
+        return capHits;
+      }
+
       function completeQuestSteps(matchFn) {
         const results = [];
         for (const q of (state.quests || [])) {
@@ -4256,14 +4527,29 @@
             if (Array.isArray(step.infoDialogue) && step.infoDialogue.length) {
               q.dialogue = (q.dialogue || []).concat(step.infoDialogue);
             }
-            // Unlock next step(s) in this quest branch when this step is done!
+            // Unlock next step(s) across ALL quests (so cross-quest chains like Bishop & King work!)
             const unlockedSteps = [];
+            const findStepGlobal = (sid) => {
+              for (const qq of (state.quests || [])) {
+                if (!Array.isArray(qq.steps)) continue;
+                const hit = qq.steps.find(x => x.id === sid);
+                if (hit) return { quest: qq, step: hit };
+              }
+              return null;
+            };
+            const isStepCompletedGlobal = (sid) => {
+              const f = findStepGlobal(sid);
+              return !!(f && f.step.completed);
+            };
             if (Array.isArray(step.unlocks)) {
               for (const uid of step.unlocks) {
-                const ns = q.steps.find(x => x.id === uid);
-                if (ns && !ns.received) {
-                  ns.received = true;
-                  unlockedSteps.push(ns);
+                const found = findStepGlobal(uid);
+                if (found && !found.step.received) {
+                  const reqs = found.step.requiresAll;
+                  if (!Array.isArray(reqs) || reqs.every(isStepCompletedGlobal)) {
+                    found.step.received = true;
+                    unlockedSteps.push(found.step);
+                  }
                 }
               }
             }
@@ -4643,7 +4929,33 @@
         }
         poi.garrisonInit = true;
         if (poi.ownerFaction === 'player') {
-          poi.garrison = new Array(8).fill(null);
+          if (poi.id === 'castle_hero') {
+            const starters = [
+              { tk: 'militia', t: 1, id: 'guard' },
+              { tk: 'militia', t: 1, id: 'guard' },
+              { tk: 'militia', t: 0, id: 'militia' },
+              { tk: 'militia', t: 2, id: 'guard_chief' },
+              { tk: 'archer', t: 0, id: 'hunter' },
+              { tk: 'archer', t: 0, id: 'hunter' },
+              { tk: 'militia', t: 0, id: 'militia' },
+              { tk: 'crossbow', t: 0, id: 'crossbow' }
+            ];
+            poi.garrison = starters.map((s, idx) => {
+              const b = (EVO_TREES[s.tk]?.[s.t]?.find(x => x.id === s.id)) || EVO_TREES[s.tk]?.[0]?.[0] || EVO_TREES.militia[0][0];
+              return {
+                id: 'hg_' + idx + '_' + s.id,
+                treeKey: s.tk, tier: s.t, nodeId: b.id,
+                name: b.name, role: b.role, level: 1, trait: b.trait, icon: b.icon || s.tk,
+                hp: b.hp, maxHp: b.hp, atk: b.atk, def: b.def ?? 0,
+                defMelee: b.defMelee ?? b.def ?? 0, defRanged: b.defRanged ?? b.def ?? 0,
+                init: b.init ?? 10, spd: b.spd ?? 5, actions: b.actions ?? 1,
+                ability: b.ability || null, upkeep: b.upkeep ?? 10,
+                equip: { weapon: null, armor: null, acc1: null, acc2: null }
+              };
+            });
+          } else {
+            poi.garrison = new Array(8).fill(null);
+          }
           return poi.garrison;
         }
         const fac = poi.ownerFaction || (poi.kind === 'ruins' ? 'undead' : (poi.kind === 'garrison' ? 'feudal_blue' : (poi.kind === 'tower' ? 'bandit' : 'neutral')));
@@ -4714,7 +5026,7 @@
           if (state.hour >= 24) {
             state.hour = 0;
             state.day += 1;
-            const net = state.dailyIncome - getDailyUpkeep();
+            const net = state.dailyIncome;
             state.gold = Math.max(0, state.gold + net);
             if (net >= 0) state.periodStats.goldIn += net; else state.periodStats.goldOut += Math.abs(net);
             showToast(`Новый день ${state.day}! Доход с учётом жалованья: ${net >= 0 ? '+' : ''}${net} золота.`);
@@ -4723,6 +5035,16 @@
         const nowAbs = (state.day - 1) * 24 + state.hour;
         let regenNote = '';
         if (typeof state.lastRegenAbsHour !== 'number') state.lastRegenAbsHour = nowAbs;
+        if (typeof state.lastUpkeepAbsHour !== 'number') state.lastUpkeepAbsHour = nowAbs;
+        while (nowAbs - state.lastUpkeepAbsHour >= 12) {
+          state.lastUpkeepAbsHour += 12;
+          const pay12 = getDailyUpkeep();
+          if (pay12 > 0) {
+            state.gold = Math.max(0, state.gold - pay12);
+            state.periodStats.goldOut += pay12;
+            showToast(`Жалованье за 12 ч.: −${pay12} зол.`);
+          }
+        }
         while (nowAbs - state.lastRegenAbsHour >= 12) {
           state.lastRegenAbsHour += 12;
           let healedCount = 0;
@@ -4758,7 +5080,7 @@
         const hh = String(state.hour).padStart(2, '0');
         uiTime.textContent = `День ${state.day} · ${hh}:00`;
         uiMana.textContent = String(state.mana);
-        footerLine.textContent = `Отряд: ${getUnitCount()} бойцов · Жалованье: −${getDailyUpkeep()} в день`;
+        footerLine.textContent = `Отряд: ${getUnitCount()} бойцов · Жалованье: −${getDailyUpkeep()} / 12ч`;
       }
 
       function setInfoText(text) {
@@ -5297,6 +5619,16 @@
               btn.addEventListener('click', () => {
                 Sound.click();
                 const hits = completeQuestSteps(s => s.id === step.id);
+                if (step.id === 's_king_rebel_order') {
+                  const rp = (state.actors || []).find(a => a.id === 'rebel_prince');
+                  if (rp && rp.defeated && !rp._killedByPlayer) {
+                    rp.defeated = false;
+                    rp.respawnAtAbsHour = 0;
+                    rp.x = 33; rp.y = 26; rp.renderX = 33; rp.renderY = 26;
+                    rp.power = rp.maxPower;
+                    showToast('Глава восстания появился неподалёку от деревянного моста!');
+                  }
+                }
                 const dlgLines = [];
                 if (Array.isArray(step.infoDialogue) && step.infoDialogue.length) {
                   for (const d of step.infoDialogue) dlgLines.push(`${d.speaker}:\n«${d.text}»`);
@@ -5327,11 +5659,10 @@
                 saveGame();
                 if (hit && hit.isFinale) {
                   openModal(
-                    'ПОБЕДА! Перемирие достигнуто!',
-                    `${dlgLines.join('\n\n')}\n\nВы получили «Медаль за заслуги» и завершили войну. Поздравляем с победой в игре!`,
+                    'ПОБЕДА КОРОЛЕВСТВА!',
+                    `${dlgLines.join('\n\n')}\n\nПоздравляем! Наше королевство одержало победу, и вы провозглашены наследником престола!`,
                     [
-                      { label: 'Продолжить игру', onClick: () => closeWin() },
-                      { label: 'Новая игра', onClick: () => { try { localStorage.removeItem(SAVE_KEY); } catch(_){} location.reload(); } }
+                      { label: 'Начать сначала', onClick: () => { try { localStorage.removeItem(SAVE_KEY); } catch(_){} location.reload(); } }
                     ]
                   );
                 } else {
@@ -5346,6 +5677,134 @@
             none.textContent = 'Активных заданий здесь сейчас нет.';
             qBox.appendChild(none);
           }
+          // Extra roleplay & side-quest dialogues for Tavern, Market, and Feudal holdings
+          const addDlgBtn = (label, onClick, isQuest = false) => {
+            const dBtn = document.createElement('button');
+            dBtn.type = 'button';
+            dBtn.className = 'btn-medieval' + (isQuest ? ' btn-gold' : '');
+            dBtn.style.cssText = 'width:100%;text-align:left;padding:7px 9px;font-size:11px;margin-top:5px;';
+            dBtn.textContent = label;
+            dBtn.addEventListener('click', () => { Sound.click(); onClick(); });
+            qBox.appendChild(dBtn);
+          };
+
+          if (poi.kind === 'tavern') {
+            addDlgBtn('💬 О старой шахте (Крестьянин)', () => {
+              const mine = state.pois.find(p => p.id === 'mine_west');
+              openModal(
+                'Крестьянин у очага',
+                '«Эту шахту давно забросили из-за набегов бандитов. Ходят слухи, что её хозяина убили, и его душа до сих пор не может упокоиться…»',
+                [
+                  mine ? { label: 'Показать шахту на карте', onClick: () => { closeAllDrawers(); focusCameraOnTile(mine.entrance.x, mine.entrance.y, mine.name); } } : null,
+                  { label: 'Ясно' }
+                ].filter(Boolean)
+              );
+            });
+            addDlgBtn('💬 Пограничные гарнизоны (Горожанин)', () => {
+              openModal(
+                'Горожанин',
+                '«Слышал, что эти гарнизоны успели построить во время смуты и специально огородились, чтобы никто ни лез ни к кому. Хотя сейчас эта территория стала буквально побоищем — кто владеет гарнизоном у реки, тот, считай, и выиграл эту битву.»',
+                [{ label: 'Буду иметь в виду' }]
+              );
+            });
+            const pw = state.pirateWarnQuest;
+            if (!pw || pw.status === 'none') {
+              addDlgBtn('! Слухи о пиратах (Квест)', () => {
+                state.pirateWarnQuest = { status: 'warn_merchant', warnAbsHour: 0 };
+                if (!state.quests.some(q => q.id === 'q_pirate_warning')) {
+                  state.quests.push({
+                    id: 'q_pirate_warning',
+                    chapter: 'Побочное задание',
+                    title: 'Слухи о пиратах',
+                    summary: 'Предупредите купца на рынке о готовящемся нападении пиратов.',
+                    completed: false,
+                    steps: [
+                      { id: 's_pw_warn', kind: 'goal', received: true, completed: false, title: 'Предупредить купца на рынке', poiId: 'market_west' },
+                      { id: 's_pw_return', kind: 'task', received: false, completed: false, title: 'Заглянуть на рынок спустя 48 часов', poiId: 'market_west' }
+                    ],
+                    dialogue: [{ speaker: 'Горожанин', text: 'Пираты готовят нападение на купца, чтобы взять его в плен и узнать, откуда он везёт товары.' }]
+                  });
+                }
+                saveGame();
+                openModal(
+                  'Горожанин (шёпотом)',
+                  '«Я слышал, что пираты готовят на купца нападение. Они хотят взять его в плен и узнать, откуда он везёт товары, чтобы ограбить всех. Я бы сам ему сказал, да не поверит. Ты хоть предупреди его на рынке!»',
+                  [{ label: 'Предупрежу купца', onClick: () => render() }]
+                );
+              }, true);
+            }
+          }
+
+          if (poi.kind === 'market') {
+            const pw = state.pirateWarnQuest;
+            const absNow = (state.day - 1) * 24 + state.hour;
+            if (pw && pw.status === 'warn_merchant') {
+              addDlgBtn('! Предупредить купца о пиратах', () => {
+                pw.status = 'waiting';
+                pw.warnAbsHour = absNow;
+                const q = state.quests.find(x => x.id === 'q_pirate_warning');
+                if (q) {
+                  q.steps[0].completed = true;
+                  q.steps[1].received = true;
+                  q.dialogue.push({ speaker: 'Купец', text: 'Благодарю за сведения! Возьму побольше отряда, но если ты наврал — ничего больше не продам!' });
+                }
+                saveGame();
+                openModal(
+                  'Купец на рынке',
+                  '«Благодарю за сведения. Нужно будет взять с собой побольше отряда, чтобы отбиться. Но если ты мне наврал — я тебе ничего больше не продам!»\n\n(Загляните на рынок спустя 48 часов.)',
+                  [{ label: 'Хорошо', onClick: () => render() }]
+                );
+              }, true);
+            } else if (pw && pw.status === 'waiting') {
+              const left = Math.max(0, 48 - (absNow - (pw.warnAbsHour || 0)));
+              if (left <= 0) {
+                addDlgBtn('! Поговорить с купцом (Награда)', () => {
+                  pw.status = 'done';
+                  state.items.push({
+                    id: 'it_guild_seal_' + Date.now(),
+                    tplId: 'guild_seal',
+                    name: 'Золотая печать гильдии',
+                    slot: 'acc1',
+                    atk: 3, def: 3, init: 2, hp: 20, price: 950,
+                    icon: 'ring',
+                    statText: '+3 Атк, +3 Защ, +2 Иниц, +20 HP',
+                    desc: 'Драгоценная реликвия спасённого купца. Стоит целое состояние!'
+                  });
+                  const q = state.quests.find(x => x.id === 'q_pirate_warning');
+                  if (q) {
+                    q.steps[1].completed = true;
+                    q.completed = true;
+                    q.dialogue.push({ speaker: 'Купец', text: 'Благодарю тебя, спаситель! Ты был прав — прими эту награду.' });
+                  }
+                  Sound.levelUp();
+                  saveGame();
+                  updateHUD();
+                  openModal(
+                    'Купец на рынке',
+                    '«Благодарю тебя, спаситель! Ты был прав, на меня и правда планировалось покушение. Но я был готов — поэтому выжил. Получи эту скромную награду от меня!»\n\nПолучен очень дорогой предмет: Золотая печать гильдии.',
+                    [{ label: 'Принять награду', onClick: () => render() }]
+                  );
+                }, true);
+              } else {
+                addDlgBtn(`⏳ Купец (вернётесь через ${left} ч.)`, () => {
+                  showToast(`Купец ещё в дороге. Загляните через ${left} ч.`);
+                });
+              }
+            }
+          }
+
+          if ((poi.kind === 'castle' || poi.kind === 'fortress' || poi.kind === 'city') && poi.ownerFaction === 'feudal_blue') {
+            addDlgBtn('💬 Поговорить с феодалом', () => {
+              const lines = [
+                '«Тёмные времена наступают. Всё чаще слышны стычки на границах и споры за реку.»',
+                '«Армия почти пуста — нанимать новых людей всё дороже, а разбойников только больше.»',
+                '«Начинается великий раздор. Держи своих бойцов в форме и не забывай про гарнизоны.»',
+                '«Если кто-то захватит переправу у каменного моста, война вспыхнет с новой силой.»'
+              ];
+              openModal(poi.lord || poi.name, lines[Math.floor(Math.random() * lines.length)], [{ label: 'Закрыть' }]);
+            });
+          }
+
           bottomGrid.appendChild(qBox);
 
           // Building details & sheltered armies
@@ -5906,6 +6365,7 @@
               poi.captured = true;
               poi.ownerFaction = 'player';
               state.dailyIncome += poi.incomeBonus;
+              markPoiCapturedForQuests(poi);
               Sound.levelUp();
               updateHUD();
               saveGame();
@@ -6126,6 +6586,7 @@
                 poi.garrison = new Array(8).fill(null);
                 poi.garrisonInit = true;
                 state.dailyIncome += inc;
+                markPoiCapturedForQuests(poi);
                 Sound.levelUp();
                 updateHUD();
                 saveGame();
@@ -6264,6 +6725,7 @@
             poi.garrison = new Array(8).fill(null);
             poi.garrisonInit = true;
             state.dailyIncome += inc;
+            markPoiCapturedForQuests(poi);
             Sound.levelUp();
             updateHUD();
             saveGame();
@@ -6591,26 +7053,29 @@
         const cheapPool = pool.filter(it => (it.price || 0) <= 210);
         const richPool = pool.filter(it => (it.price || 0) >= 160);
 
-        if (isFeudal) {
-          // Feudal lords ALWAYS carry 1-2 items, skewed toward better/pricier gear
-          const src = richPool.length ? richPool : pool;
-          const count = rnd(11) < 0.45 ? 2 : 1;
+        if (isFeudal || actor.isDeserter) {
+          const rCnt = rnd(11);
+          const count = rCnt < 0.12 ? 4 : (rCnt < 0.32 ? 3 : (rCnt < 0.70 ? 2 : 1));
           for (let k = 0; k < count; k++) {
+            const useRich = rnd(23 + k * 13) < 0.35;
+            const src = (useRich && richPool.length) ? richPool : pool;
             const pick = src[Math.floor(rnd(31 + k * 17) * src.length)];
             if (pick) actor.items.push(cloneCatalogItem(pick.tplId));
           }
         } else if (isBandit) {
-          // Bandits: 45% chance to carry 1 cheaper item
-          if (rnd(7) < 0.45) {
-            const src = cheapPool.length ? cheapPool : pool;
-            const pick = src[Math.floor(rnd(43) * src.length)];
+          const rCnt = rnd(7);
+          const count = rCnt < 0.10 ? 2 : (rCnt < 0.42 ? 1 : 0);
+          for (let k = 0; k < count; k++) {
+            const src = (rnd(41 + k * 9) < 0.2 && richPool.length) ? richPool : (cheapPool.length ? cheapPool : pool);
+            const pick = src[Math.floor(rnd(43 + k * 19) * src.length)];
             if (pick) actor.items.push(cloneCatalogItem(pick.tplId));
           }
         } else {
-          // Undead: 35% chance to carry 1 cheap/rare item
-          if (rnd(13) < 0.35) {
-            const src = cheapPool.length ? cheapPool : pool;
-            const pick = src[Math.floor(rnd(59) * src.length)];
+          const rCnt = rnd(13);
+          const count = rCnt < 0.08 ? 2 : (rCnt < 0.36 ? 1 : 0);
+          for (let k = 0; k < count; k++) {
+            const src = (rnd(53 + k * 7) < 0.18 && richPool.length) ? richPool : (cheapPool.length ? cheapPool : pool);
+            const pick = src[Math.floor(rnd(59 + k * 11) * src.length)];
             if (pick) actor.items.push(cloneCatalogItem(pick.tplId));
           }
         }
@@ -7157,7 +7622,8 @@
           return;
         }
         // Маг: 1st hit ONLY applies Проклятие (1 раунд, red mark); 2nd hit on cursed target deals damage!
-        if (attacker.atkType === 'magic' && !defender.cursed) {
+        const effMagic = (isHybridMonk(attacker) ? attacker.slotIdx >= 4 : attacker.atkType === 'magic');
+        if (effMagic && !defender.cursed) {
           defender.cursed = true;
           defender._curseAppliedRound = battle.round;
           const prevAtk = defender.atk, prevDefM = defender.defMelee, prevDefR = defender.defRanged, prevInit = defender.init, prevAct = defender.actionsMax;
@@ -7190,7 +7656,7 @@
             : `${attacker.name} проклинает «${defender.name}»!`;
           return;
         }
-        const isPhys = attacker.atkType !== 'magic';
+        const isPhys = isHybridMonk(attacker) ? (attacker.slotIdx < 4) : (attacker.atkType !== 'magic');
         // EVASION: 30% шанс отменить физическую атаку (70% проходят)
         if (defender.ability === 'evasion' && isPhys && Math.random() < 0.30) {
           battle.lastFx = { uid: defender.uid, text: '', kind: 'dmg' };
@@ -7410,6 +7876,10 @@
               sPoi.garrisonInit = true;
               state.dailyIncome += inc;
               siegeNote = `\nВладение «${sPoi.name}» захвачено! Доход: +${inc}/день.`;
+              if (sPoi.id === 'pirate_lair') {
+                sPoi.noSpawn = true;
+                (state.actors || []).forEach(x => { if (x.id === 'pirate_corsairs') { x.defeated = true; x.noRespawn = true; } });
+              }
               const capHits = completeQuestSteps(s => s.requiresCapture && s.targetPoiId === sPoi.id);
               for (const ch of capHits) {
                 siegeNote += `\nЗадание «${ch.step.title}» выполнено!`;
@@ -7418,7 +7888,14 @@
             }
           } else {
             actor.defeated = true;
-            actor.respawnAtAbsHour = absH + 48;
+            actor._killedByPlayer = true;
+            actor.deathCount = (actor.deathCount || 0) + 1;
+            if (actor.deathCount >= 3 && !actor.isStory) {
+              actor.noRespawn = true;
+              showToast(`«${actor.name}» повержен в 3-й раз и больше не вернётся!`);
+            } else if (!actor.noRespawn) {
+              actor.respawnAtAbsHour = absH + 48;
+            }
           }
           ensureActorItems(actor);
           const loot = 85 + Math.round(actor.power * 0.65);
@@ -7433,6 +7910,16 @@
           }
           let storyNote = '';
           let isActFinaleWin = false;
+          if (actor.id === 'deserter_karl') {
+            actor.noRespawn = true;
+            const c1 = state.pois.find(p => p.id === 'tower_bandit_n');
+            if (c1) c1.noSpawn = true;
+          }
+          if (actor.id === 'deserter_dietrich') {
+            actor.noRespawn = true;
+            const c2 = state.pois.find(p => p.id === 'tower_bandit_sw');
+            if (c2) c2.noSpawn = true;
+          }
           const battleHits = completeQuestSteps(s => s.targetActorId === actor.id);
           if (battleHits.length) {
             for (const h of battleHits) {
@@ -7729,8 +8216,21 @@
               lpFired = true;
               battle.inspectUid = uid;
               Sound.click();
+              const bu = findBattleUnit(uid);
+              if (bu) {
+                const lines = [
+                  `Сторона: ${bu.side === 'ally' ? 'Ваш отряд' : 'Враг'} · Ряд ${bu.slotIdx < 4 ? 1 : 2}`,
+                  `Жизнь: ${bu.hp}/${bu.maxHp}`,
+                  `Атака: ${bu.atk} (${isHybridMonk(bu) ? (bu.slotIdx < 4 ? 'рукопашная' : 'магия света') : (bu.atkType === 'ranged' ? 'стрелковая' : (bu.atkType === 'magic' ? 'магия' : 'рукопашная'))})`,
+                  `Защита (рукоп./стрел.): ${bu.defMelee}/${bu.defRanged}`,
+                  `Инициатива: ${bu.init} · Действий: ${bu.actionsLeft}/${bu.actionsMax}`,
+                  (bu.magicResist || 0) > 0 ? `Иммунитет к магии: ${Math.round(bu.magicResist * 100)}%` : null,
+                  (bu.ability && ABILITY_LABELS[bu.ability]) ? `Способность: ${ABILITY_LABELS[bu.ability].text}` : null
+                ].filter(Boolean);
+                openModal(bu.name, lines.join('\n'), [{ label: 'Закрыть' }]);
+              }
               renderBattle();
-            }, 420);
+            }, 400);
           };
           const cancelLp = () => { clearTimeout(lpTimer); };
           el.addEventListener('pointerdown', startLp);
@@ -7792,11 +8292,18 @@
           buttons.unshift({
             label: 'Поговорить',
             onClick: () => {
+              const feudalLines = [
+                '«Грядёт настоящий раздор. Река делит нас на два лагеря, и никто не хочет уступать.»',
+                '«Моя армия почти пуста — жалование растёт, а крестьяне боятся уходить от деревень.»',
+                '«Надвигаются тёмные времена. Говорят, у южных руин снова пробудилась нежить.»',
+                '«За гарнизоны у каменного моста скоро прольётся немало крови. Держи людей наготове.»',
+                '«Дезертиры и бандиты совсем распоясались — торговать становится всё опаснее.»'
+              ];
+              const fLine = feudalLines[Math.floor(Math.random() * feudalLines.length)];
               openModal(
                 actor.name,
-                `«Приветствую тебя, путник. Земли Северной Короны нынче неспокойны — держись подальше от Алого Ордена и нежити в болотах.»\nСила отряда: ${Math.round(actor.power)}`,
+                `${fLine}\nСила отряда: ${Math.round(actor.power)}`,
                 [
-                  { label: 'Спросить о новостях', onClick: () => showToast(`${actor.name}: в деревнях раз в 12 ч. можно собрать дань и ману.`) },
                   { label: 'Попрощаться', onClick: () => { reportPaused = false; state.hero.followActorId = null; } }
                 ]
               );
@@ -9157,13 +9664,34 @@
           }
         }
 
-        // Draw stone bridge deck connecting garrison_start and garrison_end across the river
-        for (const bx of [18, 19]) {
+        // Draw upper stone bridge (y=14, x=24..26) connecting garrison_start and garrison_end
+        for (const bx of [24, 25, 26]) {
           const bwp = isoToWorld(bx, 14);
           drawDiamond(wCtx, bwp.wx, bwp.wy, TILE_W, TILE_H, '#a8a29e', '#57534e');
           wCtx.strokeStyle = '#e7e5e4';
           wCtx.lineWidth = 2;
           wCtx.beginPath(); wCtx.moveTo(bwp.wx - 16, bwp.wy - 7); wCtx.lineTo(bwp.wx + 16, bwp.wy + 7); wCtx.stroke();
+        }
+        // Draw middle wooden bridge (y=26, x=24..26)
+        for (const bx of [24, 25, 26]) {
+          const bwp = isoToWorld(bx, 26);
+          drawDiamond(wCtx, bwp.wx, bwp.wy, TILE_W, TILE_H, '#8b5e34', '#4a2e16');
+          wCtx.strokeStyle = '#c49a6c';
+          wCtx.lineWidth = 1.6;
+          for (const off of [-8, 0, 8]) {
+            wCtx.beginPath(); wCtx.moveTo(bwp.wx - 11 + off * 0.4, bwp.wy - 5 + off * 0.45); wCtx.lineTo(bwp.wx + 11 + off * 0.4, bwp.wy + 5 + off * 0.45); wCtx.stroke();
+          }
+        }
+        // Draw southern broken wooden bridge (y=43, x=24 and 26, collapsed gap at 25)
+        for (const bx of [24, 26]) {
+          const bwp = isoToWorld(bx, 43);
+          drawDiamond(wCtx, bwp.wx, bwp.wy, TILE_W * 0.88, TILE_H * 0.88, '#6f4a27', '#3a2412');
+          wCtx.strokeStyle = '#a87c4f';
+          wCtx.lineWidth = 1.5;
+          wCtx.beginPath();
+          wCtx.moveTo(bwp.wx - 10, bwp.wy - 3); wCtx.lineTo(bwp.wx + 7, bwp.wy + 5);
+          wCtx.moveTo(bwp.wx - 4, bwp.wy - 6); wCtx.lineTo(bwp.wx + 10, bwp.wy + 1);
+          wCtx.stroke();
         }
 
         // Highlight actively pursued actor on the map
@@ -9539,6 +10067,17 @@
               { tk: 'ghost', t: 0, w: 6 }
             ];
           }
+        } else if (faction === 'deserter') {
+          entries = [
+            { tk: 'marauder', t: 0, w: 20 },
+            { tk: 'ataman', t: 0, w: 12 },
+            { tk: 'false_knight', t: 0, w: 14 },
+            { tk: 'militia', t: 2, w: 18 },
+            { tk: 'militia', t: 3, w: 12 },
+            { tk: 'archer', t: 1, w: 12 },
+            { tk: 'crossbow', t: 0, w: 6 },
+            { tk: 'cavalry', t: 1, w: 6 }
+          ];
         } else if (faction === 'bandit' || faction === 'pirate') {
           if (tierGroup === 'strong') {
             entries = [
@@ -9570,32 +10109,32 @@
         } else {
           if (tierGroup === 'strong') {
             entries = [
-              { tk: 'militia', t: 3, w: 32 },
-              { tk: 'militia', t: 4, w: 20 },
-              { tk: 'cavalry', t: 1, w: 14 },
-              { tk: 'cavalry', t: 2, w: 10 },
-              { tk: 'archer', t: 2, w: 10 },
-              { tk: 'archer', t: 3, w: 6 },
-              { tk: 'cleric', t: 2, w: 4 },
-              { tk: 'mage', t: 3, w: 4 }
+              { tk: 'militia', t: 3, w: 28 },
+              { tk: 'militia', t: 4, w: 18 },
+              { tk: 'cavalry', t: 1, w: 12 },
+              { tk: 'cavalry', t: 2, w: 8 },
+              { tk: 'archer', t: 2, w: 18 },
+              { tk: 'archer', t: 3, w: 11 },
+              { tk: 'cleric', t: 2, w: 3 },
+              { tk: 'mage', t: 3, w: 2 }
             ];
           } else if (tierGroup === 'medium') {
             entries = [
-              { tk: 'militia', t: 2, w: 34 },
-              { tk: 'militia', t: 3, w: 18 },
-              { tk: 'archer', t: 1, w: 18 },
-              { tk: 'crossbow', t: 0, w: 12 },
-              { tk: 'cavalry', t: 0, w: 8 },
-              { tk: 'cleric', t: 1, w: 5 },
-              { tk: 'mage', t: 1, w: 5 }
+              { tk: 'militia', t: 2, w: 28 },
+              { tk: 'militia', t: 3, w: 16 },
+              { tk: 'archer', t: 1, w: 28 },
+              { tk: 'crossbow', t: 0, w: 16 },
+              { tk: 'cavalry', t: 0, w: 7 },
+              { tk: 'cleric', t: 1, w: 3 },
+              { tk: 'mage', t: 1, w: 2 }
             ];
           } else {
             entries = [
-              { tk: 'militia', t: 0, w: 55 },
-              { tk: 'archer', t: 0, w: 30 },
-              { tk: 'militia', t: 1, w: 9 },
-              { tk: 'cleric', t: 0, w: 3 },
-              { tk: 'mage', t: 0, w: 2 },
+              { tk: 'militia', t: 0, w: 48 },
+              { tk: 'archer', t: 0, w: 40 },
+              { tk: 'militia', t: 1, w: 8 },
+              { tk: 'cleric', t: 0, w: 2 },
+              { tk: 'mage', t: 0, w: 1 },
               { tk: 'cavalry', t: 0, w: 1 }
             ];
           }
@@ -9619,7 +10158,7 @@
           const count = grp === 'strong' ? 6 : (grp === 'medium' ? 4 : 3);
           a.roster = [];
           for (let i = 0; i < count; i++) {
-            a.roster.push(buildTieredUnit(a.faction, grp));
+            a.roster.push(buildTieredUnit(a.isDeserter ? 'deserter' : a.faction, grp));
           }
           a.upgradeBonus = 0;
         }
@@ -9669,7 +10208,7 @@
       }
 
       function isRiverUnderBridge(tx, ty) {
-        return (tx === 18 || tx === 19) && (ty === 7 || ty === 14 || ty === 22 || ty === 36 || ty === 45);
+        return (tx >= 24 && tx <= 26) && (ty === 14 || ty === 26);
       }
 
       function actorCanEnter(a, tx, ty) {
@@ -9691,14 +10230,15 @@
 
         // 1. Check 12-hour respawns (ONLY if home building still belongs to their faction!)
         for (const a of actors) {
-          if (!a.defeated || a.noRespawn) continue;
+          if (!a.defeated) continue;
+          if (a.noRespawn && !(a.isStory && !a._killedByPlayer && (a.respawnAtAbsHour || 0) < 900000)) continue;
           if (absHour >= (a.respawnAtAbsHour || 0)) {
             const rawHome = state.pois.find(p => p.id === a.homeId);
             if (rawHome && rawHome.noSpawn) continue;
             const home = rawHome || state.pois.find(p => p.ownerFaction === a.faction) || state.pois[0];
             if (home) {
               const sp = a.waterOnly
-                ? { x: 19, y: 28 }
+                ? { x: 25, y: 35 }
                 : (home.entrance || { x: home.x, y: home.y });
               a.x = sp.x; a.y = sp.y; a.renderX = sp.x; a.renderY = sp.y;
               a.power = Math.max(25, Math.round(a.maxPower * 0.4));
@@ -9805,13 +10345,20 @@
               let goalPoi = home;
               const r = Math.random();
 
-              if (home && home.ownerFaction && home.ownerFaction !== a.faction && r < 0.55) {
+              const riverGarrisons = state.pois.filter(p => p.id === 'garrison_start' || p.id === 'garrison_end');
+              if (a.stayNearHome && home) {
+                const he = home.entrance || { x: home.x, y: home.y };
+                const ox = Math.floor(Math.random() * 5) - 2;
+                const oy = Math.floor(Math.random() * 5) - 2;
+                goalPoi = { x: Math.max(1, Math.min(MAP_W - 2, he.x + ox)), y: Math.max(1, Math.min(MAP_H - 2, he.y + oy)) };
+              } else if (home && home.ownerFaction && home.ownerFaction !== a.faction && r < 0.55) {
                 goalPoi = home;
               } else if (a.faction === 'feudal_blue' || a.faction === 'feudal_red') {
-                if (r < 0.30 && ownHoldings.length) goalPoi = pickRand(ownHoldings);
-                else if (r < 0.55 && ownVillages.length) goalPoi = pickRand(ownVillages);
-                else if (r < 0.70 && churches.length) goalPoi = pickRand(churches);
-                else if (r < 0.80 && markets.length) goalPoi = pickRand(markets);
+                if (r < 0.28 && riverGarrisons.length) goalPoi = pickRand(riverGarrisons);
+                else if (r < 0.50 && ownHoldings.length) goalPoi = pickRand(ownHoldings);
+                else if (r < 0.70 && ownVillages.length) goalPoi = pickRand(ownVillages);
+                else if (r < 0.82 && churches.length) goalPoi = pickRand(churches);
+                else if (r < 0.90 && markets.length) goalPoi = pickRand(markets);
                 else if (foreignPois.length) goalPoi = pickRand(foreignPois);
               } else if (a.faction === 'bandit' || a.faction === 'pirate') {
                 if (r < 0.25 && ownHoldings.length) goalPoi = pickRand(ownHoldings);
@@ -9890,7 +10437,7 @@
                   showToast(`Гарнизон «${poi.name}» отбил атаку отряда ${a.name}!`);
                 }
                 a.defeated = true;
-                a.respawnAtAbsHour = absHour + 48;
+                a.respawnAtAbsHour = absHour + (a.isStory ? 12 : 48);
               }
             }
           }
@@ -9940,7 +10487,12 @@
               const loss = Math.max(8, Math.round(lose.power * 0.2));
               win.power = Math.max(30, win.power - loss);
               lose.defeated = true;
-              lose.respawnAtAbsHour = absHour + 48;
+              lose.deathCount = (lose.deathCount || 0) + 1;
+              if (lose.deathCount >= 3) {
+                lose.noRespawn = true;
+              } else {
+                lose.respawnAtAbsHour = absHour + 48;
+              }
               aiRecruitOrUpgrade(win, true);
               showToast(`${win.name} разбил «${lose.name}»! (Возрождение через 48 ч.)`);
             }
