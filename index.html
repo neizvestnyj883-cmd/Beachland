@@ -30,7 +30,21 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      -moz-user-select: none;
       user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body, button, canvas, div, span {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    #worldCanvas {
+      touch-action: none;
     }
 
     html, body {
@@ -63,9 +77,104 @@
       background: #0d0906;
     }
 
+    /* AUTO LANDSCAPE LAYOUT ON SCREEN ROTATION (Full width, slim bars, nav cleanly at bottom) */
+    @media (orientation: landscape) and (min-width: 480px) {
+      .app-shell {
+        width: 100vw;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding:
+          calc(3px + env(safe-area-inset-top, 0px))
+          calc(6px + env(safe-area-inset-right, 0px))
+          calc(3px + env(safe-area-inset-bottom, 0px))
+          calc(6px + env(safe-area-inset-left, 0px));
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .app-shell > .top-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 3px 10px;
+        min-height: 32px;
+      }
+      .top-bar .top-stat {
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+      }
+      .top-bar .top-stat-row {
+        font-size: 13px;
+        gap: 3px;
+      }
+      .top-bar .top-stat-sub {
+        margin-top: 0;
+        font-size: 10px;
+        opacity: 0.85;
+      }
+      .top-bar .top-time-box {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .top-bar .top-time-label {
+        font-size: 12px;
+      }
+      .top-bar .btn-wait {
+        padding: 3px 9px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .top-bar .btn-menu {
+        flex-direction: row;
+        gap: 4px;
+        padding: 3px 9px;
+        font-size: 11px;
+        min-height: 24px;
+      }
+      .app-shell > .map-stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+      }
+      .app-shell > .info-strip {
+        padding: 2px 8px;
+        min-height: 20px;
+        font-size: 10.5px;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .app-shell > .bottom-nav {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      .bottom-nav .nav-btn {
+        flex-direction: row;
+        gap: 5px;
+        padding: 4px 6px;
+        font-size: 11px;
+        min-height: 29px;
+      }
+      .bottom-nav .nav-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+      .app-shell > .footer-line {
+        display: none;
+      }
+    }
+
     @media (display-mode: standalone) {
       .app-shell {
-        padding-top: calc(8px + env(safe-area-inset-top, 0px));
+        padding-top: calc(6px + env(safe-area-inset-top, 0px));
         padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
       }
     }
@@ -309,7 +418,7 @@
       line-height: 1.25;
     }
 
-    /* BOTTOM NAV */
+    /* BOTTOM NAV (Portrait default; flips to side rail in landscape) */
     .bottom-nav {
       flex-shrink: 0;
       display: grid;
@@ -933,6 +1042,13 @@
     .modal-backdrop.open {
       display: flex;
     }
+    #buildingBackdrop {
+      z-index: 70;
+      padding: 0;
+    }
+    #modalBackdrop {
+      z-index: 150;
+    }
 
     .modal-card {
       width: 100%;
@@ -982,6 +1098,347 @@
       letter-spacing: 0.4px;
     }
 
+    /* CLASSIC DISCORD TIMES TWO-COLUMN BUILDING WINDOW */
+    .bldg-window {
+      width: 100vw;
+      max-width: none;
+      height: 100vh;
+      height: 100dvh;
+      padding: 0;
+      border-radius: 0;
+      border-width: 1px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bldg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: linear-gradient(180deg, #3a291a, #24180f);
+      border-bottom: 1.5px solid var(--gold-dim);
+      flex-shrink: 0;
+    }
+    .bldg-header-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .bldg-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bldg-subtitle {
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bldg-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .bldg-gold-pill {
+      font-size: 11.5px;
+      color: var(--gold-bright);
+      background: rgba(16, 11, 7, 0.72);
+      border: 1px solid var(--gold-dim);
+      border-radius: 5px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .bldg-close-x {
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(30, 20, 12, 0.9);
+      color: var(--gold-bright);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .bldg-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .bldg-sidebar {
+      width: clamp(118px, 18vw, 182px);
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #21160d, #150d08);
+      border-right: 1.5px solid var(--gold-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+      overflow-y: auto;
+    }
+    .bldg-tab-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-main);
+      background: linear-gradient(180deg, #352518, #24180f);
+      border: 1px solid var(--gold-dim);
+      border-radius: 5px;
+      cursor: pointer;
+      line-height: 1.2;
+      word-break: break-word;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 150, 0.08);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .bldg-tab-btn.active {
+      background: linear-gradient(180deg, #624520, #3f2b12);
+      border-color: var(--gold-bright);
+      color: #fff2c6;
+      box-shadow: 0 0 8px rgba(232, 194, 102, 0.28);
+    }
+    .bldg-tab-btn.exit-btn {
+      margin-top: auto;
+      text-align: center;
+      background: linear-gradient(180deg, #3a1f19, #24120e);
+      border-color: #8b5446;
+      color: #f4d3ca;
+    }
+    .bldg-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 10px;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #2b1f15, #1b130c);
+    }
+    .bldg-art-wrap {
+      width: 100%;
+      height: clamp(160px, 44vh, 320px);
+      flex-shrink: 0;
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #140f0b;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+    }
+    .bldg-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    @media (max-width: 580px) {
+      .bldg-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .recruit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .recruit-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 9px;
+      background: linear-gradient(180deg, #332417, #22170e);
+      border: 1.2px solid var(--gold-dim);
+      border-radius: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 226, 160, 0.08);
+    }
+    .recruit-card.sold-out {
+      opacity: 0.52;
+      filter: grayscale(0.5);
+    }
+    .recruit-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .recruit-card-top svg {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      background: rgba(14, 10, 6, 0.72);
+      border: 1px solid var(--gold-dim);
+      border-radius: 5px;
+      padding: 2px;
+    }
+    .recruit-card-head {
+      flex: 1;
+      min-width: 0;
+    }
+    .recruit-card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      line-height: 1.15;
+    }
+    .recruit-card-role {
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+    .recruit-stock-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(20, 48, 22, 0.85);
+      border: 1px solid #6fa863;
+      color: #c8f5bd;
+      white-space: nowrap;
+    }
+    .recruit-stock-badge.empty {
+      background: rgba(64, 22, 18, 0.85);
+      border-color: #9e4b40;
+      color: #f4b7ae;
+    }
+    .recruit-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 10.5px;
+      color: var(--text-main);
+    }
+    .recruit-ability-pill {
+      display: inline-block;
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(66, 48, 22, 0.9);
+      border: 1px solid rgba(226, 188, 106, 0.5);
+      color: #f3dc9e;
+      align-self: flex-start;
+    }
+    .recruit-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+      border-top: 1px solid rgba(184, 149, 78, 0.25);
+    }
+    .recruit-price {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .bldg-art-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .bldg-quest-box {
+      background: rgba(18, 12, 8, 0.85);
+      border: 1.2px solid var(--gold-dim);
+      border-radius: 6px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bldg-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .bldg-quest-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      font-size: 12px;
+      line-height: 1.28;
+      background: linear-gradient(180deg, #4b361a, #2f2110);
+      border: 1px solid var(--gold-bright);
+      color: #fff2c6;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .bldg-info-box {
+      background: rgba(20, 14, 9, 0.65);
+      border: 1px solid rgba(184, 149, 78, 0.45);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bldg-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--gold-bright);
+    }
+    .bldg-meta-chip {
+      background: rgba(45, 31, 18, 0.85);
+      border: 1px solid rgba(204, 166, 92, 0.4);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .bldg-guest-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(34, 24, 15, 0.88);
+      border: 1px solid var(--gold-dim);
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+    .bldg-panel-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-dim);
+    }
+    .bldg-main .shop-list {
+      max-height: none;
+      overflow-y: visible;
+    }
+    .bldg-main .shop-row {
+      padding: 6px 7px;
+      gap: 7px;
+    }
+    .bldg-main .shop-row-name {
+      font-size: 12.5px;
+    }
+    .bldg-main .shop-row-sub {
+      font-size: 10.5px;
+    }
+    @media (max-width: 390px) {
+      .bldg-sidebar { width: 88px; padding: 6px 4px; }
+      .bldg-tab-btn { font-size: 10.5px; padding: 7px 5px; }
+      .bldg-art-wrap { height: 132px; }
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -994,7 +1451,7 @@
       border-radius: 6px;
       font-size: 12px;
       box-shadow: var(--shadow-soft);
-      z-index: 80;
+      z-index: 180;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1137,6 +1594,14 @@
     }
     .b-status-dot.curse { background: #ef4444; }
     .b-status-dot.bless { background: #3b82f6; }
+    .b-status-dot.poison { background: #22c55e; }
+    .abil-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .abil-pill { font-size: 10px; line-height: 1.2; padding: 3px 6px; border-radius: 5px; background: rgba(201,162,82,0.16); border: 1px solid rgba(201,162,82,0.48); color: #f6e2b3; }
+    .abil-pill.neg { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .abil-pill.pos { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.45); color: #93c5fd; }
+    .abil-pill.grn { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .evo-ready-btn { margin-top: 7px; width: 100%; border-color: #facc15 !important; color: #fef08a !important; background: linear-gradient(180deg, rgba(161,98,7,0.75), rgba(113,63,18,0.85)) !important; font-weight: 700; }
+    .slot-evo-star { position: absolute; top: 2px; right: 3px; font-size: 11px; color: #facc15; text-shadow: 0 0 4px #000; }
     .b-cell.hit-flash {
       animation: bShake 0.25s ease;
     }
@@ -1330,6 +1795,26 @@
     </div>
   </div>
 
+  <!-- BUILDING WINDOW (Classic two-column layout) -->
+  <div id="buildingBackdrop" class="modal-backdrop">
+    <div class="gold-frame bldg-window">
+      <div class="bldg-header">
+        <div class="bldg-header-left">
+          <h3 id="bldgTitle" class="bldg-title">Постройка</h3>
+          <div id="bldgSubtitle" class="bldg-subtitle"></div>
+        </div>
+        <div class="bldg-header-right">
+          <span id="bldgGoldPill" class="bldg-gold-pill">0 зол.</span>
+          <button id="bldgCloseX" class="bldg-close-x" type="button" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <div class="bldg-body">
+        <aside id="bldgSidebar" class="bldg-sidebar"></aside>
+        <main id="bldgMain" class="bldg-main"></main>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1389,6 +1874,8 @@
         const icons = {
           knight: `<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V5l8-3z" fill="#c94f3e" stroke="#f0d9a6" stroke-width="1.5"/><path d="M12 2v19M5 9h14" stroke="#f0d9a6" stroke-width="1.3"/></svg>`,
           crossbow: `<svg viewBox="0 0 24 24"><path d="M4 12c3-5 13-5 16 0" fill="none" stroke="#d49e5d" stroke-width="2"/><path d="M12 4v16" stroke="#c8c8c8" stroke-width="2"/><path d="M4 12l8 3 8-3" fill="none" stroke="#f3e6c9" stroke-width="1.2"/></svg>`,
+          artillery: `<svg viewBox="0 0 24 24"><rect x="5" y="8" width="13" height="5" rx="2" fill="#4b5563" stroke="#e5e7eb" stroke-width="1.2" transform="rotate(-12 11 10)"/><circle cx="9" cy="16" r="4" fill="#92400e" stroke="#f0d9a6" stroke-width="1.4"/><circle cx="20" cy="7" r="2" fill="#f97316"/></svg>`,
+          huntress: `<svg viewBox="0 0 24 24"><path d="M7 3c7 3 10 6 10 9s-3 6-10 9" fill="none" stroke="#a3e635" stroke-width="2"/><path d="M7 3v18" stroke="#f3e6c9" stroke-width="1.1"/><path d="M5 12h15" stroke="#fde047" stroke-width="1.5"/></svg>`,
           swordsman: `<svg viewBox="0 0 24 24"><path d="M5 19L19 5M5 5l14 14" stroke="#d8dee9" stroke-width="2.2" stroke-linecap="round"/><path d="M4 15l5 5M15 4l5 5" stroke="#c9a252" stroke-width="1.8" stroke-linecap="round"/></svg>`,
           archer: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#c94f3e" stroke="#f3e6c9" stroke-width="1.5"/><circle cx="12" cy="12" r="4.5" fill="#f3e6c9"/><circle cx="12" cy="12" r="2" fill="#c94f3e"/></svg>`,
           spearman: `<svg viewBox="0 0 24 24"><path d="M12 3v18M7 9V5c0 4 5 5 5 5s5-1 5-5v4" fill="none" stroke="#ecd084" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -1424,12 +1911,12 @@
       }
 
       // ---------- ITEM CATALOG WITH CLASS RESTRICTIONS ----------
-      const MELEE = ['knight', 'swordsman', 'spearman', 'cavalry', 'shieldman', 'mercenary', 'undead_skel', 'undead_zombie'];
-      const RANGED = ['archer', 'crossbow'];
-      const MAGIC = ['mage', 'cleric'];
-      const HEAVY_ARMOR = ['knight', 'spearman', 'cavalry', 'shieldman', 'swordsman', 'mercenary', 'undead_skel'];
-      const LIGHT_ARMOR = ['archer', 'crossbow', 'mage', 'cleric', 'swordsman', 'mercenary', 'undead_zombie'];
-      const ALL_UNITS = ['knight', 'swordsman', 'spearman', 'cavalry', 'shieldman', 'archer', 'crossbow', 'mage', 'cleric', 'mercenary', 'undead_skel', 'undead_zombie'];
+      const MELEE = ['militia', 'knight', 'swordsman', 'spearman', 'cavalry', 'shieldman', 'mercenary', 'undead_skel', 'undead_zombie', 'vampire', 'death_knight', 'bandit_unit', 'rogue', 'marauder', 'viking', 'ataman', 'false_knight', 'hidalgo', 'king', 'peasant', 'merchant_npc', 'townswoman'];
+      const RANGED = ['archer', 'crossbow', 'huntress', 'artillery'];
+      const MAGIC = ['mage', 'cleric', 'abbot', 'ghost'];
+      const HEAVY_ARMOR = ['militia', 'knight', 'spearman', 'cavalry', 'shieldman', 'swordsman', 'mercenary', 'undead_skel', 'death_knight', 'false_knight', 'viking', 'ataman', 'rogue', 'marauder', 'hidalgo', 'king'];
+      const LIGHT_ARMOR = ['militia', 'archer', 'crossbow', 'huntress', 'artillery', 'mage', 'cleric', 'abbot', 'swordsman', 'mercenary', 'undead_zombie', 'vampire', 'bandit_unit', 'rogue', 'marauder', 'peasant', 'hidalgo', 'king'];
+      const ALL_UNITS = ['militia', 'knight', 'swordsman', 'spearman', 'cavalry', 'shieldman', 'archer', 'crossbow', 'huntress', 'artillery', 'mage', 'cleric', 'abbot', 'mercenary', 'undead_skel', 'undead_zombie', 'vampire', 'death_knight', 'ghost', 'bandit_unit', 'rogue', 'marauder', 'viking', 'ataman', 'false_knight', 'hidalgo', 'king', 'peasant', 'merchant_npc', 'townswoman'];
 
       const ITEM_CATALOG = [
         // Weapons — Melee
@@ -1478,126 +1965,208 @@
       }
 
       // ---------- EVOLUTION TREES (ВРЕМЕНА РАЗДОРА) ----------
+      const MILITIA_TREE = [
+        // Tier 0: Ополченец
+        [
+          { id: 'militia', name: 'Ополченец', role: 'Пехота', hp: 50, atk: 25, def: 0, defMelee: 0, defRanged: 0, init: 9, spd: 5, actions: 1, upkeep: 6, cost: 50, trait: 'Базовый юнит', desc: 'Базовый боец пехоты без особых умений.' }
+        ],
+        // Tier 1: Стражник | Пехотинец
+        [
+          { id: 'guard', parent: 'militia', name: 'Стражник', role: 'Оборонительная пехота', hp: 60, atk: 40, def: 3, defMelee: 5, defRanged: 0, init: 8, spd: 5, actions: 1, upkeep: 21, cost: 85, ability: 'longWeapon', trait: 'Длинное оружие', desc: 'Длинное оружие: утроенная защита на 1-м ходу.' },
+          { id: 'infantry', parent: 'militia', name: 'Пехотинец', role: 'Пехота', hp: 60, atk: 35, def: 8, defMelee: 5, defRanged: 10, init: 9, spd: 5, actions: 1, upkeep: 19, cost: 75, trait: 'Строевой боец', desc: 'Переход к ветке Дубинщика или Оруженосца.' }
+        ],
+        // Tier 2: Начальник стражи, Алебардист | Дубинщик | Оруженосец
+        [
+          { id: 'guard_chief', parent: 'guard', name: 'Начальник стражи', role: 'Командир стражи', hp: 65, atk: 25, def: 7, defMelee: 7, defRanged: 7, init: 13, spd: 6, actions: 1, upkeep: 85, cost: 170, ability: 'garrison', trait: 'Гарнизон', desc: 'Гарнизон: +70% защиты союзникам при обороне строения.' },
+          { id: 'halberdier', parent: 'guard', name: 'Алебардист', role: 'Оборонительная пехота', hp: 75, atk: 55, def: 8, defMelee: 10, defRanged: 5, init: 7, spd: 5, actions: 1, upkeep: 52, cost: 140, ability: 'longWeapon', trait: 'Длинное оружие', desc: 'Длинное оружие: утроенная защита на 1-м ходу.' },
+          { id: 'clubman', parent: 'infantry', name: 'Дубинщик', role: 'Пробивающая пехота', hp: 70, atk: 40, def: 8, defMelee: 5, defRanged: 10, init: 9, spd: 5, actions: 1, upkeep: 49, cost: 0, ability: 'pierce', trait: 'Проникающий удар', desc: 'Проникающий удар: игнорирует часть вражеской брони.' },
+          { id: 'squire', parent: 'infantry', name: 'Оруженосец', role: 'Тяжёлая пехота', hp: 70, atk: 45, def: 13, defMelee: 10, defRanged: 15, init: 12, spd: 6, actions: 1, upkeep: 45, cost: 120, trait: 'Будущий рыцарь', desc: 'Развивается в Мечников, Кирасиров или Воинов-пилигримов.' }
+        ],
+        // Tier 3: Гвардеец | Булавщик | Мечник, Кирасир, Воин-пилигрим
+        [
+          { id: 'guardsman', parent: 'halberdier', name: 'Гвардеец', role: 'Элитная стража', hp: 90, atk: 70, def: 13, defMelee: 15, defRanged: 10, init: 6, spd: 5, actions: 1, upkeep: 120, cost: 240, ability: 'longWeapon', trait: 'Длинное оружие', desc: 'Длинное оружие: утроенная защита на 1-м ходу.' },
+          { id: 'maceman', parent: 'clubman', name: 'Булавщик', role: 'Пробивающая пехота', hp: 85, atk: 45, def: 5, defMelee: 5, defRanged: 5, init: 10, spd: 5, actions: 1, upkeep: 56, cost: 0, ability: 'pierce', trait: 'Проникающий удар', desc: 'Проникающий удар: игнорирует часть вражеской брони.' },
+          { id: 'swordsman_el', parent: 'squire', name: 'Мечник', role: 'Элитный клинок', hp: 80, atk: 45, def: 8, defMelee: 10, defRanged: 5, init: 14, spd: 7, actions: 2, upkeep: 115, cost: 0, trait: '2 действия за ход', desc: 'Мастер фехтования: 2 полных действия за ход.' },
+          { id: 'cuirassier', parent: 'squire', name: 'Кирасир', role: 'Тяжёлая пехота', hp: 90, atk: 60, def: 15, defMelee: 15, defRanged: 15, init: 12, spd: 6, actions: 1, upkeep: 100, cost: 0, trait: 'Кираса', desc: 'Закован в надёжную стальную кирасу.' },
+          { id: 'pilgrim_warrior', parent: 'squire', name: 'Воин-пилигрим', role: 'Воин веры', hp: 85, atk: 55, def: 18, defMelee: 15, defRanged: 20, init: 13, spd: 6, actions: 1, upkeep: 95, cost: 0, trait: 'Обет', desc: 'Стойкий воин на пути к Паладину.' }
+        ],
+        // Tier 4: Молотоборец | Мастер меча, Рыцарь, Паладин
+        [
+          { id: 'hammerer', parent: 'maceman', name: 'Молотоборец', role: 'Элита пробития', hp: 100, atk: 50, def: 8, defMelee: 10, defRanged: 5, init: 11, spd: 6, actions: 1, upkeep: 105, cost: 0, ability: 'pierce', trait: 'Проникающий удар', desc: 'Проникающий удар: игнорирует часть вражеской брони.' },
+          { id: 'swordmaster', parent: 'swordsman_el', name: 'Мастер меча', role: 'Элита клинка', hp: 90, atk: 50, def: 13, defMelee: 15, defRanged: 10, init: 16, spd: 8, actions: 2, upkeep: 160, cost: 0, trait: '2 действия за ход', desc: '2 полных действия за ход.' },
+          { id: 'knight', parent: 'cuirassier', name: 'Рыцарь', role: 'Элита короны', hp: 110, atk: 75, def: 18, defMelee: 20, defRanged: 15, init: 13, spd: 6, actions: 1, upkeep: 190, cost: 0, magicResist: 0.20, trait: 'Иммунитет к магии 20%', desc: 'Снижает входящий магический урон на 20%.' },
+          { id: 'paladin', parent: 'pilgrim_warrior', name: 'Паладин', role: 'Элита света', hp: 100, atk: 65, def: 20, defMelee: 20, defRanged: 20, init: 14, spd: 6, actions: 1, upkeep: 180, cost: 0, magicResist: 0.15, regen: 0.05, trait: 'Иммунитет 15%, реген 5%', desc: 'Снижает магический урон на 15% и восстанавливает 5% HP каждый ход.' }
+        ]
+      ];
+
       const EVO_TREES = {
-        knight: [
-          [{ id: 'knight', name: 'Оруженосец / Рыцарь', role: 'Тяжёлая пехота', hp: 120, atk: 24, def: 18, spd: 5, upkeep: 1, cost: 0, trait: 'Крепкая броня', desc: 'Основа тяжёлого строя людей.' }],
-          [
-            { id: 'paladin', name: 'Паладин', role: 'Воин света', hp: 155, atk: 30, def: 24, spd: 5, upkeep: 2, cost: 180, trait: 'Аура стойкости', desc: 'Прикрывает союзников и противостоит нежити.' },
-            { id: 'dark_knight', name: 'Тёмный рыцарь', role: 'Штурмовик', hp: 145, atk: 36, def: 20, spd: 6, upkeep: 2, cost: 180, trait: 'Ужас', desc: 'Наносит сокрушительный удар и пугает врага.' }
-          ],
-          [
-            { id: 'archpaladin', name: 'Архипаладин', role: 'Элита света', hp: 195, atk: 40, def: 31, spd: 6, upkeep: 3, cost: 340, trait: 'Небесный щит', desc: 'Легендарный защитник королевства.' },
-            { id: 'inquisitor', name: 'Инквизитор', role: 'Элита кары', hp: 178, atk: 48, def: 25, spd: 7, upkeep: 3, cost: 340, trait: 'Праведный гнев', desc: 'Безжалостный охотник на еретиков и нежить.' },
-            { id: 'black_lord', name: 'Рыцарь смерти', role: 'Элита тьмы', hp: 188, atk: 50, def: 27, spd: 6, upkeep: 3, cost: 360, trait: 'Проклятый клинок', desc: 'Поглощает силы павших противников.' }
-          ]
-        ],
-        swordsman: [
-          [{ id: 'swordsman', name: 'Ополченец / Мечник', role: 'Пехота', hp: 94, atk: 19, def: 12, spd: 6, upkeep: 1, cost: 0, trait: 'Парирование', desc: 'Надёжный боец ближнего боя.' }],
-          [
-            { id: 'infantry', name: 'Пехотинец', role: 'Строевой боец', hp: 118, atk: 24, def: 16, spd: 6, upkeep: 1, cost: 120, trait: 'Дисциплина', desc: 'Держит линию в затяжных битвах.' },
-            { id: 'duelist', name: 'Дуэлянт', role: 'Фехтовальщик', hp: 112, atk: 29, def: 14, spd: 8, upkeep: 2, cost: 140, trait: 'Контратака', desc: 'Мгновенно отвечает на выпад.' }
-          ],
-          [
-            { id: 'veteran', name: 'Латник', role: 'Тяж. пехота', hp: 152, atk: 34, def: 24, spd: 6, upkeep: 2, cost: 240, trait: 'Стальной строй', desc: 'Закован в прочные латы.' },
-            { id: 'champion', name: 'Мастер клинка', role: 'Элита меча', hp: 146, atk: 42, def: 19, spd: 9, upkeep: 3, cost: 280, trait: 'Шквал ударов', desc: 'Бьёт точно и почти без промахов.' }
-          ]
-        ],
-        spearman: [
-          [{ id: 'spearman', name: 'Копейщик', role: 'Пехота', hp: 92, atk: 17, def: 13, spd: 5, upkeep: 1, cost: 0, trait: 'Против конницы', desc: 'Останавливает рыцарей и кавалерию.' }],
-          [
-            { id: 'pikeman', name: 'Пикинёр', role: 'Стена пик', hp: 120, atk: 23, def: 17, spd: 5, upkeep: 1, cost: 130, trait: 'Первый удар', desc: 'Достаёт врага раньше, чем тот подойдёт.' },
-            { id: 'halberd', name: 'Алебардист', role: 'Тяж. строй', hp: 128, atk: 29, def: 18, spd: 5, upkeep: 2, cost: 150, trait: 'Пробитие брони', desc: 'Рассекает щиты и латы.' }
-          ],
-          [
-            { id: 'royal_guard', name: 'Королевский гвардеец', role: 'Элита', hp: 162, atk: 37, def: 26, spd: 6, upkeep: 3, cost: 290, trait: 'Знамя короны', desc: 'Элитная охрана монарха и феодалов.' }
-          ]
-        ],
+        militia: MILITIA_TREE,
+        knight: MILITIA_TREE,
+        swordsman: MILITIA_TREE,
+        spearman: MILITIA_TREE,
+        shieldman: MILITIA_TREE,
         archer: [
-          [{ id: 'archer', name: 'Лучник', role: 'Стрелок', hp: 70, atk: 18, def: 8, spd: 7, upkeep: 1, cost: 0, trait: 'Меткий глаз', desc: 'Уверенно бьёт с задней линии.' }],
+          [{ id: 'hunter', name: 'Охотник', role: 'Стрелок', hp: 50, atk: 20, def: 0, defMelee: 0, defRanged: 0, init: 16, spd: 7, actions: 2, upkeep: 22, cost: 90, trait: 'Базовый стрелок', desc: '2 действия за ход. Базовый стрелок ветки Охотника.' }],
           [
-            { id: 'longbow', name: 'Длиннолучник', role: 'Дальний бой', hp: 86, atk: 27, def: 9, spd: 7, upkeep: 1, cost: 130, trait: 'Навесной залп', desc: 'Достаёт вражеских магов.' },
-            { id: 'ranger', name: 'Егерь / Следопыт', role: 'Разведчик', hp: 96, atk: 25, def: 12, spd: 9, upkeep: 2, cost: 140, trait: 'Лесной шаг', desc: 'Опасен и в лесу, и в поле.' }
+            { id: 'marksman', parent: 'hunter', name: 'Стрелок', role: 'Стрелок', hp: 60, atk: 30, def: 3, defMelee: 0, defRanged: 5, init: 18, spd: 7, actions: 2, upkeep: 56, cost: 0, trait: 'Дальний бой', desc: '2 действия за ход. Открывает ветки Лучника, Снайпера и Ассасина.' }
           ],
           [
-            { id: 'royal_archer', name: 'Королевский стрелок', role: 'Элита', hp: 112, atk: 39, def: 14, spd: 10, upkeep: 3, cost: 280, trait: 'Шквал стрел', desc: 'Непревзойдённый мастер лука.' }
+            { id: 'archer_el', parent: 'marksman', name: 'Лучник', role: 'Стрелок', hp: 70, atk: 40, def: 5, defMelee: 5, defRanged: 5, init: 20, spd: 8, actions: 2, upkeep: 110, cost: 0, trait: 'Меткий глаз', desc: '2 действия за ход. Уверенно бьёт с задней линии.' },
+            { id: 'sniper', parent: 'marksman', name: 'Снайпер', role: 'Пробивающий стрелок', hp: 65, atk: 40, def: 10, defMelee: 10, defRanged: 10, init: 10, spd: 6, actions: 2, upkeep: 150, cost: 0, ability: 'pierce', trait: 'Проникающий удар', desc: '2 действия за ход. Игнорирует часть брони цели.' },
+            { id: 'assassin', parent: 'marksman', name: 'Ассасин', role: 'Тайный стрелок', hp: 65, atk: 35, def: 3, defMelee: 0, defRanged: 5, init: 20, spd: 9, actions: 2, upkeep: 130, cost: 0, ability: 'poison', regen: 0.10, trait: 'Отравление, реген 10%', desc: '2 действия за ход. Отравленное оружие и регенерация 10% HP.' }
+          ],
+          [
+            { id: 'ranger', parent: 'archer_el', name: 'Егерь', role: 'Элитный стрелок', hp: 75, atk: 45, def: 5, defMelee: 5, defRanged: 5, init: 22, spd: 9, actions: 2, upkeep: 180, cost: 0, ability: 'evasion', trait: 'Увёртливость', desc: '2 действия за ход. Шанс уклониться от вражеской атаки.' }
           ]
         ],
         crossbow: [
-          [{ id: 'crossbow', name: 'Арбалетчик', role: 'Стрелок', hp: 78, atk: 22, def: 10, spd: 5, upkeep: 1, cost: 0, trait: 'Бронебойный болт', desc: 'Игнорирует часть вражеской брони.' }],
+          [{ id: 'crossbow', name: 'Арбалетчик', role: 'Наёмный стрелок', hp: 60, atk: 45, def: 5, defMelee: 5, defRanged: 5, init: 8, spd: 5, actions: 1, upkeep: 75, cost: 150, ability: 'pierce', trait: 'Проникающий удар', desc: 'Наёмный юнит без прокачки. Игнорирует часть брони.' }]
+        ],
+        huntress: [
+          [{ id: 'huntress', name: 'Лучница', role: 'Редкий стрелок', hp: 40, atk: 20, def: 0, defMelee: 0, defRanged: 0, init: 25, spd: 9, actions: 3, upkeep: 2, cost: 0, ability: 'fastAttack', trait: 'Быстрая атака', desc: '3 действия за ход + доп. действие на 1-м ходу.' }]
+        ],
+        artillery: [
+          [{ id: 'bombardier', name: 'Бомбардир', role: 'Артиллерия', hp: 70, atk: 80, def: 10, defMelee: 10, defRanged: 10, init: 6, spd: 4, actions: 1, upkeep: 130, cost: 260, ability: 'splash', ignoreArmor: true, trait: 'Шквальная атака', desc: 'Игнорирует броню. Наносит урон по площади нескольким целям.' }],
           [
-            { id: 'heavy_xb', name: 'Тяж. арбалетчик', role: 'Осадный стрелок', hp: 98, atk: 32, def: 14, spd: 5, upkeep: 2, cost: 150, trait: 'Пробитие', desc: 'Гроза тяжёлых рыцарей.' },
-            { id: 'scout_xb', name: 'Застрельщик', role: 'Быстрый стрелок', hp: 92, atk: 27, def: 12, spd: 7, upkeep: 1, cost: 140, trait: 'Скорострельность', desc: 'Успевает выстрелить дважды.' }
-          ],
-          [
-            { id: 'master_xb', name: 'Мастер арбалета', role: 'Элита', hp: 118, atk: 43, def: 17, spd: 7, upkeep: 3, cost: 290, trait: 'Смертельный прицел', desc: 'Бьёт точно в сочленения доспеха.' }
+            { id: 'cannoneer', parent: 'bombardier', name: 'Пушкарь', role: 'Элитная артиллерия', hp: 80, atk: 100, def: 3, defMelee: 0, defRanged: 5, init: 3, spd: 3, actions: 1, upkeep: 160, cost: 0, ability: 'splash', ignoreArmor: true, trait: 'Шквальная атака', desc: 'Игнорирует броню. Мощный урон по площади нескольким целям.' }
           ]
         ],
         cavalry: [
-          [{ id: 'cavalry', name: 'Конный воин', role: 'Кавалерия', hp: 112, atk: 23, def: 14, spd: 9, upkeep: 2, cost: 0, trait: 'Натиск', desc: 'Быстрый прорыв и мощный удар.' }],
+          [{ id: 'cavalry_base', name: 'Кавалерист', role: 'Кавалерия', hp: 120, atk: 40, def: 5, defMelee: 5, defRanged: 5, init: 20, spd: 9, actions: 1, upkeep: 85, cost: 180, ability: 'fastAttack', trait: 'Быстрая атака', desc: 'Быстрая атака: дополнительное действие на 1-м ходу.' }],
           [
-            { id: 'lancer', name: 'Лансер', role: 'Ударная конница', hp: 142, atk: 34, def: 17, spd: 10, upkeep: 2, cost: 190, trait: 'Таран', desc: 'Сметает строй стрелков.' },
-            { id: 'reiter', name: 'Рейтар', role: 'Тяж. конница', hp: 150, atk: 31, def: 21, spd: 9, upkeep: 2, cost: 200, trait: 'Кираса', desc: 'Защищён от копий и стрел.' }
+            { id: 'mounted_sgt', parent: 'cavalry_base', name: 'Конный сержант', role: 'Ударная конница', hp: 140, atk: 65, def: 10, defMelee: 10, defRanged: 10, init: 18, spd: 9, actions: 1, upkeep: 170, cost: 0, ability: 'fastAttack', trait: 'Быстрая атака', desc: 'Быстрая атака: дополнительное действие на 1-м ходу.' }
           ],
           [
-            { id: 'royal_knight', name: 'Королевский всадник', role: 'Элита', hp: 178, atk: 44, def: 24, spd: 10, upkeep: 3, cost: 340, trait: 'Гром копыт', desc: 'Лучшая кавалерия в землях Раздора.' }
-          ]
-        ],
-        shieldman: [
-          [{ id: 'shieldman', name: 'Шитоносец', role: 'Защитник', hp: 108, atk: 14, def: 19, spd: 4, upkeep: 1, cost: 0, trait: 'Глухая оборона', desc: 'Держит удар стрел и копий.' }],
-          [
-            { id: 'bulwark', name: 'Оплот', role: 'Бастион', hp: 145, atk: 19, def: 27, spd: 4, upkeep: 2, cost: 140, trait: 'Стена щитов', desc: 'Почти неуязвим с фронта.' }
-          ],
-          [
-            { id: 'warden', name: 'Страж твердыни', role: 'Элита', hp: 185, atk: 27, def: 34, spd: 5, upkeep: 3, cost: 280, trait: 'Непоколебимый', desc: 'Стоит насмерть до последнего союзника.' }
+            { id: 'mounted_knight', parent: 'mounted_sgt', name: 'Конный рыцарь', role: 'Элитная конница', hp: 160, atk: 90, def: 18, defMelee: 20, defRanged: 15, init: 18, spd: 10, actions: 1, upkeep: 325, cost: 0, ability: 'fastAttack', trait: 'Быстрая атака', desc: 'Быстрая атака: дополнительное действие на 1-м ходу.' }
           ]
         ],
         mage: [
-          [{ id: 'mage', name: 'Ученик / Маг', role: 'Чародей', hp: 62, atk: 21, def: 7, spd: 6, upkeep: 1, cost: 0, trait: 'Магический поток', desc: 'Бьёт сквозь броню врага.' }],
+          [{ id: 'pilgrim', name: 'Паломник', role: 'Церковь / Магия', hp: 50, atk: 10, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 6, actions: 2, upkeep: 4, cost: 80, magicResist: 0.15, curseAtk: 1, curseDef: 4, trait: 'Проклятие, лекарство', desc: 'Маг. удар −10. Проклятие: −1 Атк / −4 Защ. Иммунитет к магии 15%.' }],
           [
-            { id: 'pyromancer', name: 'Пиромант', role: 'Магия огня', hp: 74, atk: 34, def: 8, spd: 6, upkeep: 2, cost: 170, trait: 'Пламя', desc: 'Сжигает плотный строй врага.' },
-            { id: 'cryomancer', name: 'Маг льда', role: 'Магия воды', hp: 78, atk: 29, def: 10, spd: 7, upkeep: 2, cost: 170, trait: 'Обморожение', desc: 'Замедляет вражеских бойцов.' },
-            { id: 'healer', name: 'Целитель', role: 'Поддержка', hp: 84, atk: 22, def: 11, spd: 7, upkeep: 2, cost: 160, trait: 'Восстановление', desc: 'Поддерживает жизнь всего отряда.' }
+            { id: 'monk', parent: 'pilgrim', name: 'Монах', role: 'Церковный маг', hp: 60, atk: 20, def: 0, defMelee: 0, defRanged: 0, init: 22, spd: 6, actions: 2, upkeep: 25, cost: 0, magicResist: 0.20, curseAtk: 2, curseDef: 6, trait: 'Проклятие, лекарство', desc: 'Атк 20 / маг. удар −15. Проклятие: −2 Атк / −6 Защ. Иммунитет 20%.' },
+            { id: 'healer_el', parent: 'pilgrim', name: 'Знахарь', role: 'Маг стихий', hp: 60, atk: 20, def: 0, defMelee: 0, defRanged: 0, init: 26, spd: 7, actions: 2, upkeep: 49, cost: 0, magicResist: 0.20, curseInit: 3, curseActions: 1, trait: 'Магия стихий', desc: 'Маг. удар −20. Проклятие: −3 Иниц. / −1 действие. Иммунитет 20%.' }
           ],
           [
-            { id: 'archmage', name: 'Архимаг', role: 'Высший маг', hp: 98, atk: 46, def: 13, spd: 8, upkeep: 3, cost: 330, trait: 'Тайная сила', desc: 'Повелитель стихий и заклятий.' }
+            { id: 'priest', parent: 'monk', name: 'Священник', role: 'Маг жизни', hp: 70, atk: 25, def: 0, defMelee: 0, defRanged: 0, init: 24, spd: 6, actions: 2, upkeep: 80, cost: 0, magicResist: 0.40, curseAtk: 3, curseDef: 8, trait: 'Магия жизни', desc: 'Маг. удар −25. Проклятие атаки/защиты. Иммунитет к магии 40%.' },
+            { id: 'battle_monk', parent: 'monk', name: 'Боевой монах', role: 'Церковный воин', hp: 65, atk: 20, def: 5, defMelee: 5, defRanged: 5, init: 18, spd: 6, actions: 2, upkeep: 52, cost: 0, magicResist: 0.50, ability: 'healBless', healAmt: 15, blessAtk: 1, blessDef: 3, trait: 'Лечение +15, Благосл.', desc: 'Лечение +15, Благословение (+1 Атк / +3 Защ). Иммунитет к магии 50%.' },
+            { id: 'wizard', parent: 'healer_el', name: 'Волшебник', role: 'Маг стихий', hp: 70, atk: 30, def: 0, defMelee: 0, defRanged: 0, init: 28, spd: 7, actions: 2, upkeep: 105, cost: 0, magicResist: 0.47, curseInit: 5, curseActions: 1, trait: 'Магия стихий', desc: 'Маг. удар −30. Проклятие: −5 Иниц. / −1 действие. Иммунитет 40–60%.' }
+          ],
+          [
+            { id: 'bishop', parent: 'priest', name: 'Епископ', role: 'Высшее духовенство', hp: 80, atk: 35, def: 0, defMelee: 0, defRanged: 0, init: 26, spd: 7, actions: 2, upkeep: 160, cost: 0, magicResist: 0.57, curseAtk: 5, curseDef: 12, trait: 'Магия жизни', desc: 'Маг. удар −35. Проклятие: −5 Атк / −12 Защ. Иммунитет к смерти 80%.' },
+            { id: 'church_guard', parent: 'battle_monk', name: 'Церковный страж', role: 'Инквизиция', hp: 75, atk: 25, def: 5, defMelee: 5, defRanged: 5, init: 16, spd: 6, actions: 2, upkeep: 130, cost: 0, magicResist: 0.65, regen: 0.10, ability: 'smite', trait: 'Кара Господня, реген 10%', desc: 'Регенерация 10%, иммунитет к магии 65%, Кара Господня против тьмы.' },
+            { id: 'archmage', parent: 'wizard', name: 'Архимаг', role: 'Высший маг стихий', hp: 80, atk: 45, def: 0, defMelee: 0, defRanged: 0, init: 30, spd: 8, actions: 2, upkeep: 220, cost: 0, magicResist: 0.67, regen: 0.10, curseInit: 7, curseActions: 2, trait: 'Властитель стихий', desc: 'Маг. удар −45. Проклятие: −7 Иниц. / −2 действия. Регенерация 10%.' }
+          ],
+          [
+            { id: 'inquisitor', parent: 'church_guard', name: 'Инквизитор', role: 'Элита инквизиции', hp: 80, atk: 30, def: 10, defMelee: 10, defRanged: 10, init: 14, spd: 6, actions: 2, upkeep: 250, cost: 0, magicResist: 0.80, regen: 0.15, ability: 'wrath', bonusPureDmg: 20, trait: 'Гнев Господень +20', desc: 'Регенерация 15%, иммунитет к магии 80%, Гнев Господень (+20 чист. урона).' }
           ]
         ],
         cleric: [
-          [{ id: 'acolyte', name: 'Послушница', role: 'Церковь', hp: 68, atk: 12, def: 10, spd: 5, upkeep: 1, cost: 0, trait: 'Молитва', desc: 'Начальный служитель церкви и монастыря.' }],
+          [{ id: 'acolyte', name: 'Послушница', role: 'Целитель', hp: 45, atk: 15, def: 0, defMelee: 0, defRanged: 0, init: 6, spd: 5, actions: 2, upkeep: 14, cost: 90, magicResist: 0.10, healAmt: 15, blessAtk: 1, blessDef: 3, trait: 'Лечение +15', desc: 'Не атакует врагов. Лечение +15, Благословение (+1 Атк / +3 Защ). Иммунитет 10%.' }],
           [
-            { id: 'monk', name: 'Монах', role: 'Ближний бой', hp: 105, atk: 22, def: 15, spd: 6, upkeep: 1, cost: 130, trait: 'Смирение', desc: 'Крепкий воин монастырского ордена.' },
-            { id: 'priest', name: 'Священник', role: 'Поддержка', hp: 86, atk: 16, def: 13, spd: 6, upkeep: 2, cost: 150, trait: 'Исцеление', desc: 'Лечит союзников и карает нежить.' }
+            { id: 'nun', parent: 'acolyte', name: 'Монашка', role: 'Целитель', hp: 55, atk: 24, def: 0, defMelee: 0, defRanged: 0, init: 16, spd: 6, actions: 2, upkeep: 50, cost: 0, magicResist: 0.20, healAmt: 24, blessAtk: 2, blessDef: 4, trait: 'Усиленное лечение', desc: 'Усиленное лечение и благословение. Иммунитет к магии 20%.' },
+            { id: 'sorceress_dark', parent: 'acolyte', name: 'Колдунья', role: 'Тёмная магия', hp: 55, atk: 40, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 7, actions: 2, upkeep: 85, cost: 0, magicResist: 0.15, ability: 'darkCaster', blessAtk: 7, blessDef: 3, curseAtk: 9, curseDef: 4, trait: 'Магия смерти (−40)', desc: 'Не лечит. Маг. удар −40, Благосл. (+7/+3), Проклятие (−9/−4).' }
           ],
           [
-            { id: 'bishop', name: 'Епископ', role: 'Высшее духовенство', hp: 118, atk: 28, def: 20, spd: 7, upkeep: 3, cost: 280, trait: 'Святой свет', desc: 'Огромный бонус против тёмных отрядов.' }
+            { id: 'saint', parent: 'nun', name: 'Святая', role: 'Высший целитель', hp: 65, atk: 35, def: 0, defMelee: 0, defRanged: 0, init: 28, spd: 7, actions: 2, upkeep: 140, cost: 0, magicResist: 0.30, regen: 0.25, healAmt: 35, blessAtk: 2, blessDef: 6, trait: 'Лечение +35, реген 25%', desc: 'Лечение +35, Благословение (+2 Атк / +6 Защ), регенерация 25% HP.' },
+            { id: 'sorceress', parent: 'nun', name: 'Волшебница', role: 'Баффер', hp: 65, atk: 17, def: 0, defMelee: 0, defRanged: 0, init: 30, spd: 8, actions: 2, upkeep: 140, cost: 0, magicResist: 0.30, regen: 0.25, healAmt: 17, blessInit: 6, blessActions: 1, trait: 'Ускорение, реген 25%', desc: 'Лечение +17, Благословение (+6 Иниц. / +1 действие), регенерация 25% HP.' },
+            { id: 'witch', parent: 'sorceress_dark', name: 'Ведьма', role: 'Тёмная магия', hp: 65, atk: 60, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 7, actions: 2, upkeep: 150, cost: 0, magicResist: 0.25, ability: 'darkCaster', blessAtk: 11, blessDef: 5, curseAtk: 13, curseDef: 6, trait: 'Магия смерти (−60)', desc: 'Не лечит. Маг. удар −60, Благосл. (+11/+5), Проклятие (−13/−6).' }
           ]
+        ],
+        abbot: [
+          [{ id: 'abbot', name: 'Аббат', role: 'Редкий маг / целитель', hp: 65, atk: 70, def: 0, defMelee: 0, defRanged: 0, init: 15, spd: 6, actions: 1, upkeep: 85, cost: 0, magicResist: 0.20, healAmt: 70, blessAtk: 5, blessDef: 12, curseAtk: 11, curseDef: 24, trait: 'Маг и целитель', desc: 'Лечение +70, Благосл. (+5/+12), маг. удар −70, Проклятие (−11/−24).' }]
         ],
         mercenary: [
-          [{ id: 'mercenary', name: 'Наёмник', role: 'Свободный клинок', hp: 102, atk: 22, def: 13, spd: 7, upkeep: 0, cost: 0, trait: 'Без жалованья', desc: 'Служит за идею или долю добычи.' }],
+          [{ id: 'beggar', name: 'Нищий', role: 'Разбойник', hp: 45, atk: 18, def: 0, defMelee: 0, defRanged: 0, init: 11, spd: 5, actions: 1, upkeep: 4, cost: 25, trait: 'Базовый юнит', desc: 'На 2-м уровне развивается в Убийцу, Злодея или Браконьера.' }],
           [
-            { id: 'cutthroat', name: 'Головорез', role: 'Убийца', hp: 122, atk: 33, def: 14, spd: 9, upkeep: 0, cost: 160, trait: 'Удар в спину', desc: 'Наносит критический урон.' }
-          ],
-          [
-            { id: 'warlord_merc', name: 'Атаман', role: 'Элита вольных', hp: 154, atk: 41, def: 20, spd: 9, upkeep: 0, cost: 300, trait: 'Вожак', desc: 'Грозный командир наёмной роты.' }
+            { id: 'killer', parent: 'beggar', name: 'Убийца', role: 'Наёмный убийца', hp: 60, atk: 25, def: 10, defMelee: 10, defRanged: 10, init: 20, spd: 8, actions: 2, upkeep: 95, cost: 0, ability: 'pierce', trait: 'Проникающий удар', desc: '2 действия за ход. Игнорирует часть брони противника.' },
+            { id: 'villain', parent: 'beggar', name: 'Злодей', role: 'Ближний бой', hp: 75, atk: 40, def: 10, defMelee: 10, defRanged: 10, init: 14, spd: 6, actions: 1, upkeep: 80, cost: 0, trait: 'Ближний бой', desc: 'Крепкий боец разбойничьей шайки.' },
+            { id: 'poacher', parent: 'beggar', name: 'Браконьер', role: 'Стрелок', hp: 65, atk: 30, def: 5, defMelee: 5, defRanged: 5, init: 18, spd: 7, actions: 2, upkeep: 75, cost: 0, trait: 'Стрелок', desc: '2 действия за ход. Стрелковый боец ветки Нищего.' }
           ]
         ],
+        bandit_unit: [
+          [{ id: 'bandit_unit', name: 'Бандит', role: 'Разбойник', hp: 55, atk: 30, def: 0, defMelee: 0, defRanged: 0, init: 9, spd: 5, actions: 1, upkeep: 0, cost: 55, trait: 'Без жалованья', desc: 'Обычный лесной или дорожный бандит.' }]
+        ],
+        rogue: [
+          [{ id: 'rogue', name: 'Разбойник', role: 'Разбойник', hp: 65, atk: 35, def: 5, defMelee: 5, defRanged: 5, init: 14, spd: 6, actions: 1, upkeep: 20, cost: 70, trait: 'Налётчик', desc: 'Опытный боец шайки.' }]
+        ],
+        marauder: [
+          [{ id: 'marauder', name: 'Мародёр', role: 'Разбойник', hp: 70, atk: 45, def: 10, defMelee: 10, defRanged: 10, init: 15, spd: 7, actions: 1, upkeep: 56, cost: 95, ability: 'evasion', trait: 'Увёртливость', desc: 'Шанс уклониться от физической атаки.' }]
+        ],
+        viking: [
+          [{ id: 'viking', name: 'Викинг', role: 'Пират / Наёмник', hp: 70, atk: 40, def: 15, defMelee: 10, defRanged: 20, init: 18, spd: 7, actions: 1, upkeep: 0, cost: 130, ability: 'pierce', magicResist: 0.50, trait: 'Пробитие, иммун. 50%', desc: 'Проникающий удар и 50% иммунитет к магии.' }]
+        ],
+        ataman: [
+          [{ id: 'ataman', name: 'Атаман', role: 'Главарь шайки', hp: 90, atk: 70, def: 13, defMelee: 15, defRanged: 10, init: 12, spd: 6, actions: 1, upkeep: 115, cost: 190, trait: 'Вожак', desc: 'Опасный предводитель разбойников.' }]
+        ],
+        false_knight: [
+          [{ id: 'false_knight', name: 'Лжерыцарь', role: 'Ренегат', hp: 100, atk: 85, def: 20, defMelee: 20, defRanged: 20, init: 14, spd: 6, actions: 1, upkeep: 180, cost: 240, trait: 'Чёрный доспех', desc: 'Тяжёлый воин-отступник без жалости.' }]
+        ],
+        hidalgo: [
+          [{ id: 'hidalgo', name: 'Идальго', role: 'Уникальный наёмник', hp: 60, atk: 35, def: 0, defMelee: 0, defRanged: 0, init: 12, spd: 6, actions: 2, upkeep: 41, cost: 0, trait: '2 действия за ход', desc: 'Сюжетный наёмник с 2 действиями за ход.' }]
+        ],
+        king: [
+          [{ id: 'king', name: 'Король', role: 'Знать', hp: 70, atk: 45, def: 5, defMelee: 5, defRanged: 5, init: 8, spd: 5, actions: 2, upkeep: 45, cost: 0, magicResist: 0.10, trait: '2 действия, иммун. 10%', desc: 'Редкий знатный персонаж с 2 действиями за ход.' }]
+        ],
+        peasant: [
+          [{ id: 'peasant', name: 'Крестьянин', role: 'Мирный / Мятежник', hp: 50, atk: 20, def: 0, defMelee: 0, defRanged: 0, init: 7, spd: 4, actions: 1, upkeep: 5, cost: 0, trait: 'Ополчение', desc: 'Боец в отрядах восставших крестьян и квестах.' }]
+        ],
+        merchant_npc: [
+          [{ id: 'merchant_npc', name: 'Купец / Староста', role: 'Квестовый NPC', hp: 48, atk: 18, def: 0, defMelee: 0, defRanged: 0, init: 8, spd: 4, actions: 1, upkeep: 0, cost: 0, trait: 'Караван', desc: 'Сопровождение караванов и сюжетные задания.' }]
+        ],
+        townswoman: [
+          [{ id: 'townswoman', name: 'Горожанка', role: 'Мирный житель', hp: 38, atk: 10, def: 0, defMelee: 0, defRanged: 0, init: 10, spd: 4, actions: 1, upkeep: 0, cost: 0, trait: 'Мирный NPC', desc: 'Слабый квестовый персонаж.' }]
+        ],
         undead_skel: [
-          [{ id: 'skeleton', name: 'Скелет', role: 'Нежить', hp: 65, atk: 15, def: 8, spd: 5, upkeep: 0, cost: 0, trait: 'Костяная плоть', desc: 'Не требует жалованья и не боится боли.' }],
+          [{ id: 'heretic', name: 'Еретик', role: 'Тёмный маг', hp: 65, atk: 15, def: 0, defMelee: 0, defRanged: 0, init: 18, spd: 6, actions: 2, upkeep: 0, cost: 120, magicResist: 0.37, healAmt: 20, blessAtk: 4, blessDef: 1, ability: 'undeadSupport', trait: 'Лечит нежить (+20)', desc: 'Лечит только нежить (+20). Благословение (+4 Атк / +1 Защ).' }],
           [
-            { id: 'skel_warrior', name: 'Скелет-воин', role: 'Нежить', hp: 96, atk: 24, def: 14, spd: 6, upkeep: 0, cost: 110, trait: 'Стойкость', desc: 'Вооружён ржавым мечом и щитом.' },
-            { id: 'skel_archer', name: 'Скелет-лучник', role: 'Нежить · Стрелок', hp: 74, atk: 23, def: 9, spd: 6, upkeep: 0, cost: 110, trait: 'Холодная стрела', desc: 'Стреляет без усталости.' }
+            { id: 'heresiarch', parent: 'heretic', name: 'Ересиарх', role: 'Тёмный маг', hp: 78, atk: 28, def: 0, defMelee: 0, defRanged: 0, init: 19, spd: 6, actions: 2, upkeep: 0, cost: 0, magicResist: 0.42, healAmt: 30, blessAtk: 6, blessDef: 2, ability: 'undeadSupport', trait: 'Тёмное служение', desc: 'Усиление Еретика. Лечит нежить (+30), Благосл. (+6/+2).' },
+            { id: 'necrolyte', parent: 'heretic', name: 'Некролит', role: 'Маг смерти', hp: 80, atk: 40, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 7, actions: 2, upkeep: 0, cost: 0, magicResist: 0.37, healAmt: 40, blessAtk: 7, blessDef: 3, curseAtk: 9, curseDef: 4, lifesteal: 0.10, ability: 'evasion', trait: 'Вампиризм 10%, увёртл.', desc: 'Маг. удар −40, лечение +40, Благосл. (+7/+3), Проклятие (−9/−4).' }
           ],
           [
-            { id: 'lich', name: 'Лич', role: 'Высшая нежить', hp: 110, atk: 40, def: 15, spd: 7, upkeep: 0, cost: 260, trait: 'Власть смерти', desc: 'Могущественный колдун мёртвого войска.' }
+            { id: 'diabolist', parent: 'heresiarch', name: 'Дьяволист', role: 'Высший еретик', hp: 92, atk: 45, def: 0, defMelee: 0, defRanged: 0, init: 21, spd: 7, actions: 2, upkeep: 0, cost: 0, magicResist: 0.48, healAmt: 42, blessAtk: 8, blessDef: 4, curseAtk: 10, curseDef: 5, lifesteal: 0.15, trait: 'Тёмный завет', desc: 'Усиление Ересиарха. Вампиризм 15%.' },
+            { id: 'necromancer', parent: 'necrolyte', name: 'Некромант', role: 'Некромантия', hp: 92, atk: 52, def: 0, defMelee: 0, defRanged: 0, init: 21, spd: 7, actions: 2, upkeep: 0, cost: 0, magicResist: 0.45, healAmt: 48, blessAtk: 9, blessDef: 4, curseAtk: 11, curseDef: 5, lifesteal: 0.20, trait: 'Вампиризм 20%', desc: 'Усиление Некролита. Мощная магия смерти.' }
+          ],
+          [
+            { id: 'lich', parent: 'necromancer', name: 'Лич', role: 'Высшая нежить', hp: 105, atk: 65, def: 0, defMelee: 0, defRanged: 0, init: 22, spd: 7, actions: 2, upkeep: 0, cost: 0, magicResist: 0.55, healAmt: 55, blessAtk: 10, blessDef: 5, curseAtk: 13, curseDef: 6, lifesteal: 0.25, trait: 'Вампиризм 25%', desc: 'Древний повелитель мёртвого войска.' }
+          ],
+          [
+            { id: 'archlich', parent: 'lich', name: 'Архилич', role: 'Элита смерти', hp: 120, atk: 80, def: 0, defMelee: 0, defRanged: 0, init: 24, spd: 8, actions: 2, upkeep: 0, cost: 0, magicResist: 0.65, healAmt: 65, blessAtk: 12, blessDef: 6, curseAtk: 15, curseDef: 8, lifesteal: 0.30, trait: 'Вампиризм 30%', desc: 'Вершина некромантии.' }
           ]
         ],
         undead_zombie: [
-          [{ id: 'zombie', name: 'Зомби', role: 'Нежить', hp: 110, atk: 14, def: 10, spd: 3, upkeep: 0, cost: 0, trait: 'Неутомимый', desc: 'Медленный, но очень живучий.' }],
+          [{ id: 'dead', name: 'Мертвяк', role: 'Тяжёлая нежить', hp: 70, atk: 25, def: 3, defMelee: 5, defRanged: 0, init: 6, spd: 4, actions: 1, upkeep: 0, cost: 85, magicResist: 0.30, regen: 0.10, ability: 'undeadBody', trait: 'Мертвец, реген 10%', desc: 'Сниженный урон от стрел. Регенерация 10% HP.' }],
           [
-            { id: 'ghoul', name: 'Упырь', role: 'Нежить', hp: 138, atk: 26, def: 13, spd: 6, upkeep: 0, cost: 130, trait: 'Паралич', desc: 'Пугает и ослабляет живых врагов.' }
+            { id: 'dead_warrior', parent: 'dead', name: 'Мёртвый воин', role: 'Тяжёлая нежить', hp: 90, atk: 35, def: 8, defMelee: 10, defRanged: 5, init: 7, spd: 4, actions: 1, upkeep: 0, cost: 0, magicResist: 0.30, regen: 0.10, ability: 'undeadBody', trait: 'Мертвец, реген 10%', desc: 'Сниженный урон от стрел. Регенерация 10% HP.' }
           ],
           [
-            { id: 'vampire', name: 'Вампир', role: 'Высшая нежить', hp: 168, atk: 42, def: 20, spd: 9, upkeep: 0, cost: 310, trait: 'Вампиризм', desc: 'Восстанавливает здоровье за счёт врагов.' }
+            { id: 'dead_chief', parent: 'dead_warrior', name: 'Мёртвый вождь', role: 'Элита нежити', hp: 120, atk: 45, def: 13, defMelee: 15, defRanged: 10, init: 8, spd: 5, actions: 1, upkeep: 0, cost: 0, magicResist: 0.30, regen: 0.10, ability: 'undeadBody', trait: 'Мертвец, реген 10%', desc: 'Сниженный урон от стрел. Регенерация 10% HP.' }
+          ]
+        ],
+        vampire: [
+          [{ id: 'ghoul', name: 'Упырь', role: 'Быстрая нежить', hp: 80, atk: 15, def: 3, defMelee: 0, defRanged: 5, init: 18, spd: 7, actions: 2, upkeep: 0, cost: 110, lifesteal: 0.30, ability: 'pierce', trait: 'Вампиризм 30%, пробитие', desc: '2 действия. Проникающий удар и вампиризм 30%.' }],
+          [
+            { id: 'ghoul_elder', parent: 'ghoul', name: 'Вурдалак', role: 'Быстрая нежить', hp: 100, atk: 20, def: 3, defMelee: 0, defRanged: 5, init: 21, spd: 8, actions: 2, upkeep: 105, cost: 0, lifesteal: 0.40, ignoreArmor: true, physResist: 0.30, trait: 'Тёмный дар, вамп. 40%', desc: 'Игнорирует броню, −30% физ. урона, вампиризм 40%.' }
+          ],
+          [
+            { id: 'vampire', parent: 'ghoul_elder', name: 'Вампир', role: 'Высшая нежить', hp: 100, atk: 30, def: 3, defMelee: 0, defRanged: 5, init: 24, spd: 9, actions: 2, upkeep: 300, cost: 0, lifesteal: 0.50, ignoreArmor: true, physResist: 0.30, trait: 'Тёмный дар, вамп. 50%', desc: 'Игнорирует броню, −30% физ. урона, вампиризм 50%.' }
+          ],
+          [
+            { id: 'nosferatu', parent: 'vampire', name: 'Носферату', role: 'Древний вампир', hp: 120, atk: 45, def: 8, defMelee: 10, defRanged: 5, init: 30, spd: 10, actions: 2, upkeep: 900, cost: 0, lifesteal: 0.80, ignoreArmor: true, physResist: 0.30, ability: 'fastAttack', trait: 'Тёмное искусство', desc: 'Игнор брони, −30% физ. урона, вампиризм 80%, +1 действие на 1-м ходу.' }
+          ]
+        ],
+        death_knight: [
+          [{ id: 'death_knight', name: 'Рыцарь смерти', role: 'Элита нежити', hp: 140, atk: 60, def: 15, defMelee: 15, defRanged: 15, init: 18, spd: 7, actions: 1, upkeep: 0, cost: 0, magicResist: 0.33, lifesteal: 0.15, ability: 'fastDead', trait: 'Быстрый мертвец, вамп. 15%', desc: 'Невосприимчив к стрелковому оружию. Вампиризм 15%.' }]
+        ],
+        ghost: [
+          [{ id: 'shade', name: 'Тень', role: 'Призрак', hp: 45, atk: 18, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 7, actions: 1, upkeep: 0, cost: 95, physResist: 0.85, deathCurse: 0.15, curseActions: 1, trait: 'Бесплотность', desc: 'Почти неуязвим к физ. оружию. При гибели ранит убийцу.' }],
+          [
+            { id: 'spirit', parent: 'shade', name: 'Дух', role: 'Призрак', hp: 55, atk: 24, def: 0, defMelee: 0, defRanged: 0, init: 22, spd: 7, actions: 1, upkeep: 0, cost: 0, physResist: 0.85, deathCurse: 0.15, curseActions: 1, trait: 'Бесплотность', desc: 'Отнимает действия и здоровье у цели.' }
+          ],
+          [
+            { id: 'wraith', parent: 'spirit', name: 'Призрак', role: 'Призрак', hp: 70, atk: 34, def: 0, defMelee: 0, defRanged: 0, init: 24, spd: 8, actions: 1, upkeep: 0, cost: 0, physResist: 0.85, deathCurse: 0.18, curseActions: 1, trait: 'Проклятие гибели', desc: 'Почти неуязвим к физ. оружию. При гибели ранит убийцу.' }
+          ],
+          [
+            { id: 'fury_spirit', parent: 'wraith', name: 'Яростный дух', role: 'Элита призраков', hp: 90, atk: 46, def: 0, defMelee: 0, defRanged: 0, init: 26, spd: 9, actions: 2, upkeep: 0, cost: 0, physResist: 0.85, deathCurse: 0.22, curseActions: 1, trait: 'Ярость загробья', desc: '2 действия, отнимает действия и ранит убийцу при гибели.' }
           ]
         ]
       };
@@ -1605,28 +2174,97 @@
       // Unit recruitment templates for Castles, Garrisons, Churches, Altars & Taverns
       const RECRUIT_POOL = {
         castle: [
-          { treeKey: 'swordsman', icon: 'swordsman', name: 'Ополченец', price: 65 },
-          { treeKey: 'spearman', icon: 'spearman', name: 'Копейщик', price: 75 },
-          { treeKey: 'archer', icon: 'archer', name: 'Лучник', price: 80 },
-          { treeKey: 'crossbow', icon: 'crossbow', name: 'Арбалетчик', price: 95 },
-          { treeKey: 'knight', icon: 'knight', name: 'Рыцарь', price: 150 },
-          { treeKey: 'cavalry', icon: 'cavalry', name: 'Конный воин', price: 140 }
+          { treeKey: 'militia', nodeId: 'militia', tier: 0, icon: 'swordsman', name: 'Ополченец', price: 50, chance: 1 },
+          { treeKey: 'archer', nodeId: 'hunter', tier: 0, icon: 'archer', name: 'Охотник', price: 90, chance: 1 },
+          { treeKey: 'militia', nodeId: 'infantry', tier: 1, icon: 'swordsman', name: 'Пехотинец', price: 75, chance: 0.25 },
+          { treeKey: 'militia', nodeId: 'guard', tier: 1, icon: 'spearman', name: 'Стражник', price: 85, chance: 0.22 }
+        ],
+        fortress: [
+          { treeKey: 'militia', nodeId: 'militia', tier: 0, icon: 'swordsman', name: 'Ополченец', price: 50, chance: 1 },
+          { treeKey: 'archer', nodeId: 'hunter', tier: 0, icon: 'archer', name: 'Охотник', price: 90, chance: 1 },
+          { treeKey: 'militia', nodeId: 'infantry', tier: 1, icon: 'swordsman', name: 'Пехотинец', price: 75, chance: 0.45 },
+          { treeKey: 'militia', nodeId: 'guard', tier: 1, icon: 'spearman', name: 'Стражник', price: 85, chance: 0.40 }
+        ],
+        city: [
+          { treeKey: 'militia', nodeId: 'militia', tier: 0, icon: 'swordsman', name: 'Ополченец', price: 50, chance: 1 },
+          { treeKey: 'archer', nodeId: 'hunter', tier: 0, icon: 'archer', name: 'Охотник', price: 90, chance: 1 },
+          { treeKey: 'crossbow', nodeId: 'crossbow', tier: 0, icon: 'crossbow', name: 'Арбалетчик', price: 150, chance: 1 },
+          { treeKey: 'cavalry', nodeId: 'cavalry_base', tier: 0, icon: 'cavalry', name: 'Кавалерист', price: 210, chance: 1 },
+          { treeKey: 'artillery', nodeId: 'bombardier', tier: 0, icon: 'artillery', name: 'Бомбардир', price: 260, chance: 1 },
+          { treeKey: 'cleric', nodeId: 'acolyte', tier: 0, icon: 'cleric', name: 'Послушница', price: 60, chance: 1 },
+          { treeKey: 'mage', nodeId: 'pilgrim', tier: 0, icon: 'mage', name: 'Паломник', price: 50, chance: 1 }
         ],
         church: [
-          { treeKey: 'cleric', icon: 'cleric', name: 'Послушница', price: 90 },
-          { treeKey: 'mage', icon: 'mage', name: 'Ученик / Маг', price: 130 }
+          { treeKey: 'cleric', nodeId: 'acolyte', tier: 0, icon: 'cleric', name: 'Послушница', price: 60, chance: 1 },
+          { treeKey: 'mage', nodeId: 'pilgrim', tier: 0, icon: 'mage', name: 'Паломник', price: 50, chance: 1 }
+        ],
+        monastery: [
+          { treeKey: 'cleric', nodeId: 'acolyte', tier: 0, icon: 'cleric', name: 'Послушница', price: 60, chance: 1 },
+          { treeKey: 'mage', nodeId: 'pilgrim', tier: 0, icon: 'mage', name: 'Паломник', price: 50, chance: 1 },
+          { treeKey: 'mage', nodeId: 'monk', tier: 1, icon: 'mage', name: 'Монах', price: 110, chance: 1 }
         ],
         altar: [
-          { treeKey: 'undead_skel', icon: 'skeleton', name: 'Скелет', price: 70 },
-          { treeKey: 'undead_zombie', icon: 'zombie', name: 'Зомби', price: 85 }
+          { treeKey: 'undead_zombie', nodeId: 'dead', tier: 0, icon: 'zombie', name: 'Мертвяк', price: 70, chance: 1 },
+          { treeKey: 'vampire', nodeId: 'ghoul', tier: 0, icon: 'zombie', name: 'Упырь', price: 120, chance: 0.85 },
+          { treeKey: 'ghost', nodeId: 'shade', tier: 0, icon: 'skeleton', name: 'Тень', price: 135, chance: 0.35 },
+          { treeKey: 'undead_skel', nodeId: 'heretic', tier: 0, icon: 'skeleton', name: 'Еретик', price: 150, chance: 0.35 }
         ],
         tavern: [
-          { treeKey: 'mercenary', icon: 'mercenary', name: 'Наёмник (0 жал.)', price: 110 }
+          { treeKey: 'mercenary', nodeId: 'beggar', tier: 0, icon: 'mercenary', name: 'Нищий', price: 25, chance: 1 },
+          { treeKey: 'bandit_unit', nodeId: 'bandit_unit', tier: 0, icon: 'mercenary', name: 'Бандит', price: 50, chance: 1 },
+          { treeKey: 'rogue', nodeId: 'rogue', tier: 0, icon: 'mercenary', name: 'Разбойник', price: 85, chance: 0.85 },
+          { treeKey: 'marauder', nodeId: 'marauder', tier: 0, icon: 'mercenary', name: 'Мародёр', price: 130, chance: 0.65 },
+          { treeKey: 'viking', nodeId: 'viking', tier: 0, icon: 'swordsman', name: 'Викинг', price: 190, chance: 0.30 },
+          { treeKey: 'ataman', nodeId: 'ataman', tier: 0, icon: 'mercenary', name: 'Атаман', price: 260, chance: 0.25 },
+          { treeKey: 'false_knight', nodeId: 'false_knight', tier: 0, icon: 'knight', name: 'Лжерыцарь', price: 360, chance: 0.20 }
         ]
       };
 
+      function getDailyRecruitList(title, poolKey) {
+        const base = RECRUIT_POOL[poolKey] || RECRUIT_POOL.castle;
+        const day = Math.floor((state.day || 1));
+        let h = day * 2654435761;
+        for (let i = 0; i < title.length; i++) h = Math.imul(h ^ title.charCodeAt(i), 1597334677);
+        if (!state.recruitStock || state.recruitStockDay !== day) {
+          state.recruitStock = {};
+          state.recruitStockDay = day;
+        }
+        const stockKey = `${poolKey}::${title}`;
+        if (!state.recruitStock[stockKey]) {
+          const entry = {};
+          base.forEach((tpl, idx) => {
+            const roll = ((Math.imul(h ^ (idx + 17), 2246822519) >>> 0) % 1000) / 1000;
+            const available = (!tpl.chance || tpl.chance >= 1) || (roll < tpl.chance);
+            if (!available) return;
+            const qtyRoll = ((Math.imul(h ^ (idx + 53), 1664525) >>> 0) % 100);
+            let qty = 1;
+            if ((tpl.tier ?? 0) === 0 && tpl.price <= 95) {
+              qty = poolKey === 'city' ? (2 + (qtyRoll % 3)) : (1 + (qtyRoll % 3));
+            } else if ((tpl.tier ?? 0) === 0 && tpl.price <= 150) {
+              qty = 1 + (qtyRoll % 2);
+            } else if ((tpl.tier ?? 0) === 1 && tpl.price <= 120) {
+              qty = 1 + (qtyRoll % 2);
+            } else {
+              qty = 1;
+            }
+            entry[tpl.nodeId] = qty;
+          });
+          state.recruitStock[stockKey] = entry;
+        }
+        const counts = state.recruitStock[stockKey];
+        return base
+          .filter(tpl => typeof counts[tpl.nodeId] === 'number')
+          .map(tpl => ({ ...tpl, stock: counts[tpl.nodeId], _stockKey: stockKey }));
+      }
+
+      function decrementRecruitStock(stockKey, nodeId) {
+        if (state.recruitStock && state.recruitStock[stockKey] && state.recruitStock[stockKey][nodeId] > 0) {
+          state.recruitStock[stockKey][nodeId] -= 1;
+        }
+      }
+
       function openRecruitModal(title, poolKey) {
-        const listData = RECRUIT_POOL[poolKey] || RECRUIT_POOL.castle;
+        const listData = getDailyRecruitList(title, poolKey);
         modalTitle.textContent = `Наём: ${title}`;
         while (state.formation.length < 8) state.formation.push(null);
         const freeSlot = state.formation.findIndex(x => !x);
@@ -1640,14 +2278,15 @@
         list.style.width = '100%';
 
         listData.forEach(r => {
-          const base = EVO_TREES[r.treeKey][0][0];
+          const tIdx = r.tier ?? 0;
+          const base = (r.nodeId ? EVO_TREES[r.treeKey][tIdx]?.find(x => x.id === r.nodeId) : null) || EVO_TREES[r.treeKey][0][0];
           const row = document.createElement('div');
           row.className = 'shop-row';
           row.innerHTML = `
             ${svgIcon(r.icon)}
             <div class="shop-row-info">
               <div class="shop-row-name">${r.name}</div>
-              <div class="shop-row-sub">HP ${base.hp} · Атк ${base.atk} · Защ ${base.def} · ${r.price} зол.</div>
+              <div class="shop-row-sub">HP ${base.hp} · Атк ${base.atk} · Защ ${(base.defMelee ?? base.def)}/${(base.defRanged ?? base.def)} · ${r.price} зол.</div>
             </div>
           `;
           const hireBtn = document.createElement('button');
@@ -1662,9 +2301,13 @@
             state.periodStats.goldOut += r.price;
             state.formation[slot] = {
               id: 'u_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-              treeKey: r.treeKey, tier: 0, nodeId: base.id,
+              treeKey: r.treeKey, tier: tIdx, nodeId: base.id,
               name: base.name, role: base.role, level: 1, trait: base.trait, icon: r.icon,
-              hp: base.hp, maxHp: base.hp, atk: base.atk, def: base.def, spd: base.spd, upkeep: base.upkeep ?? 1,
+              hp: base.hp, maxHp: base.hp, atk: base.atk, def: base.def ?? 0,
+              defMelee: base.defMelee ?? base.def ?? 0, defRanged: base.defRanged ?? base.def ?? 0,
+              init: base.init ?? 10, spd: base.spd ?? 5, actions: base.actions ?? 1,
+              ability: base.ability || null, ignoreArmor: !!base.ignoreArmor, magicResist: base.magicResist || 0, regen: base.regen || 0, healAmt: base.healAmt || 0, blessAtk: base.blessAtk || 0, blessDef: base.blessDef || 0, blessInit: base.blessInit || 0, blessActions: base.blessActions || 0, curseAtk: base.curseAtk || 0, curseDef: base.curseDef || 0, curseInit: base.curseInit || 0, curseActions: base.curseActions || 0, bonusPureDmg: base.bonusPureDmg || 0, lifesteal: base.lifesteal || 0, physResist: base.physResist || 0, deathCurse: base.deathCurse || 0,
+              upkeep: base.upkeep ?? 1,
               equip: { weapon: null, armor: null, acc1: null, acc2: null }
             };
             Sound.levelUp();
@@ -1686,9 +2329,22 @@
         modalBackdrop.classList.add('open');
       }
 
+      const SPECIAL_ABILITY_ORDER = [
+        'LONG_WEAPON', 'PIERCING_STRIKE', 'GARRISON', 'HEALING_SKILL',
+        'DIVINE_PUNISHMENT', 'DIVINE_WRATH', 'EVASION', 'FAST_ATTACK',
+        'BARRAGE_ATTACK', 'MASTER_MERCHANT', 'POISONED_WEAPON', 'DEATH_CURSE',
+        'FURIOUS_SPIRIT', 'UNDEAD', 'FAST_UNDEAD', 'INVULNERABILITY',
+        'DARK_GIFT', 'DARK_ART'
+      ];
+      function resolveAbilityPriority(baseAb, itemAb) {
+        if (!baseAb) return itemAb || null;
+        if (!itemAb) return baseAb;
+        return SPECIAL_ABILITY_ORDER.indexOf(itemAb) > SPECIAL_ABILITY_ORDER.indexOf(baseAb) ? itemAb : baseAb;
+      }
+
       // ---------- MAP DEFINITION ----------
-      const MAP_W = 38;
-      const MAP_H = 38;
+      const MAP_W = 54;
+      const MAP_H = 54;
       const TILE_W = 68;
       const TILE_H = 34;
 
@@ -1742,14 +2398,20 @@
           grid[14][i] = 1;
           grid[i][13] = 1;
         }
-        for (let x = 4; x <= 33; x++) {
+        for (let x = 4; x <= 50; x++) {
           grid[7][x] = 1;
           grid[22][x] = 1;
+          grid[36][x] = 1;
         }
-        for (let y = 4; y <= 24; y++) {
+        for (let y = 4; y <= 48; y++) {
           grid[y][6] = 1;
           grid[y][25] = 1;
           grid[y][32] = 1;
+          grid[y][42] = 1;
+          grid[y][49] = 1;
+        }
+        for (let x = 6; x <= 48; x++) {
+          grid[45][x] = 1;
         }
 
         const pois = [
@@ -1929,6 +2591,56 @@
             desc: 'Стоит в конце длинного моста. Здесь можно нанимать юнитов.'
           }
         ];
+        pois.push(
+          {
+            id: 'castle_east_2', kind: 'castle', name: 'Замок Железный Холм', lord: 'Барон Вольф', ownerFaction: 'feudal_red',
+            x: 41, y: 12, tiles: rectTiles(41, 12, 2, 2),
+            entrance: { x: 42, y: 13 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 35, gold: 280, visited: false,
+            desc: 'Восточный оплот баронов. Здесь нанимают ополченцев и охотников.'
+          },
+          {
+            id: 'city_east_trade', kind: 'city', name: 'Вольный город Остпорт', lord: 'Совет гильдий', ownerFaction: 'feudal_blue',
+            x: 40, y: 34, tiles: rectTiles(40, 34, 4, 3),
+            entrance: { x: 42, y: 36 }, sizeLabel: '12 клеток (4×3)', dailyIncome: 65, gold: 450, visited: false,
+            desc: 'Крупный торговый город. Здесь доступны арбалетчики, кавалерия и бомбардиры.'
+          },
+          {
+            id: 'monastery_south', kind: 'monastery', name: 'Монастырь Тихих Вод', lord: 'Отец Ансельм', ownerFaction: 'neutral',
+            x: 9, y: 35, tiles: rectTiles(9, 35, 2, 2),
+            entrance: { x: 10, y: 36 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 15, gold: 120, visited: false,
+            desc: 'Древняя обитель. Помимо послушниц и паломников, здесь можно сразу нанять монаха.'
+          },
+          {
+            id: 'altar_se', kind: 'altar', name: 'Алтарь Чёрных Костей', lord: 'Тёмный орден', ownerFaction: 'undead',
+            x: 48, y: 44, tiles: rectTiles(48, 44, 2, 2),
+            entrance: { x: 48, y: 45 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
+            desc: 'Мрачное святилище на окраине мира, откуда приходят сильные отряды нежити.'
+          },
+          {
+            id: 'tavern_south', kind: 'tavern', name: 'Трактир «Три монеты»', lord: 'Хозяин Марк', ownerFaction: 'neutral',
+            x: 31, y: 35, tiles: rectTiles(31, 35, 2, 2),
+            entrance: { x: 32, y: 36 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
+            desc: 'Придорожная таверна, полная бродяг, бандитов и лихих наёмников.'
+          },
+          {
+            id: 'bandit_camp_east', kind: 'tower', name: 'Логово Красного Лиса', lord: 'Атаман Гор', ownerFaction: 'bandit',
+            x: 48, y: 20, tiles: rectTiles(48, 20, 2, 2),
+            entrance: { x: 48, y: 21 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
+            desc: 'Укреплённый лагерь разбойников на восточном тракте.'
+          },
+          {
+            id: 'castle_south_west', kind: 'fortress', name: 'Форт Стальной Дозор', lord: 'Рыцарь Герхард', ownerFaction: 'feudal_blue',
+            x: 5, y: 44, tiles: rectTiles(5, 44, 2, 2),
+            entrance: { x: 6, y: 45 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 30, gold: 220, visited: false,
+            desc: 'Пограничная крепость на юго-западе.'
+          },
+          {
+            id: 'church_east', kind: 'church', name: 'Часовня Рассвета', lord: 'Сестра Елена', ownerFaction: 'neutral',
+            x: 34, y: 12, tiles: rectTiles(34, 12, 2, 2),
+            entrance: { x: 35, y: 13 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
+            desc: 'Тихая часовня у дороги. Можно нанять послушницу или паломника.'
+          }
+        );
 
         for (const p of pois) {
           if (p.waterTiles) {
@@ -2007,27 +2719,27 @@
           // 2x4 grid = 8 slots (0..7)
           formation: [
             {
-              id: 'u1', treeKey: 'swordsman', tier: 0, nodeId: 'swordsman',
-              name: 'Мечник', role: 'Пехота', level: 1, trait: 'Парирование', icon: 'swordsman',
-              hp: 56, maxHp: 56, atk: 11, def: 7, spd: 5, upkeep: 1,
+              id: 'u1', treeKey: 'militia', tier: 0, nodeId: 'militia',
+              name: 'Ополченец', role: 'Пехота', level: 1, trait: 'Базовый юнит', icon: 'swordsman',
+              hp: 50, maxHp: 50, atk: 25, def: 0, defMelee: 0, defRanged: 0, init: 9, spd: 5, actions: 1, upkeep: 6,
               equip: { weapon: null, armor: null, acc1: null, acc2: null }
             },
             {
-              id: 'u2', treeKey: 'spearman', tier: 0, nodeId: 'spearman',
-              name: 'Копейщик', role: 'Пехота', level: 1, trait: 'Против конницы', icon: 'spearman',
-              hp: 58, maxHp: 58, atk: 10, def: 8, spd: 4, upkeep: 1,
+              id: 'u2', treeKey: 'militia', tier: 1, nodeId: 'guard',
+              name: 'Стражник', role: 'Оборонительная пехота', level: 1, trait: 'Длинное оружие', icon: 'spearman',
+              hp: 60, maxHp: 60, atk: 40, def: 3, defMelee: 5, defRanged: 0, init: 8, spd: 5, actions: 1, ability: 'longWeapon', upkeep: 21,
               equip: { weapon: null, armor: null, acc1: null, acc2: null }
             },
             {
-              id: 'u3', treeKey: 'archer', tier: 0, nodeId: 'archer',
-              name: 'Лучник', role: 'Дальний бой', level: 1, trait: 'Меткий глаз', icon: 'archer',
-              hp: 42, maxHp: 42, atk: 10, def: 4, spd: 6, upkeep: 1,
+              id: 'u3', treeKey: 'archer', tier: 0, nodeId: 'hunter',
+              name: 'Охотник', role: 'Стрелок', level: 1, trait: 'Базовый стрелок', icon: 'archer',
+              hp: 50, maxHp: 50, atk: 20, def: 0, defMelee: 0, defRanged: 0, init: 16, spd: 7, actions: 2, upkeep: 22,
               equip: { weapon: null, armor: null, acc1: null, acc2: null }
             },
             {
-              id: 'u4', treeKey: 'mage', tier: 0, nodeId: 'mage',
-              name: 'Маг', role: 'Чародей', level: 1, trait: 'Магический поток', icon: 'mage',
-              hp: 38, maxHp: 38, atk: 11, def: 4, spd: 5, upkeep: 1,
+              id: 'u4', treeKey: 'mage', tier: 0, nodeId: 'pilgrim',
+              name: 'Паломник', role: 'Церковь / Магия', level: 1, trait: 'Проклятие, лекарство', icon: 'mage',
+              hp: 50, maxHp: 50, atk: 10, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 6, actions: 2, magicResist: 0.15, curseAtk: 1, curseDef: 4, upkeep: 4,
               equip: { weapon: null, armor: null, acc1: null, acc2: null }
             },
             null, null, null, null
@@ -2213,30 +2925,44 @@
           periodStats: { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 },
           hasteBoost: false,
           actors: [
-            // Blue Feudals
-            { id: 'lord_oldric', name: 'Барон Олдрик', isStory: true, faction: 'feudal_blue', homeId: 'castle_north', x: 9, y: 6, renderX: 9, renderY: 6, power: 135, maxPower: 135, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'lord_reynard', name: 'Граф Рейнард', faction: 'feudal_blue', homeId: 'castle_port_ne', x: 18, y: 5, renderX: 18, renderY: 5, power: 120, maxPower: 120, color: '#0284c7', facing: -1, hasBoat: true, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'merchant_bran', name: 'Купец Бран', faction: 'feudal_blue', homeId: 'market_se', x: 18, y: 18, renderX: 18, renderY: 18, power: 62, maxPower: 62, color: '#eab308', facing: 1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
-            // Red Rival Feudals (hostile to everyone including Blue Feudals!)
-            { id: 'lord_ragnar', name: 'Воевода Рагнар', faction: 'feudal_red', homeId: 'fortress_east', x: 25, y: 12, renderX: 25, renderY: 12, power: 150, maxPower: 150, color: '#b91c1c', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'lord_godwin', name: 'Лорд Годвин', faction: 'feudal_red', homeId: 'castle_far_east', x: 32, y: 6, renderX: 32, renderY: 6, power: 140, maxPower: 140, color: '#dc2626', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            // Bandits (story leader protected + 3 roaming gangs for starter army progression)
-            { id: 'bandit_blade', name: 'Банда «Рваный клинок»', isStory: true, faction: 'bandit', homeId: 'bandit_tower', x: 22, y: 16, renderX: 22, renderY: 16, power: 58, maxPower: 58, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_west', name: 'Разбойники с тракта', faction: 'bandit', homeId: 'bandit_tower', x: 6, y: 15, renderX: 6, renderY: 15, power: 42, maxPower: 42, color: '#991b1b', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_north', name: 'Шайка у дозора', faction: 'bandit', homeId: 'tower_nw', x: 11, y: 10, renderX: 11, renderY: 10, power: 50, maxPower: 50, color: '#991b1b', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'bandit_east', name: 'Мародёры перелеска', faction: 'bandit', homeId: 'bandit_tower', x: 26, y: 17, renderX: 26, renderY: 17, power: 66, maxPower: 66, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            // Sea Pirates (water-only!)
-            { id: 'pirate_corsairs', name: 'Корсары чёрного паруса', faction: 'pirate', homeId: 'pirate_lair', x: 21, y: 29, renderX: 21, renderY: 29, power: 92, maxPower: 92, color: '#111827', facing: -1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
-            // Undead (story patrol protected + 3 roaming undead squads)
-            { id: 'undead_ash', name: 'Патруль пепла', isStory: true, faction: 'undead', homeId: 'altar_sw', x: 6, y: 22, renderX: 6, renderY: 22, power: 78, maxPower: 78, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_swamp', name: 'Болотные мертвецы', faction: 'undead', homeId: 'altar_sw', x: 7, y: 19, renderX: 7, renderY: 19, power: 46, maxPower: 46, color: '#581c87', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_ruins', name: 'Скелеты аббатства', faction: 'undead', homeId: 'altar_sw', x: 20, y: 19, renderX: 20, renderY: 19, power: 60, maxPower: 60, color: '#6b21a8', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'undead_moor', name: 'Тени пустоши', faction: 'undead', homeId: 'altar_sw', x: 5, y: 26, renderX: 5, renderY: 26, power: 74, maxPower: 74, color: '#4c1d95', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 }
+            // === BLUE FEUDALS (weak/medium/strong) ===
+            { id: 'lord_oldric', name: 'Барон Олдрик', isStory: true, tierGroup: 'strong', faction: 'feudal_blue', homeId: 'castle_north', x: 9, y: 6, renderX: 9, renderY: 6, power: 135, maxPower: 135, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'lord_reynard', name: 'Граф Рейнард', tierGroup: 'strong', faction: 'feudal_blue', homeId: 'castle_port_ne', x: 18, y: 5, renderX: 18, renderY: 5, power: 125, maxPower: 125, color: '#0284c7', facing: -1, hasBoat: true, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'knight_gerhard', name: 'Рыцарь Герхард', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'castle_south_west', x: 7, y: 44, renderX: 7, renderY: 44, power: 98, maxPower: 98, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'patrol_city', name: 'Дозор Вальдгорна', tierGroup: 'weak', faction: 'feudal_blue', homeId: 'city_capital', x: 14, y: 8, renderX: 14, renderY: 8, power: 52, maxPower: 52, color: '#3b82f6', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'patrol_ostport', name: 'Стража Остпорта', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'city_east_trade', x: 42, y: 38, renderX: 42, renderY: 38, power: 95, maxPower: 95, color: '#0284c7', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'merchant_bran', name: 'Купец Бран', tierGroup: 'weak', faction: 'feudal_blue', homeId: 'market_se', x: 18, y: 18, renderX: 18, renderY: 18, power: 48, maxPower: 48, color: '#eab308', facing: 1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
+            // === RED RIVAL FEUDALS (medium/strong) ===
+            { id: 'lord_ragnar', name: 'Воевода Рагнар', tierGroup: 'strong', faction: 'feudal_red', homeId: 'fortress_east', x: 25, y: 12, renderX: 25, renderY: 12, power: 155, maxPower: 155, color: '#b91c1c', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'lord_godwin', name: 'Лорд Годвин', tierGroup: 'strong', faction: 'feudal_red', homeId: 'castle_far_east', x: 32, y: 6, renderX: 32, renderY: 6, power: 145, maxPower: 145, color: '#dc2626', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'baron_wolf', name: 'Барон Вольф', tierGroup: 'strong', faction: 'feudal_red', homeId: 'castle_east_2', x: 43, y: 14, renderX: 43, renderY: 14, power: 165, maxPower: 165, color: '#991b1b', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'red_scouts', name: 'Авангард Рагнара', tierGroup: 'medium', faction: 'feudal_red', homeId: 'fortress_east', x: 29, y: 14, renderX: 29, renderY: 14, power: 88, maxPower: 88, color: '#dc2626', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            // === BANDITS (weak/medium/strong) ===
+            { id: 'bandit_blade', name: 'Банда «Рваный клинок»', isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 22, y: 16, renderX: 22, renderY: 16, power: 54, maxPower: 54, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_west', name: 'Разбойники с тракта', tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 6, y: 15, renderX: 6, renderY: 15, power: 40, maxPower: 40, color: '#991b1b', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_north', name: 'Шайка у дозора', tierGroup: 'weak', faction: 'bandit', homeId: 'tower_nw', x: 11, y: 10, renderX: 11, renderY: 10, power: 46, maxPower: 46, color: '#991b1b', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_east', name: 'Мародёры перелеска', tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_tower', x: 26, y: 17, renderX: 26, renderY: 17, power: 78, maxPower: 78, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_crossroad', name: 'Лихие люди', tierGroup: 'weak', faction: 'bandit', homeId: 'tavern_south', x: 30, y: 34, renderX: 30, renderY: 34, power: 50, maxPower: 50, color: '#991b1b', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_steppe', name: 'Вольная шайка степи', tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_camp_east', x: 39, y: 22, renderX: 39, renderY: 22, power: 96, maxPower: 96, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_fox', name: 'Охрана Красного Лиса', tierGroup: 'strong', faction: 'bandit', homeId: 'bandit_camp_east', x: 47, y: 22, renderX: 47, renderY: 22, power: 150, maxPower: 150, color: '#450a0a', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_sw_gang', name: 'Южные грабители', tierGroup: 'medium', faction: 'bandit', homeId: 'tavern_south', x: 14, y: 45, renderX: 14, renderY: 45, power: 82, maxPower: 82, color: '#7f1d1d', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            // === SEA PIRATES ===
+            { id: 'pirate_corsairs', name: 'Корсары чёрного паруса', tierGroup: 'medium', faction: 'pirate', homeId: 'pirate_lair', x: 21, y: 29, renderX: 21, renderY: 29, power: 92, maxPower: 92, color: '#111827', facing: -1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'pirate_raiders', name: 'Береговое братство', tierGroup: 'strong', faction: 'pirate', homeId: 'pirate_lair', x: 24, y: 38, renderX: 24, renderY: 38, power: 138, maxPower: 138, color: '#1f2937', facing: 1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
+            // === UNDEAD (weak/medium/strong) ===
+            { id: 'undead_ash', name: 'Патруль пепла', isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 6, y: 22, renderX: 6, renderY: 22, power: 78, maxPower: 78, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_swamp', name: 'Болотные мертвецы', tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 7, y: 19, renderX: 7, renderY: 19, power: 44, maxPower: 44, color: '#581c87', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_ruins', name: 'Скелеты аббатства', tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 20, y: 19, renderX: 20, renderY: 19, power: 55, maxPower: 55, color: '#6b21a8', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_moor', name: 'Тени пустоши', tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 5, y: 26, renderX: 5, renderY: 26, power: 84, maxPower: 84, color: '#4c1d95', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_south_marsh', name: 'Мертвецы южных топей', tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 11, y: 39, renderX: 11, renderY: 39, power: 92, maxPower: 92, color: '#581c87', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_east_crypt', name: 'Вампиры курганов', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 45, y: 42, renderX: 45, renderY: 42, power: 165, maxPower: 165, color: '#3b0764', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_altar_guard', name: 'Стражи Чёрных Костей', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 49, y: 47, renderX: 49, renderY: 47, power: 205, maxPower: 205, color: '#2e1065', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_roads', name: 'Бродячие упыри', tierGroup: 'medium', faction: 'undead', homeId: 'altar_se', x: 35, y: 45, renderX: 35, renderY: 45, power: 102, maxPower: 102, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 }
           ]
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v15';
+      const SAVE_KEY = 'vremena_razdora_v27';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -2792,202 +3518,800 @@
         return labels[kind] || 'Постройка';
       }
 
+      function getBuildingSceneSvg(kind) {
+        const scenes = {
+          castle: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35465e"/><stop offset="65%" stop-color="#7c8791"/><stop offset="100%" stop-color="#c49b6c"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyC)"/>
+              <circle cx="255" cy="36" r="18" fill="#f3dfb0" opacity="0.88"/>
+              <path d="M0 112 Q75 88 160 106 T320 100 V150 H0Z" fill="#3a4c32"/>
+              <path d="M0 124 Q90 112 190 122 T320 116 V150 H0Z" fill="#2c3a25"/>
+              <rect x="116" y="38" width="88" height="84" fill="#6f6a61" stroke="#2c241e" stroke-width="2"/>
+              <rect x="82" y="54" width="38" height="68" fill="#5e5952" stroke="#2c241e" stroke-width="2"/>
+              <rect x="200" y="54" width="38" height="68" fill="#5e5952" stroke="#2c241e" stroke-width="2"/>
+              <polygon points="82,54 101,24 120,54" fill="#7d2f27" stroke="#2c241e" stroke-width="1.5"/>
+              <polygon points="200,54 219,24 238,54" fill="#7d2f27" stroke="#2c241e" stroke-width="1.5"/>
+              <polygon points="138,38 160,12 182,38" fill="#6d2922" stroke="#2c241e" stroke-width="1.5"/>
+              <path d="M116 38h10v-8h8v8h10v-8h8v8h10v-8h8v8h10v-8h8v8h10" fill="#6f6a61" stroke="#2c241e" stroke-width="1.4"/>
+              <path d="M142 122 V92 A18 18 0 0 1 178 92 V122Z" fill="#281d14" stroke="#b99352" stroke-width="2"/>
+              <rect x="132" y="54" width="12" height="16" rx="6" fill="#f3c16c" opacity="0.85"/>
+              <rect x="176" y="54" width="12" height="16" rx="6" fill="#f3c16c" opacity="0.85"/>
+              <line x1="160" y1="12" x2="160" y2="2" stroke="#d9c396" stroke-width="1.8"/>
+              <polygon points="160,3 178,7 160,12" fill="#a8322b"/>
+              <path d="M146 122 L125 150 L205 150 L174 122Z" fill="#7e6645" opacity="0.9"/>
+            </svg>`,
+          city: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyCt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a5270"/><stop offset="70%" stop-color="#8b9ea8"/><stop offset="100%" stop-color="#dbb987"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyCt)"/>
+              <circle cx="62" cy="34" r="16" fill="#f9e6b8" opacity="0.9"/>
+              <path d="M0 116 Q110 100 220 112 T320 108 V150 H0Z" fill="#3f5434"/>
+              <rect x="26" y="74" width="268" height="48" fill="#7c7364" stroke="#2f261e" stroke-width="2"/>
+              <rect x="50" y="52" width="38" height="46" fill="#a48d6b" stroke="#2f261e" stroke-width="1.5"/>
+              <polygon points="46,52 69,34 92,52" fill="#8b3b2c"/>
+              <rect x="96" y="42" width="44" height="56" fill="#9a825f" stroke="#2f261e" stroke-width="1.5"/>
+              <polygon points="92,42 118,22 144,42" fill="#3f5578"/>
+              <rect x="150" y="28" width="26" height="72" fill="#b3a186" stroke="#2f261e" stroke-width="1.5"/>
+              <polygon points="146,28 163,6 180,28" fill="#4f6c8a"/>
+              <rect x="184" y="48" width="48" height="50" fill="#a8906f" stroke="#2f261e" stroke-width="1.5"/>
+              <polygon points="180,48 208,28 236,48" fill="#8e3f2d"/>
+              <rect x="240" y="58" width="34" height="40" fill="#988261" stroke="#2f261e" stroke-width="1.5"/>
+              <polygon points="236,58 257,42 278,58" fill="#723a29"/>
+              <path d="M140 122 V94 A20 20 0 0 1 180 94 V122Z" fill="#291d14" stroke="#c8a258" stroke-width="2"/>
+              <path d="M140 122 L116 150 L204 150 L180 122Z" fill="#8a6f49"/>
+            </svg>`,
+          fortress: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e343c"/><stop offset="100%" stop-color="#7c7368"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyF)"/>
+              <path d="M0 105 L65 72 L135 98 L220 68 L320 96 V150 H0Z" fill="#41483f"/>
+              <rect x="64" y="58" width="192" height="64" fill="#63605b" stroke="#231f1b" stroke-width="2"/>
+              <rect x="52" y="42" width="46" height="80" fill="#54514c" stroke="#231f1b" stroke-width="2"/>
+              <rect x="222" y="42" width="46" height="80" fill="#54514c" stroke="#231f1b" stroke-width="2"/>
+              <path d="M50 42h10v-8h9v8h10v-8h9v8h10" fill="#54514c" stroke="#231f1b" stroke-width="1.4"/>
+              <path d="M220 42h10v-8h9v8h10v-8h9v8h10" fill="#54514c" stroke="#231f1b" stroke-width="1.4"/>
+              <path d="M138 122 V90 A22 22 0 0 1 182 90 V122Z" fill="#231a13" stroke="#9d8356" stroke-width="2"/>
+              <line x1="160" y1="90" x2="160" y2="122" stroke="#5d5347" stroke-width="2"/>
+              <rect x="114" y="76" width="12" height="16" fill="#d89e4b" opacity="0.75"/>
+              <rect x="194" y="76" width="12" height="16" fill="#d89e4b" opacity="0.75"/>
+            </svg>`,
+          tower: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyT" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c3947"/><stop offset="100%" stop-color="#7c8791"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyT)"/>
+              <path d="M0 112 Q80 94 160 110 T320 100 V150 H0Z" fill="#3a4c32"/>
+              <rect x="128" y="34" width="64" height="88" fill="#6b665d" stroke="#26201a" stroke-width="2"/>
+              <polygon points="118,34 160,8 202,34" fill="#6e2e24" stroke="#26201a" stroke-width="1.8"/>
+              <rect x="150" y="54" width="20" height="22" rx="10" fill="#f0bf68" opacity="0.88"/>
+              <path d="M144 122 V96 A16 16 0 0 1 176 96 V122Z" fill="#281d14" stroke="#b99352" stroke-width="1.8"/>
+              <line x1="160" y1="8" x2="160" y2="1" stroke="#e2d09c" stroke-width="1.6"/>
+            </svg>`,
+          church: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyCh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c5678"/><stop offset="65%" stop-color="#8da7c2"/><stop offset="100%" stop-color="#f2dfb8"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyCh)"/>
+              <circle cx="160" cy="40" r="28" fill="#fff0c6" opacity="0.45"/>
+              <path d="M0 116 Q90 104 180 114 T320 110 V150 H0Z" fill="#465c3a"/>
+              <rect x="96" y="64" width="128" height="58" fill="#d8cdb8" stroke="#473c2e" stroke-width="2"/>
+              <polygon points="90,64 160,36 230,64" fill="#496888" stroke="#2a3846" stroke-width="1.6"/>
+              <rect x="142" y="28" width="36" height="44" fill="#e2d8c5" stroke="#473c2e" stroke-width="1.6"/>
+              <path d="M138 28 Q160 6 182 28Z" fill="#d8ad4c" stroke="#634818" stroke-width="1.5"/>
+              <line x1="160" y1="12" x2="160" y2="2" stroke="#f7da7c" stroke-width="2.2"/>
+              <line x1="154" y1="6" x2="166" y2="6" stroke="#f7da7c" stroke-width="2.2"/>
+              <path d="M144 122 V92 A16 16 0 0 1 176 92 V122Z" fill="#4c311a" stroke="#c8a258" stroke-width="2"/>
+              <circle cx="120" cy="86" r="10" fill="#6da0cf" stroke="#f2dfb8" stroke-width="1.6"/>
+              <circle cx="200" cy="86" r="10" fill="#6da0cf" stroke="#f2dfb8" stroke-width="1.6"/>
+            </svg>`,
+          monastery: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyMn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334c66"/><stop offset="100%" stop-color="#d9c69e"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyMn)"/>
+              <path d="M0 108 Q80 86 160 104 T320 96 V150 H0Z" fill="#3f5534"/>
+              <rect x="64" y="68" width="192" height="54" fill="#d6cbb4" stroke="#45382a" stroke-width="2"/>
+              <polygon points="58,68 160,44 262,68" fill="#526f8e" stroke="#283645" stroke-width="1.5"/>
+              <rect x="136" y="34" width="48" height="44" fill="#dfd5c1" stroke="#45382a" stroke-width="1.6"/>
+              <polygon points="130,34 160,12 190,34" fill="#c99c43" stroke="#5d4214" stroke-width="1.5"/>
+              <line x1="160" y1="12" x2="160" y2="3" stroke="#f9e08a" stroke-width="2"/>
+              <line x1="154" y1="7" x2="166" y2="7" stroke="#f9e08a" stroke-width="2"/>
+              <path d="M144 122 V92 A16 16 0 0 1 176 92 V122Z" fill="#3c2614" stroke="#c8a258" stroke-width="2"/>
+              <rect x="88" y="84" width="16" height="22" rx="8" fill="#f3c978" opacity="0.8"/>
+              <rect x="216" y="84" width="16" height="22" rx="8" fill="#f3c978" opacity="0.8"/>
+            </svg>`,
+          tavern: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyTv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b28"/><stop offset="70%" stop-color="#432f28"/><stop offset="100%" stop-color="#6b4428"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyTv)"/>
+              <circle cx="268" cy="30" r="14" fill="#f5e3b3" opacity="0.9"/>
+              <path d="M0 120 Q120 112 320 118 V150 H0Z" fill="#2c2418"/>
+              <rect x="74" y="64" width="172" height="60" fill="#7d5634" stroke="#2d1c10" stroke-width="2"/>
+              <polygon points="60,64 160,26 260,64" fill="#4f2c1f" stroke="#26140d" stroke-width="2"/>
+              <rect x="208" y="24" width="22" height="32" fill="#635347" stroke="#2b1e16" stroke-width="1.5"/>
+              <circle cx="222" cy="18" r="6" fill="#cfc7bc" opacity="0.5"/>
+              <circle cx="232" cy="10" r="8" fill="#cfc7bc" opacity="0.35"/>
+              <rect x="98" y="80" width="28" height="24" fill="#ffbe55" stroke="#3a2514" stroke-width="2"/>
+              <rect x="194" y="80" width="28" height="24" fill="#ffbe55" stroke="#3a2514" stroke-width="2"/>
+              <rect x="142" y="84" width="36" height="40" fill="#3a2212" stroke="#b99352" stroke-width="1.8"/>
+              <line x1="74" y1="74" x2="48" y2="74" stroke="#3a2514" stroke-width="3"/>
+              <rect x="44" y="76" width="24" height="18" fill="#c99a4a" stroke="#3a2514" stroke-width="1.5"/>
+              <text x="56" y="89" font-size="10" text-anchor="middle" fill="#2b180a" font-weight="bold">🍺</text>
+            </svg>`,
+          market: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyMk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e6d8c"/><stop offset="100%" stop-color="#e3c898"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyMk)"/>
+              <rect x="0" y="106" width="320" height="44" fill="#6b563a"/>
+              <rect x="34" y="72" width="110" height="48" fill="#9a7248" stroke="#3a2514" stroke-width="1.8"/>
+              <polygon points="24,72 89,44 154,72" fill="#a83b2e" stroke="#3a1912" stroke-width="1.6"/>
+              <line x1="46" y1="72" x2="58" y2="49" stroke="#f0dfb8" stroke-width="6"/>
+              <line x1="88" y1="72" x2="88" y2="45" stroke="#f0dfb8" stroke-width="6"/>
+              <line x1="126" y1="72" x2="114" y2="49" stroke="#f0dfb8" stroke-width="6"/>
+              <rect x="176" y="72" width="110" height="48" fill="#8f6a43" stroke="#3a2514" stroke-width="1.8"/>
+              <polygon points="166,72 231,44 296,72" fill="#325b86" stroke="#182c42" stroke-width="1.6"/>
+              <line x1="188" y1="72" x2="200" y2="49" stroke="#e9d8b2" stroke-width="6"/>
+              <line x1="230" y1="72" x2="230" y2="45" stroke="#e9d8b2" stroke-width="6"/>
+              <line x1="268" y1="72" x2="256" y2="49" stroke="#e9d8b2" stroke-width="6"/>
+              <rect x="48" y="92" width="82" height="24" fill="#5e4024" stroke="#2d1c0d" stroke-width="1.5"/>
+              <rect x="190" y="92" width="82" height="24" fill="#5e4024" stroke="#2d1c0d" stroke-width="1.5"/>
+              <circle cx="72" cy="88" r="5" fill="#d9583c"/><circle cx="88" cy="88" r="5" fill="#e6b94c"/><circle cx="104" cy="88" r="5" fill="#6b9f4e"/>
+              <circle cx="216" cy="88" r="6" fill="#d9c088"/><circle cx="238" cy="88" r="5" fill="#9fb2c2"/>
+            </svg>`,
+          altar: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyAl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#140d1d"/><stop offset="65%" stop-color="#2c1938"/><stop offset="100%" stop-color="#48274d"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyAl)"/>
+              <circle cx="160" cy="36" r="24" fill="#9c6ad6" opacity="0.28"/>
+              <circle cx="160" cy="36" r="14" fill="#c79cf2" opacity="0.45"/>
+              <path d="M0 112 Q80 96 160 112 T320 104 V150 H0Z" fill="#201926"/>
+              <polygon points="94,122 108,58 124,122" fill="#463f4e" stroke="#18121f" stroke-width="1.6"/>
+              <polygon points="196,122 212,58 226,122" fill="#463f4e" stroke="#18121f" stroke-width="1.6"/>
+              <rect x="122" y="92" width="76" height="30" fill="#52495a" stroke="#1c1424" stroke-width="2"/>
+              <rect x="132" y="84" width="56" height="10" fill="#6b5e76" stroke="#1c1424" stroke-width="1.4"/>
+              <ellipse cx="160" cy="70" rx="18" ry="8" fill="#a855f7" opacity="0.72"/>
+              <path d="M160 44 L168 68 L160 76 L152 68Z" fill="#e9d5ff"/>
+            </svg>`,
+          port: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyPr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c6082"/><stop offset="100%" stop-color="#a8c4d9"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyPr)"/>
+              <circle cx="256" cy="34" r="18" fill="#fae5b1"/>
+              <rect x="0" y="94" width="320" height="56" fill="#25577c"/>
+              <path d="M0 106 Q40 100 80 106 T160 106 T240 106 T320 106" fill="none" stroke="#6aa0c4" stroke-width="1.6" opacity="0.65"/>
+              <rect x="24" y="88" width="128" height="12" fill="#704b2a" stroke="#2f1c0e" stroke-width="1.6"/>
+              <rect x="38" y="100" width="8" height="24" fill="#53351b"/><rect x="86" y="100" width="8" height="24" fill="#53351b"/><rect x="134" y="100" width="8" height="24" fill="#53351b"/>
+              <path d="M166 106 Q216 122 266 106 L254 122 Q216 130 178 122Z" fill="#6b4423" stroke="#2b190b" stroke-width="1.8"/>
+              <line x1="216" y1="108" x2="216" y2="40" stroke="#3f2713" stroke-width="3"/>
+              <path d="M218 46 Q256 66 218 96Z" fill="#f0e2c6" stroke="#857458" stroke-width="1.5"/>
+              <rect x="18" y="54" width="54" height="36" fill="#8d6b44" stroke="#3a2815" stroke-width="1.6"/>
+              <polygon points="14,54 45,36 76,54" fill="#7d3726"/>
+            </svg>`,
+          village: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyVl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e7396"/><stop offset="100%" stop-color="#e3d2ab"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyVl)"/>
+              <path d="M0 106 Q80 88 180 102 T320 96 V150 H0Z" fill="#4f6d3b"/>
+              <rect x="44" y="76" width="66" height="40" fill="#a8845c" stroke="#3d2c1b" stroke-width="1.6"/>
+              <polygon points="36,76 77,52 118,76" fill="#b89854" stroke="#5b4922" stroke-width="1.5"/>
+              <rect x="70" y="92" width="14" height="24" fill="#4d321c"/>
+              <rect x="140" y="68" width="76" height="48" fill="#9c7952" stroke="#3d2c1b" stroke-width="1.6"/>
+              <polygon points="132,68 178,42 224,68" fill="#a88844" stroke="#52411d" stroke-width="1.5"/>
+              <rect x="170" y="88" width="16" height="28" fill="#462d18"/>
+              <rect x="234" y="82" width="52" height="34" fill="#b08c64" stroke="#3d2c1b" stroke-width="1.6"/>
+              <polygon points="228,82 260,64 292,82" fill="#ba9b5a" stroke="#5d4c24" stroke-width="1.5"/>
+              <path d="M0 128 Q160 118 320 132 V150 H0Z" fill="#8b6f47"/>
+            </svg>`,
+          mill: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyMl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e7091"/><stop offset="100%" stop-color="#e7cf9e"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyMl)"/>
+              <path d="M0 108 Q100 84 200 104 T320 96 V150 H0Z" fill="#5e7a3d"/>
+              <rect x="130" y="54" width="60" height="66" fill="#9a7248" stroke="#3d2815" stroke-width="2"/>
+              <polygon points="124,54 160,30 196,54" fill="#703526"/>
+              <g transform="translate(160,56) rotate(24)">
+                <rect x="-4" y="-44" width="8" height="88" fill="#472d18"/>
+                <rect x="-44" y="-4" width="88" height="8" fill="#472d18"/>
+                <rect x="6" y="-40" width="14" height="28" fill="#f0dfb8" stroke="#7d6741" stroke-width="1"/>
+                <rect x="-20" y="12" width="14" height="28" fill="#f0dfb8" stroke="#7d6741" stroke-width="1"/>
+                <rect x="12" y="6" width="28" height="14" fill="#f0dfb8" stroke="#7d6741" stroke-width="1"/>
+                <rect x="-40" y="-20" width="28" height="14" fill="#f0dfb8" stroke="#7d6741" stroke-width="1"/>
+              </g>
+            </svg>`,
+          mine: `
+            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bsSkyMn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e3138"/><stop offset="100%" stop-color="#686660"/></linearGradient></defs>
+              <rect width="320" height="150" fill="url(#bsSkyMn2)"/>
+              <path d="M0 120 L55 58 L135 80 L215 38 L320 96 V150 H0Z" fill="#514d48" stroke="#262320" stroke-width="2"/>
+              <path d="M126 122 V82 A34 34 0 0 1 194 82 V122Z" fill="#181412" stroke="#7d5e3a" stroke-width="4"/>
+              <line x1="126" y1="74" x2="194" y2="74" stroke="#634625" stroke-width="5"/>
+              <rect x="148" y="102" width="24" height="18" fill="#7c756c" stroke="#2b2724" stroke-width="1.5"/>
+              <polygon points="150,102 160,92 170,102" fill="#e6b84c"/>
+            </svg>`
+        };
+        if (kind === 'castle_port') return scenes.port;
+        if (kind === 'bandit_tower') return scenes.tower;
+        if (kind === 'garrison') return scenes.fortress;
+        return scenes[kind] || scenes.castle;
+      }
+
+      function openBuildingWindow(poi, initialTab = 'building') {
+        const backdrop = document.getElementById('buildingBackdrop');
+        const titleEl = document.getElementById('bldgTitle');
+        const subEl = document.getElementById('bldgSubtitle');
+        const goldPill = document.getElementById('bldgGoldPill');
+        const sidebar = document.getElementById('bldgSidebar');
+        const main = document.getElementById('bldgMain');
+        const closeX = document.getElementById('bldgCloseX');
+        if (!backdrop || !sidebar || !main) return;
+
+        let activeTab = initialTab || 'building';
+        let shopMode = 'buy';
+
+        const closeWin = () => {
+          Sound.click();
+          backdrop.classList.remove('open');
+        };
+        closeX.onclick = closeWin;
+
+        const getGuests = () => {
+          if (!isShelterPoi(poi)) return [];
+          return (state.actors || []).filter(a => !a.defeated && getActorShelterPoi(a)?.id === poi.id);
+        };
+
+        const getPoiSteps = () => {
+          const out = [];
+          for (const q of (state.quests || [])) {
+            if (q.completed || !Array.isArray(q.steps)) continue;
+            for (const s of q.steps) {
+              if (!s.completed && s.received !== false && s.poiId === poi.id) out.push({ quest: q, step: s });
+            }
+          }
+          return out;
+        };
+
+        const getRecruitPool = () => {
+          if (poi.kind === 'castle' || poi.kind === 'garrison') return 'castle';
+          if (poi.kind === 'fortress' || poi.kind === 'tower') return 'fortress';
+          if (poi.kind === 'city') return 'city';
+          if (poi.kind === 'church') return 'church';
+          if (poi.kind === 'monastery') return 'monastery';
+          if (poi.kind === 'tavern') return 'tavern';
+          if (poi.kind === 'altar') return 'altar';
+          return null;
+        };
+
+        const buildTabs = () => {
+          const tabs = [{ id: 'building', label: 'Здание' }];
+          const hasRecruit = !!getRecruitPool();
+          const hasGuests = getGuests().length > 0;
+          if (hasRecruit || hasGuests) tabs.push({ id: 'garrison', label: 'Гарнизон' });
+          if (poi.kind === 'market' || poi.kind === 'city') tabs.push({ id: 'market', label: 'Рынок' });
+          if (poi.kind === 'church' || poi.kind === 'monastery' || poi.kind === 'city') tabs.push({ id: 'relics', label: 'Реликвии' });
+          if (poi.kind === 'castle' || poi.kind === 'fortress' || poi.kind === 'tower' || poi.kind === 'castle_port' || poi.kind === 'tavern') {
+            tabs.push({ id: 'rest', label: 'Отдых' });
+          } else if (poi.kind === 'church' || poi.kind === 'monastery' || poi.kind === 'city') {
+            tabs.push({ id: 'heal', label: 'Исцеление' });
+          }
+          if (poi.kind === 'port' || poi.kind === 'castle_port') tabs.push({ id: 'port', label: 'Порт' });
+          if (poi.kind === 'village') tabs.push({ id: 'tribute', label: 'Дань' });
+          if (poi.kind === 'mill' || poi.kind === 'mine') tabs.push({ id: 'capture', label: 'Захват' });
+          return tabs;
+        };
+
+        const renderHeader = () => {
+          titleEl.textContent = poi.name;
+          subEl.textContent = `${getBuildingTypeLabel(poi.kind)} · ${poi.sizeLabel || (poi.tiles ? poi.tiles.length + ' кл.' : '1 кл.')}`;
+          goldPill.textContent = `${state.gold} зол.`;
+        };
+
+        const renderBuildingTab = () => {
+          const art = document.createElement('div');
+          art.className = 'bldg-art-wrap';
+          art.innerHTML = getBuildingSceneSvg(poi.kind);
+          main.appendChild(art);
+
+          const bottomGrid = document.createElement('div');
+          bottomGrid.className = 'bldg-bottom-grid';
+
+          // Compact quests/tasks field right under the building illustration
+          const qBox = document.createElement('div');
+          qBox.className = 'bldg-quest-box';
+          const qLabel = document.createElement('div');
+          qLabel.className = 'bldg-section-label';
+          qLabel.textContent = 'Задания и поручения';
+          qBox.appendChild(qLabel);
+
+          const poiSteps = getPoiSteps();
+          if (poiSteps.length) {
+            poiSteps.forEach(({ quest, step }) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'bldg-quest-btn';
+              btn.textContent = `✦ ${step.title}`;
+              btn.addEventListener('click', () => {
+                Sound.click();
+                const hits = completeQuestSteps(s => s.id === step.id);
+                const dlgLines = [];
+                if (Array.isArray(step.infoDialogue) && step.infoDialogue.length) {
+                  for (const d of step.infoDialogue) dlgLines.push(`${d.speaker}:\n«${d.text}»`);
+                } else {
+                  dlgLines.push(step.desc || step.title);
+                }
+                const hit = hits[0];
+                if (hit && hit.step.kind === 'task') {
+                  const rTxt = hit.rewardMana > 0
+                    ? `+${hit.rewardGold} зол., +${hit.rewardMana} маны`
+                    : `+${hit.rewardGold} зол.`;
+                  dlgLines.push(`\nНаграда получена: ${rTxt}.`);
+                }
+                const nextStep = (hit && hit.unlockedSteps && hit.unlockedSteps[0]) || (quest.steps || []).find(s => !s.completed && s.received !== false);
+                const nextLoc = nextStep ? getStepLocation(nextStep) : null;
+                const dlgBtns = [];
+                if (nextLoc) {
+                  dlgBtns.push({
+                    label: `Показать: ${nextLoc.label}`,
+                    onClick: () => {
+                      backdrop.classList.remove('open');
+                      focusCameraOnTile(nextLoc.x, nextLoc.y, `На карте: ${nextLoc.label}`);
+                    }
+                  });
+                }
+                dlgBtns.push({ label: 'Закрыть', onClick: () => render() });
+                updateHUD();
+                saveGame();
+                openModal(step.title, dlgLines.join('\n\n'), dlgBtns);
+              });
+              qBox.appendChild(btn);
+            });
+          } else {
+            const none = document.createElement('div');
+            none.className = 'bldg-panel-note';
+            none.textContent = 'Активных заданий здесь сейчас нет.';
+            qBox.appendChild(none);
+          }
+          bottomGrid.appendChild(qBox);
+
+          // Building details & sheltered armies
+          const infoBox = document.createElement('div');
+          infoBox.className = 'bldg-info-box';
+          const meta = document.createElement('div');
+          meta.className = 'bldg-meta-row';
+          if (poi.lord) meta.innerHTML += `<span class="bldg-meta-chip">Феодал: ${poi.lord}</span>`;
+          if (poi.gang) meta.innerHTML += `<span class="bldg-meta-chip">Банда: ${poi.gang}</span>`;
+          if (poi.dailyIncome) meta.innerHTML += `<span class="bldg-meta-chip">Доход: +${poi.dailyIncome}/день</span>`;
+          if (poi.kind === 'mill' || poi.kind === 'mine') {
+            meta.innerHTML += `<span class="bldg-meta-chip">${poi.captured ? 'Под вашим контролем' : `Бонус: +${poi.incomeBonus}/день`}</span>`;
+          }
+          if (meta.innerHTML) infoBox.appendChild(meta);
+
+          if (poi.desc) {
+            const desc = document.createElement('div');
+            desc.textContent = poi.desc;
+            infoBox.appendChild(desc);
+          }
+
+          const guests = getGuests();
+          if (guests.length) {
+            const gLabel = document.createElement('div');
+            gLabel.className = 'bldg-section-label';
+            gLabel.style.marginTop = '4px';
+            gLabel.textContent = 'Укрытые отряды';
+            infoBox.appendChild(gLabel);
+            guests.forEach(g => {
+              const row = document.createElement('div');
+              row.className = 'bldg-guest-row';
+              row.innerHTML = `<span>${g.name} (${g.faction === 'feudal_blue' ? 'мирный' : 'враг'})</span>`;
+              const btn = document.createElement('button');
+              btn.type = 'button'; btn.className = 'btn-medieval';
+              btn.style.padding = '3px 8px'; btn.style.fontSize = '11px';
+              btn.textContent = 'Осмотреть';
+              btn.addEventListener('click', () => { Sound.click(); openActorArmyDrawer(g); });
+              row.appendChild(btn);
+              infoBox.appendChild(row);
+            });
+          }
+          bottomGrid.appendChild(infoBox);
+          main.appendChild(bottomGrid);
+        };
+
+        const renderGarrisonTab = () => {
+          const guests = getGuests();
+          if (guests.length) {
+            const gl = document.createElement('div');
+            gl.className = 'bldg-section-label';
+            gl.textContent = 'Армии в гарнизоне';
+            main.appendChild(gl);
+            guests.forEach(g => {
+              const row = document.createElement('div');
+              row.className = 'bldg-guest-row';
+              row.innerHTML = `<span>${g.name} (${g.faction === 'feudal_blue' ? 'мирный' : 'враг'})</span>`;
+              const btn = document.createElement('button');
+              btn.type = 'button'; btn.className = 'btn-medieval';
+              btn.style.padding = '3px 8px'; btn.style.fontSize = '11px';
+              btn.textContent = 'Армия';
+              btn.addEventListener('click', () => { Sound.click(); openActorArmyDrawer(g); });
+              row.appendChild(btn);
+              main.appendChild(row);
+            });
+          }
+
+          const poolKey = getRecruitPool();
+          if (!poolKey) return;
+          while (state.formation.length < 8) state.formation.push(null);
+          const freeCount = state.formation.filter(x => !x).length;
+          const note = document.createElement('div');
+          note.className = 'bldg-panel-note';
+          note.textContent = freeCount > 0
+            ? `Наём на день ${state.day}. Свободных мест: ${freeCount}/8.`
+            : 'Отряд полон (8/8). Увольте бойца в окне «Армия».';
+          main.appendChild(note);
+
+          const listData = getDailyRecruitList(poi.name, poolKey);
+          const grid = document.createElement('div');
+          grid.className = 'recruit-grid';
+          listData.forEach(r => {
+            const tIdx = r.tier ?? 0;
+            const base = (r.nodeId ? EVO_TREES[r.treeKey][tIdx]?.find(x => x.id === r.nodeId) : null) || EVO_TREES[r.treeKey][0][0];
+            const outOfStock = (r.stock ?? 0) <= 0;
+            const card = document.createElement('div');
+            card.className = 'recruit-card' + (outOfStock ? ' sold-out' : '');
+            const abLabel = (base.ability && typeof ABILITY_LABELS !== 'undefined' && ABILITY_LABELS[base.ability]) ? ABILITY_LABELS[base.ability] : (base.trait || '');
+            card.innerHTML = `
+              <div class="recruit-card-top">
+                ${svgIcon(r.icon)}
+                <div class="recruit-card-head">
+                  <div class="recruit-card-name">${r.name}</div>
+                  <div class="recruit-card-role">${base.role || ''}</div>
+                </div>
+                <span class="recruit-stock-badge${outOfStock ? ' empty' : ''}">${outOfStock ? 'Нет' : '×' + r.stock}</span>
+              </div>
+              <div class="recruit-stats-row">
+                <span>HP <b>${base.hp}</b></span>
+                <span>Атк <b>${base.atk}</b></span>
+                <span>Защ <b>${base.defMelee ?? base.def ?? 0}/${base.defRanged ?? base.def ?? 0}</b></span>
+                <span>Иниц <b>${base.init ?? 10}</b></span>
+              </div>
+              ${abLabel ? `<span class="recruit-ability-pill">${abLabel}</span>` : ''}
+            `;
+            const foot = document.createElement('div');
+            foot.className = 'recruit-card-foot';
+            foot.innerHTML = `<span class="recruit-price">${r.price} зол.</span>`;
+            const hireBtn = document.createElement('button');
+            hireBtn.type = 'button'; hireBtn.className = 'btn-medieval';
+            hireBtn.style.padding = '5px 11px';
+            hireBtn.textContent = outOfStock ? 'Выкуплено' : 'Нанять';
+            hireBtn.disabled = outOfStock;
+            hireBtn.addEventListener('click', () => {
+              if ((r.stock ?? 0) <= 0) { showToast('В этой постройке таких бойцов больше нет'); return; }
+              while (state.formation.length < 8) state.formation.push(null);
+              const slot = state.formation.findIndex(x => !x);
+              if (slot < 0) { showToast('Нет свободных мест в отряде (8/8)'); return; }
+              if (state.gold < r.price) { showToast('Недостаточно золота'); return; }
+              state.gold -= r.price;
+              state.periodStats.goldOut += r.price;
+              decrementRecruitStock(r._stockKey, r.nodeId);
+              state.formation[slot] = {
+                id: 'u_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+                treeKey: r.treeKey, tier: tIdx, nodeId: base.id,
+                name: base.name, role: base.role, level: 1, trait: base.trait, icon: r.icon,
+                hp: base.hp, maxHp: base.hp, atk: base.atk, def: base.def ?? 0,
+                defMelee: base.defMelee ?? base.def ?? 0, defRanged: base.defRanged ?? base.def ?? 0,
+                init: base.init ?? 10, spd: base.spd ?? 5, actions: base.actions ?? 1,
+                ability: base.ability || null, ignoreArmor: !!base.ignoreArmor, magicResist: base.magicResist || 0, regen: base.regen || 0, healAmt: base.healAmt || 0, blessAtk: base.blessAtk || 0, blessDef: base.blessDef || 0, blessInit: base.blessInit || 0, blessActions: base.blessActions || 0, curseAtk: base.curseAtk || 0, curseDef: base.curseDef || 0, curseInit: base.curseInit || 0, curseActions: base.curseActions || 0, bonusPureDmg: base.bonusPureDmg || 0, lifesteal: base.lifesteal || 0, physResist: base.physResist || 0, deathCurse: base.deathCurse || 0,
+                upkeep: base.upkeep ?? 1,
+                equip: { weapon: null, armor: null, acc1: null, acc2: null }
+              };
+              Sound.levelUp();
+              updateHUD();
+              saveGame();
+              showToast(`Нанят: ${base.name}`);
+              render();
+            });
+            foot.appendChild(hireBtn);
+            card.appendChild(foot);
+            grid.appendChild(card);
+          });
+          main.appendChild(grid);
+        };
+
+        const renderShopTab = (shopKind) => {
+          refreshShopsIfNeeded();
+          const stockIds = state.shopStock[shopKind] || [];
+          const stock = stockIds.map(id => ITEM_CATALOG.find(x => x.tplId === id)).filter(Boolean);
+          const absHourNow = (state.day - 1) * 24 + state.hour;
+          const hrsLeft = Math.max(0, (state.nextShopRefreshHour || 0) - absHourNow);
+
+          const tabsRow = document.createElement('div');
+          tabsRow.className = 'shop-tabs';
+          tabsRow.style.width = '100%';
+          const btnBuy = document.createElement('button');
+          btnBuy.type = 'button'; btnBuy.className = 'btn-medieval shop-tab';
+          btnBuy.textContent = shopMode === 'buy' ? '• Купить •' : 'Купить';
+          btnBuy.addEventListener('click', () => { shopMode = 'buy'; render(); });
+          const btnSell = document.createElement('button');
+          btnSell.type = 'button'; btnSell.className = 'btn-medieval shop-tab';
+          btnSell.textContent = shopMode === 'sell' ? '• Продать •' : 'Продать';
+          btnSell.addEventListener('click', () => { shopMode = 'sell'; render(); });
+          tabsRow.appendChild(btnBuy);
+          tabsRow.appendChild(btnSell);
+          main.appendChild(tabsRow);
+
+          const note = document.createElement('div');
+          note.className = 'bldg-panel-note';
+          note.textContent = shopMode === 'buy'
+            ? `Товаров: ${stock.length} · Обновление через ${hrsLeft} ч.`
+            : 'Продажа вещей из инвентаря (60% от цены):';
+          main.appendChild(note);
+
+          const list = document.createElement('div');
+          list.className = 'shop-list';
+          if (shopMode === 'buy') {
+            if (!stock.length) {
+              list.innerHTML = '<div class="hint-tiny" style="padding:10px;text-align:center;">Товары раскуплены</div>';
+            } else {
+              stock.forEach(it => {
+                const row = document.createElement('div');
+                row.className = 'shop-row';
+                row.innerHTML = `
+                  ${svgIcon(it.icon)}
+                  <div class="shop-row-info">
+                    <div class="shop-row-name">${it.name}</div>
+                    <div class="shop-row-sub">${it.statText} · ${it.price} зол.</div>
+                  </div>
+                `;
+                const buyBtn = document.createElement('button');
+                buyBtn.type = 'button'; buyBtn.className = 'btn-medieval';
+                buyBtn.style.padding = '4px 9px'; buyBtn.textContent = 'Купить';
+                buyBtn.addEventListener('click', () => {
+                  if (state.gold < it.price) { showToast('Недостаточно золота'); return; }
+                  state.gold -= it.price; state.periodStats.goldOut += it.price;
+                  state.items.push(cloneCatalogItem(it.tplId));
+                  const rmIdx = state.shopStock[shopKind].indexOf(it.tplId);
+                  if (rmIdx >= 0) state.shopStock[shopKind].splice(rmIdx, 1);
+                  Sound.coin();
+                  updateHUD();
+                  saveGame();
+                  showToast(`Куплено: ${it.name}`);
+                  render();
+                });
+                row.appendChild(buyBtn);
+                list.appendChild(row);
+              });
+            }
+          } else {
+            if (!state.items.length) {
+              list.innerHTML = '<div class="hint-tiny" style="padding:10px;text-align:center;">Инвентарь пуст</div>';
+            } else {
+              state.items.forEach((it, idx) => {
+                const sellVal = Math.max(10, Math.round((it.price || 50) * 0.6));
+                const row = document.createElement('div');
+                row.className = 'shop-row';
+                row.innerHTML = `
+                  ${svgIcon(it.icon)}
+                  <div class="shop-row-info">
+                    <div class="shop-row-name">${it.name}</div>
+                    <div class="shop-row-sub">${it.statText} · Продажа: ${sellVal} зол.</div>
+                  </div>
+                `;
+                const sellBtn = document.createElement('button');
+                sellBtn.type = 'button'; sellBtn.className = 'btn-medieval';
+                sellBtn.style.padding = '4px 9px'; sellBtn.textContent = 'Продать';
+                sellBtn.addEventListener('click', () => {
+                  state.gold += sellVal; state.periodStats.goldIn += sellVal;
+                  state.items.splice(idx, 1);
+                  Sound.coin();
+                  updateHUD();
+                  saveGame();
+                  showToast(`Продано: ${it.name} (+${sellVal} зол.)`);
+                  render();
+                });
+                row.appendChild(sellBtn);
+                list.appendChild(row);
+              });
+            }
+          }
+          main.appendChild(list);
+        };
+
+        const renderRestTab = (isFullHeal) => {
+          const units = state.formation.filter(Boolean);
+          const wounded = units.filter(u => u.hp < u.maxHp).length;
+          const box = document.createElement('div');
+          box.className = 'bldg-info-box';
+          const lbl = document.createElement('div');
+          lbl.className = 'bldg-section-label';
+          lbl.textContent = isFullHeal ? 'Исцеление и благодать' : 'Привал и отдых';
+          box.appendChild(lbl);
+
+          const txt = document.createElement('div');
+          if (isFullHeal) {
+            txt.textContent = `В отряде ранено: ${wounded} из ${units.length}. Полное восстановление здоровья всех бойцов и +15 маны.`;
+          } else if (poi.kind === 'tavern') {
+            txt.textContent = `В отряде ранено: ${wounded} из ${units.length}. Отдых в таверне восстановит +20 HP всем бойцам и +20 маны.`;
+          } else {
+            txt.textContent = `В отряде ранено: ${wounded} из ${units.length}. Отдых в стенах постройки восстановит +15 HP всем бойцам.`;
+          }
+          box.appendChild(txt);
+
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn-medieval';
+          btn.style.marginTop = '6px'; btn.style.padding = '8px 12px';
+          btn.textContent = isFullHeal
+            ? 'Исцелить отряд (+15 маны)'
+            : (poi.kind === 'tavern' ? 'Отдохнуть (+20 маны, +20 HP)' : 'Отдохнуть (+15 HP)');
+          btn.addEventListener('click', () => {
+            if (isFullHeal) {
+              state.formation.forEach(u => { if (u) u.hp = u.maxHp; });
+              state.mana += 15;
+              showToast('Здоровье и мана восстановлены');
+            } else if (poi.kind === 'tavern') {
+              state.mana += 20; state.periodStats.manaIn += 20;
+              state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + 20); });
+              showToast('Отдых в таверне: +20 маны и +20 HP');
+            } else {
+              state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + 15); });
+              showToast('Отряд отдохнул в стенах постройки');
+            }
+            Sound.spell();
+            updateHUD();
+            saveGame();
+            render();
+          });
+          box.appendChild(btn);
+          main.appendChild(box);
+        };
+
+        const renderPortTab = () => {
+          const box = document.createElement('div');
+          box.className = 'bldg-info-box';
+          const lbl = document.createElement('div');
+          lbl.className = 'bldg-section-label';
+          lbl.textContent = 'Верфь и переправа';
+          box.appendChild(lbl);
+          if (!state.hero.hasBoat) {
+            const p = document.createElement('div');
+            p.textContent = 'Купите лодку, чтобы пересекать реки, озёра и проходить под мостами.';
+            box.appendChild(p);
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'btn-medieval';
+            btn.style.marginTop = '6px'; btn.style.padding = '8px 12px';
+            btn.textContent = 'Купить лодку (250 зол.)';
+            btn.addEventListener('click', () => {
+              if (state.gold < 250) { showToast('Недостаточно золота (нужно 250)'); return; }
+              state.gold -= 250;
+              state.hero.hasBoat = true;
+              Sound.levelUp();
+              updateHUD();
+              saveGame();
+              showToast('Лодка куплена! Теперь можно плавать по воде.');
+              render();
+            });
+            box.appendChild(btn);
+          } else {
+            const p = document.createElement('div');
+            p.textContent = 'Лодка уже в вашем распоряжении — водные клетки и мосты доступны.';
+            box.appendChild(p);
+          }
+          main.appendChild(box);
+        };
+
+        const renderTributeTab = () => {
+          const absHour = (state.day - 1) * 24 + state.hour;
+          const elapsed = absHour - (poi.lastTributeAbsHour ?? -24);
+          const box = document.createElement('div');
+          box.className = 'bldg-info-box';
+          const lbl = document.createElement('div');
+          lbl.className = 'bldg-section-label';
+          lbl.textContent = 'Сбор дани';
+          box.appendChild(lbl);
+          if (elapsed >= 12) {
+            const p = document.createElement('div');
+            p.textContent = `Деревня готова выплатить дань: +${poi.tributeGold || 60} золота и +12 маны.`;
+            box.appendChild(p);
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'btn-medieval';
+            btn.style.marginTop = '6px'; btn.style.padding = '8px 12px';
+            btn.textContent = `Собрать дань (+${poi.tributeGold || 60} зол., +12 маны)`;
+            btn.addEventListener('click', () => {
+              const tg = poi.tributeGold || 60;
+              state.gold += tg; state.mana += 12;
+              state.periodStats.goldIn += tg; state.periodStats.manaIn += 12;
+              poi.lastTributeAbsHour = absHour;
+              poi.lastTributeBy = 'Вы';
+              Sound.coin();
+              updateHUD();
+              saveGame();
+              showToast(`Дань собрана: +${tg} золота, +12 маны`);
+              render();
+            });
+            box.appendChild(btn);
+          } else {
+            const p = document.createElement('div');
+            p.textContent = `Дань уже собрана (${poi.lastTributeBy || 'другим отрядом'}). Следующая будет доступна через ${12 - elapsed} ч.`;
+            box.appendChild(p);
+          }
+          main.appendChild(box);
+        };
+
+        const renderCaptureTab = () => {
+          const box = document.createElement('div');
+          box.className = 'bldg-info-box';
+          const lbl = document.createElement('div');
+          lbl.className = 'bldg-section-label';
+          lbl.textContent = 'Контроль над постройкой';
+          box.appendChild(lbl);
+          if (!poi.captured) {
+            const p = document.createElement('div');
+            p.textContent = `Захватите ${poi.name}, чтобы получать +${poi.incomeBonus} золота к ежедневному доходу.`;
+            box.appendChild(p);
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'btn-medieval';
+            btn.style.marginTop = '6px'; btn.style.padding = '8px 12px';
+            btn.textContent = `Захватить (+${poi.incomeBonus}/день)`;
+            btn.addEventListener('click', () => {
+              poi.captured = true;
+              poi.ownerFaction = 'player';
+              state.dailyIncome += poi.incomeBonus;
+              Sound.levelUp();
+              updateHUD();
+              saveGame();
+              showToast(`${poi.name} захвачена! Доход +${poi.incomeBonus}/день`);
+              render();
+            });
+            box.appendChild(btn);
+          } else {
+            const p = document.createElement('div');
+            p.textContent = `Постройка уже под вашим контролем (+${poi.incomeBonus} золота в день).`;
+            box.appendChild(p);
+          }
+          main.appendChild(box);
+        };
+
+        const render = () => {
+          renderHeader();
+          sidebar.innerHTML = '';
+          const tabs = buildTabs();
+          if (!tabs.some(t => t.id === activeTab)) activeTab = 'building';
+
+          tabs.forEach(t => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bldg-tab-btn' + (activeTab === t.id ? ' active' : '');
+            btn.textContent = t.label;
+            btn.addEventListener('click', () => {
+              Sound.click();
+              activeTab = t.id;
+              render();
+            });
+            sidebar.appendChild(btn);
+          });
+
+          const exitBtn = document.createElement('button');
+          exitBtn.type = 'button';
+          exitBtn.className = 'bldg-tab-btn exit-btn';
+          exitBtn.textContent = 'Закрыть';
+          exitBtn.addEventListener('click', closeWin);
+          sidebar.appendChild(exitBtn);
+
+          main.innerHTML = '';
+          if (activeTab === 'building') renderBuildingTab();
+          else if (activeTab === 'garrison') renderGarrisonTab();
+          else if (activeTab === 'market') renderShopTab('market');
+          else if (activeTab === 'relics') renderShopTab('church');
+          else if (activeTab === 'rest') renderRestTab(false);
+          else if (activeTab === 'heal') renderRestTab(true);
+          else if (activeTab === 'port') renderPortTab();
+          else if (activeTab === 'tribute') renderTributeTab();
+          else if (activeTab === 'capture') renderCaptureTab();
+        };
+
+        render();
+        backdrop.classList.add('open');
+      }
+
       function checkPoiArrival(x, y) {
         const poi = findPoiAt(x, y);
         if (!poi) return;
-
-        const absHour = (state.day - 1) * 24 + state.hour;
-        const typeLabel = getBuildingTypeLabel(poi.kind);
-        const lines = [];
-        lines.push(`${typeLabel} · Размер: ${poi.sizeLabel || (poi.tiles ? poi.tiles.length + ' кл.' : '1 кл.')}`);
-        if (poi.lord) lines.push(`Феодал: ${poi.lord}`);
-        if (poi.gang) lines.push(`Банда: ${poi.gang}`);
-        if (poi.dailyIncome) lines.push(`Доход: +${poi.dailyIncome}/день`);
-        lines.push(poi.desc || '');
-
-        const buttons = [];
-        // Show sheltered AI actors inside this building (click to view army!)
-        if (isShelterPoi(poi)) {
-          const guests = (state.actors || []).filter(a => !a.defeated && getActorShelterPoi(a)?.id === poi.id);
-          for (const g of guests) {
-            lines.push(`Внутри укрылся: ${g.name} (${g.faction === 'feudal_blue' ? 'мирный' : 'враг'})`);
-            buttons.push({
-              label: `Армия: ${g.name}`,
-              onClick: () => openActorArmyDrawer(g)
-            });
-          }
-        }
-
-        // Dedicated quest step button(s) matching this POI (opens dialogue window!)
-        const poiSteps = [];
-        for (const q of (state.quests || [])) {
-          if (q.completed || !Array.isArray(q.steps)) continue;
-          for (const s of q.steps) {
-            if (!s.completed && s.received !== false && s.poiId === poi.id) poiSteps.push({ quest: q, step: s });
-          }
-        }
-        for (const { quest, step } of poiSteps) {
-          buttons.push({
-            label: step.title,
-            onClick: () => {
-              const hits = completeQuestSteps(s => s.id === step.id);
-              const dlgLines = [];
-              if (Array.isArray(step.infoDialogue) && step.infoDialogue.length) {
-                for (const d of step.infoDialogue) dlgLines.push(`${d.speaker}:\n«${d.text}»`);
-              } else {
-                dlgLines.push(step.desc || step.title);
-              }
-              const hit = hits[0];
-              if (hit && hit.step.kind === 'task') {
-                const rTxt = hit.rewardMana > 0
-                  ? `+${hit.rewardGold} зол., +${hit.rewardMana} маны`
-                  : `+${hit.rewardGold} зол.`;
-                dlgLines.push(`\nНаграда получена: ${rTxt}.`);
-              }
-              // Automatically point out the next contact/location if available
-              const nextStep = (hit && hit.unlockedSteps && hit.unlockedSteps[0]) || (quest.steps || []).find(s => !s.completed && s.received !== false);
-              const nextLoc = nextStep ? getStepLocation(nextStep) : null;
-              const dlgBtns = [];
-              if (nextLoc) {
-                dlgBtns.push({
-                  label: `Показать: ${nextLoc.label}`,
-                  onClick: () => focusCameraOnTile(nextLoc.x, nextLoc.y, `На карте: ${nextLoc.label}`)
-                });
-              }
-              dlgBtns.push({ label: 'Закрыть' });
-              updateHUD();
-              saveGame();
-              openModal(step.title, dlgLines.join('\n\n'), dlgBtns);
-            }
-          });
-        }
-        if (poi.kind === 'village') {
-          const elapsed = absHour - (poi.lastTributeAbsHour ?? -24);
-          if (elapsed >= 12) {
-            buttons.push({
-              label: `Собрать дань (+${poi.tributeGold || 60} зол., +12 маны)`,
-              onClick: () => {
-                const tg = poi.tributeGold || 60; state.gold += tg; state.mana += 12; state.periodStats.goldIn += tg; state.periodStats.manaIn += 12;
-                poi.lastTributeAbsHour = absHour;
-                poi.lastTributeBy = 'Вы';
-                Sound.coin();
-                updateHUD();
-                saveGame();
-                showToast(`Дань собрана: +${poi.tributeGold || 60} золота, +12 маны`);
-              }
-            });
-          } else {
-            lines.push(`Дань уже собрана (${poi.lastTributeBy || 'другим отрядом'}). Следующая через ${12 - elapsed} ч.`);
-          }
-        } else if (poi.kind === 'port' || poi.kind === 'castle_port') {
-          if (!state.hero.hasBoat) {
-            buttons.push({
-              label: 'Купить лодку (250 зол.)',
-              onClick: () => {
-                if (state.gold < 250) {
-                  showToast('Недостаточно золота (нужно 250)');
-                  return;
-                }
-                state.gold -= 250;
-                state.hero.hasBoat = true;
-                Sound.levelUp();
-                updateHUD();
-                saveGame();
-                showToast('Лодка куплена! Теперь можно плавать по воде.');
-              }
-            });
-          } else {
-            lines.push('Лодка уже есть — водные клетки доступны.');
-          }
-          if (poi.kind === 'castle_port') {
-            buttons.push({
-              label: 'Отдохнуть (+15 HP)',
-              onClick: () => {
-                state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + 15); });
-                Sound.spell();
-                saveGame();
-                showToast('Отряд отдохнул в стенах замка-порта');
-              }
-            });
-          }
-        } else if (poi.kind === 'castle' || poi.kind === 'fortress' || poi.kind === 'tower') {
-          buttons.push({ label: 'Нанять бойцов', onClick: () => openRecruitModal(poi.name, 'castle') });
-          buttons.push({
-            label: 'Отдохнуть (+15 HP)',
-            onClick: () => {
-              state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + 15); });
-              Sound.spell();
-              saveGame();
-              showToast('Отряд отдохнул в стенах постройки');
-            }
-          });
-        } else if (poi.kind === 'tavern') {
-          buttons.push({ label: 'Нанять наёмника', onClick: () => openRecruitModal(poi.name, 'tavern') });
-          buttons.push({
-            label: 'Отдохнуть (+20 маны, +20 HP)',
-            onClick: () => {
-              state.mana += 20; state.periodStats.manaIn += 20;
-              state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + 20); });
-              Sound.spell();
-              updateHUD();
-              saveGame();
-              showToast('Отдых в таверне: +20 маны и +20 HP отряду');
-            }
-          });
-        } else if (poi.kind === 'market') {
-          buttons.push({
-            label: 'Торговать на рынке',
-            onClick: () => openShopModal(poi.name, 'market')
-          });
-        } else if (poi.kind === 'altar') {
-          buttons.push({ label: 'Купить нежить', onClick: () => openRecruitModal(poi.name, 'altar') });
-        } else if (poi.kind === 'garrison') {
-          buttons.push({ label: 'Нанять бойцов', onClick: () => openRecruitModal(poi.name, 'castle') });
-        } else if (poi.kind === 'church' || poi.kind === 'monastery' || poi.kind === 'city') {
-          buttons.push({ label: poi.kind === 'city' ? 'Нанять армию' : 'Нанять служителей', onClick: () => openRecruitModal(poi.name, poi.kind === 'city' ? 'castle' : 'church') });
-          if (poi.kind === 'city') {
-            buttons.push({
-              label: 'Рынок и реликвии',
-              onClick: () => openShopModal(poi.name, 'city')
-            });
-          } else {
-            buttons.push({
-              label: 'Лавка реликвий',
-              onClick: () => openShopModal(poi.name, 'church')
-            });
-          }
-          buttons.push({
-            label: 'Исцелить отряд',
-            onClick: () => {
-              state.formation.forEach(u => { if (u) u.hp = u.maxHp; });
-              state.mana += 15;
-              Sound.spell();
-              updateHUD();
-              saveGame();
-              showToast('Здоровье и мана полностью восстановлены');
-            }
-          });
-        } else if (poi.kind === 'mill' || poi.kind === 'mine') {
-          if (!poi.captured) {
-            buttons.push({
-              label: `Захватить (+${poi.incomeBonus}/день)`,
-              onClick: () => {
-                poi.captured = true;
-                poi.ownerFaction = 'player';
-                state.dailyIncome += poi.incomeBonus;
-                Sound.levelUp();
-                updateHUD();
-                saveGame();
-                showToast(`${poi.name} захвачена! Доход +${poi.incomeBonus}/день`);
-              }
-            });
-          } else {
-            lines.push('Статус: уже под вашим контролем.');
-          }
-        }
-        buttons.push({ label: 'Закрыть' });
-
-        openModal(poi.name, lines.filter(Boolean).join('\n'), buttons);
+        openBuildingWindow(poi, 'building');
       }
 
       // ---------- UNIT STAT HELPERS ----------
@@ -2999,6 +4323,119 @@
         if (typeof u.defMagic !== 'number') u.defMagic = u.treeKey === 'mage' || u.treeKey === 'cleric' ? 14 : Math.max(3, Math.round((u.def || 10) * 0.55));
         if (typeof u.init !== 'number') u.init = (u.spd || 5) * 4 + (u.treeKey === 'archer' ? 12 : (u.treeKey === 'cavalry' ? 10 : 6));
         if (typeof u.acc !== 'number') u.acc = u.treeKey === 'archer' || u.treeKey === 'crossbow' ? 88 : (u.treeKey === 'mage' ? 92 : 80);
+      }
+
+      const ABILITY_LABELS = {
+        longWeapon: { text: 'Длинное оружие (Защ. ×3)', cls: '' },
+        pierce: { text: 'Проникающий удар (Защ. цели = 0)', cls: '' },
+        garrison: { text: 'Гарнизон (+70% защ. в строении)', cls: 'pos' },
+        healBless: { text: 'Лекарское умение', cls: 'grn' },
+        smite: { text: 'Кара Господня (+10 чист. урона)', cls: '' },
+        wrath: { text: 'Гнев Господень (+20 чист. урона)', cls: '' },
+        evasion: { text: 'Увёртливость (30% уклонение)', cls: 'pos' },
+        fastAttack: { text: 'Быстрая атака (+1 ход на 1-м раунде)', cls: '' },
+        splash: { text: 'Шквальная атака (1-й ход, игнор брони, площадь)', cls: '' },
+        poison: { text: 'Отравленное оружие (−15% HP/ход)', cls: 'neg' },
+        undeadBody: { text: 'Мертвец (−40% от стрел, 0 зол.)', cls: 'neg' },
+        fastDead: { text: 'Быстрый мертвец (иммун. к стрелам)', cls: 'neg' },
+        darkCaster: { text: 'Тёмный дар (без лечения)', cls: 'neg' },
+        undeadSupport: { text: 'Тёмное искусство (лечит нежить)', cls: 'neg' }
+      };
+
+      function getUnitAbilitiesList(u) {
+        if (!u) return [];
+        const out = [];
+        if (u.ability && ABILITY_LABELS[u.ability]) out.push(ABILITY_LABELS[u.ability]);
+        if (u.ignoreArmor && u.ability !== 'splash') out.push({ text: 'Игнор брони', cls: '' });
+        if (u.physResist >= 0.99) out.push({ text: 'Неуязвимость (физ.)', cls: 'pos' });
+        else if (u.physResist > 0) out.push({ text: `Сопр. физ. урону ${Math.round(u.physResist * 100)}%`, cls: 'pos' });
+        if (u.magicResist > 0) out.push({ text: `Иммун. к магии ${Math.round(u.magicResist * 100)}%`, cls: 'pos' });
+        if (u.regen > 0) out.push({ text: `Регенерация ${Math.round(u.regen * 100)}%`, cls: 'grn' });
+        if (u.lifesteal > 0) out.push({ text: `Вампиризм ${Math.round(u.lifesteal * 100)}%`, cls: 'neg' });
+        if (u.name === 'Лич' || u.name === 'Рыцарь смерти') out.push({ text: 'Проклятие смерти (убийца гибнет)', cls: 'neg' });
+        else if (u.deathCurse > 0) out.push({ text: `Яростный дух (ответ ${Math.round(u.deathCurse * 100)}%)`, cls: 'neg' });
+        if (u.healAmt > 0) out.push({ text: `Лечение +${u.healAmt}`, cls: 'grn' });
+        if (u.blessAtk || u.blessDef) out.push({ text: `Благосл. +${u.blessAtk || 0}/+${u.blessDef || 0}`, cls: 'pos' });
+        if (u.blessInit || u.blessActions) out.push({ text: `Ускор. +${u.blessInit || 0} иниц.${u.blessActions ? ' / +' + u.blessActions + ' ход' : ''}`, cls: 'pos' });
+        if (u.curseAtk || u.curseDef) out.push({ text: `Прокл. −${u.curseAtk || 0}/−${u.curseDef || 0}`, cls: 'neg' });
+        if (u.curseInit || u.curseActions) out.push({ text: `Замедл. −${u.curseInit || 0} иниц.${u.curseActions ? ' / −' + u.curseActions + ' ход' : ''}`, cls: 'neg' });
+        if (u.cursed) out.push({ text: 'ПРОКЛЯТ (−25%)', cls: 'neg' });
+        if (u.blessed) out.push({ text: 'БЛАГОСЛОВЛЁН (+25%)', cls: 'pos' });
+        if (u.poisoned) out.push({ text: 'ОТРАВЛЕН (−15%/ход)', cls: 'grn' });
+        return out;
+      }
+
+      function formatUnitAbilitiesHtml(u) {
+        const list = getUnitAbilitiesList(u);
+        if (!list.length) return '';
+        return `<div class="abil-list">${list.map(a => `<span class="abil-pill ${a.cls}">${a.text}</span>`).join('')}</div>`;
+      }
+
+      function getUnitEvoContext(unit) {
+        if (!unit) return { tree: null, curTier: 0, curNodeId: null, nextNodes: [] };
+        const tree = EVO_TREES[unit.treeKey] || EVO_TREES.militia;
+        const curTier = Math.max(0, Math.min(unit.tier || 0, tree.length - 1));
+        const curArr = tree[curTier] || [];
+        let curNode = curArr.find(n => n.id === unit.nodeId) || curArr.find(n => n.name === unit.name) || curArr[0];
+        const curNodeId = curNode ? curNode.id : unit.nodeId;
+        const nextArr = tree[curTier + 1] || [];
+        const nextNodes = nextArr.filter(n => !n.parent || n.parent === curNodeId);
+        return { tree, curTier, curNodeId, nextNodes };
+      }
+
+      function evolveUnitToNode(unit, ti, node) {
+        if (!unit || !node) return false;
+        const ctx = getUnitEvoContext(unit);
+        if (ti !== ctx.curTier + 1 || (node.parent && node.parent !== ctx.curNodeId)) {
+          showToast('Нельзя перейти в чужую ветку развития!');
+          return false;
+        }
+        const freeEvo = (unit.evoPoints || 0) > 0;
+        const cost = freeEvo ? 0 : (node.cost || 0);
+        if (!freeEvo && state.gold < cost) {
+          showToast(`Нужен новый уровень или ${cost} золота!`);
+          return false;
+        }
+        if (freeEvo) unit.evoPoints -= 1;
+        else state.gold -= cost;
+        unit.tier = ti;
+        unit.nodeId = node.id;
+        unit.name = node.name;
+        unit.role = node.role;
+        unit.trait = node.trait;
+        if (!freeEvo) unit.level = (unit.level || 1) + 1;
+        unit.maxHp = Math.max(unit.maxHp, node.hp);
+        unit.hp = unit.maxHp;
+        unit.atk = node.atk;
+        unit.def = node.def ?? 0;
+        unit.defMelee = node.defMelee ?? node.def ?? 0;
+        unit.defRanged = node.defRanged ?? node.def ?? 0;
+        unit.init = node.init ?? unit.init ?? 10;
+        unit.spd = node.spd ?? 5;
+        unit.actions = node.actions ?? 1;
+        unit.upkeep = node.upkeep ?? 0;
+        unit.ability = node.ability || null;
+        unit.ignoreArmor = !!node.ignoreArmor;
+        unit.magicResist = node.magicResist || 0;
+        unit.regen = node.regen || 0;
+        unit.lifesteal = node.lifesteal || 0;
+        unit.physResist = node.physResist || 0;
+        unit.deathCurse = node.deathCurse || 0;
+        unit.healAmt = node.healAmt || 0;
+        unit.blessAtk = node.blessAtk || 0;
+        unit.blessDef = node.blessDef || 0;
+        unit.blessInit = node.blessInit || 0;
+        unit.blessActions = node.blessActions || 0;
+        unit.curseAtk = node.curseAtk || 0;
+        unit.curseDef = node.curseDef || 0;
+        unit.curseInit = node.curseInit || 0;
+        unit.curseActions = node.curseActions || 0;
+        unit.bonusPureDmg = node.bonusPureDmg || 0;
+        Sound.levelUp();
+        updateHUD();
+        saveGame();
+        showToast(`Развитие: «${unit.name}»!`);
+        return true;
       }
 
       function computeUnitStats(u) {
@@ -3030,13 +4467,14 @@
         while (u.xp >= u.maxXp) {
           u.xp -= u.maxXp;
           u.level += 1;
-          u.maxXp = u.level * 100;
+          u.maxXp = Math.round(120 * Math.pow(1.65, u.level - 1));
           u.maxHp += 10;
           u.hp = Math.min(u.maxHp, u.hp + 10);
           u.atk += 2;
           u.defMelee += 1;
           u.defRanged += 1;
           u.init += 1;
+          u.evoPoints = (u.evoPoints || 0) + 1;
           leveled++;
         }
         return { gain, leveled };
@@ -3227,8 +4665,11 @@
       let battle = null;
       let battleAiTimer = null;
 
-      function getUnitActionsMax(treeKey, atkType, nodeName) {
-        if (treeKey === 'crossbow') return 1;
+      function getUnitActionsMax(treeKey, atkType, nodeName, unitActions) {
+        if (typeof unitActions === 'number' && unitActions >= 1) return unitActions;
+        if (nodeName === 'Мечник' || nodeName === 'Мастер меча') return 2;
+        if (treeKey === 'huntress') return 3;
+        if (treeKey === 'crossbow' || treeKey === 'artillery') return 1;
         if (treeKey === 'archer' || treeKey === 'mage' || treeKey === 'cleric') return 2;
         if (nodeName && (nodeName.includes('лучник') || nodeName.includes('Лич'))) return 2;
         return atkType === 'magic' ? 2 : 1;
@@ -3244,7 +4685,7 @@
           const def = eu.def || baseT.def || 10;
           const spd = baseT.spd || 5;
           const isRangedName = eu.name && (eu.name.includes('лучник') || eu.name.includes('Лич') || eu.name.includes('Арбалет'));
-          const atkType = (eu.treeKey === 'archer' || eu.treeKey === 'crossbow' || (eu.name && eu.name.includes('лучник')))
+          const atkType = (eu.treeKey === 'archer' || eu.treeKey === 'crossbow' || eu.treeKey === 'huntress' || eu.treeKey === 'artillery' || eu.name === 'Браконьер' || (eu.name && eu.name.includes('лучник')))
             ? 'ranged'
             : ((eu.treeKey === 'mage' || eu.treeKey === 'cleric' || (eu.name && eu.name.includes('Лич'))) ? 'magic' : 'melee');
           const icon = eu.treeKey === 'undead_skel' ? 'skeleton' : (eu.treeKey === 'undead_zombie' ? 'zombie' : eu.treeKey);
@@ -3254,8 +4695,10 @@
             hp: maxHp, maxHp, atk, atkType,
             defMelee: def, defRanged: Math.max(4, Math.round(def * 0.78)),
             defMagic: (atkType === 'magic' || actor.faction === 'undead') ? 13 : Math.max(3, Math.round(def * 0.55)),
-            init: spd * 4 + (atkType === 'ranged' ? 10 : 6),
-            spd, actionsMax: getUnitActionsMax(eu.treeKey, atkType, eu.name), actionsLeft: 0,
+            init: (typeof eu.init === 'number' ? eu.init : (typeof baseT.init === 'number' ? baseT.init : (spd * 3 + 4))),
+            treeKey: eu.treeKey,
+            ability: eu.ability || baseT.ability || null, ignoreArmor: !!(eu.ignoreArmor || baseT.ignoreArmor), magicResist: eu.magicResist || baseT.magicResist || 0, regen: eu.regen || baseT.regen || 0, healAmt: eu.healAmt || baseT.healAmt || 0, blessAtk: eu.blessAtk || baseT.blessAtk || 0, blessDef: eu.blessDef || baseT.blessDef || 0, blessInit: eu.blessInit || baseT.blessInit || 0, blessActions: eu.blessActions || baseT.blessActions || 0, curseAtk: eu.curseAtk || baseT.curseAtk || 0, curseDef: eu.curseDef || baseT.curseDef || 0, curseInit: eu.curseInit || baseT.curseInit || 0, curseActions: eu.curseActions || baseT.curseActions || 0, bonusPureDmg: eu.bonusPureDmg || baseT.bonusPureDmg || 0, lifesteal: eu.lifesteal || baseT.lifesteal || 0, physResist: eu.physResist || baseT.physResist || 0, deathCurse: eu.deathCurse || baseT.deathCurse || 0,
+            spd, actionsMax: getUnitActionsMax(eu.treeKey, atkType, eu.name, eu.actions || baseT.actions), actionsLeft: 0,
             guarding: false, dmgDealt: 0
           };
           if (atkType === 'melee' && !isRangedName) front.push(uObj);
@@ -3299,14 +4742,15 @@
         const allies = state.formation.map((u, slotIdx) => {
           if (!u || u.hp <= 0) return null;
           const st = computeUnitStats(u);
-          const atkType = (u.treeKey === 'archer' || u.treeKey === 'crossbow') ? 'ranged' : (u.treeKey === 'mage' || u.treeKey === 'cleric' ? 'magic' : 'melee');
+          const atkType = (u.treeKey === 'archer' || u.treeKey === 'crossbow' || u.treeKey === 'huntress' || u.treeKey === 'artillery' || u.nodeId === 'poacher' || u.name === 'Браконьер') ? 'ranged' : (u.treeKey === 'mage' || u.treeKey === 'cleric' || u.treeKey === 'abbot' || u.treeKey === 'ghost' ? 'magic' : 'melee');
           return {
-            uid: 'a_' + slotIdx, side: 'ally', slotIdx, refUnit: u,
+            uid: 'a_' + slotIdx, side: 'ally', slotIdx, refUnit: u, treeKey: u.treeKey,
             name: u.name, icon: u.icon, level: u.level, role: u.role, trait: u.trait,
             hp: u.hp, maxHp: st.maxHp, atk: st.atk, atkType,
             defMelee: st.defMelee, defRanged: st.defRanged, defMagic: st.defMagic,
             init: st.init, spd: st.spd,
-            actionsMax: getUnitActionsMax(u.treeKey, atkType, u.name), actionsLeft: 0,
+            ability: u.ability || null, ignoreArmor: !!u.ignoreArmor, magicResist: u.magicResist || 0, regen: u.regen || 0, healAmt: u.healAmt || 0, blessAtk: u.blessAtk || 0, blessDef: u.blessDef || 0, blessInit: u.blessInit || 0, blessActions: u.blessActions || 0, curseAtk: u.curseAtk || 0, curseDef: u.curseDef || 0, curseInit: u.curseInit || 0, curseActions: u.curseActions || 0, bonusPureDmg: u.bonusPureDmg || 0, lifesteal: u.lifesteal || 0, physResist: u.physResist || 0, deathCurse: u.deathCurse || 0,
+            actionsMax: getUnitActionsMax(u.treeKey, atkType, u.name, u.actions), actionsLeft: 0,
             guarding: false, dmgDealt: 0
           };
         });
@@ -3330,7 +4774,7 @@
 
         rebuildTurnOrder();
         const firstAct = currentActor();
-        if (firstAct) firstAct.actionsLeft = firstAct.actionsMax;
+        if (firstAct) firstAct.actionsLeft = firstAct.actionsMax + ((firstAct.ability === 'fastAttack' && battle.round === 1) ? 1 : 0);
         openDrawer = 'battle';
         battleDrawerTitle.textContent = `Бой · ${actor.name}`;
         drawerBattle.classList.add('open');
@@ -3375,7 +4819,13 @@
         if (!battle) return;
         const alive = allLivingBattleUnits();
         const atkSide = battle.attackerSide || 'ally';
-        alive.sort((a, b) => (b.init - a.init) || (a.side === atkSide ? -1 : 1));
+        alive.sort((a, b) => {
+          const aBarrage = a.ability === 'splash' && b.init <= 35;
+          const bBarrage = b.ability === 'splash' && a.init <= 35;
+          if (aBarrage !== bBarrage) return aBarrage ? -1 : 1;
+          if (b.init !== a.init) return b.init - a.init;
+          return a.side === atkSide ? -1 : (b.side === atkSide ? 1 : 0);
+        });
         battle.order = alive.map(u => u.uid);
         battle.turnIdx = 0;
       }
@@ -3447,48 +4897,164 @@
 
       function performStrike(attacker, defender) {
         if (!attacker || !defender || defender.hp <= 0) return;
-        // Послушница / Целитель: 1st cast = Благословение (+25% Атк/Защ, blue mark), subsequent = Исцеление!
-        if (attacker.treeKey === 'cleric') {
+        // Послушница / Целитель / Аббат (поддержка союзников)
+        // Правило: если союзник ранен -> ЛЕЧИМ; благословение возможно ТОЛЬКО если юнит полностью ЗДОРОВ (hp >= maxHp)!
+        if ((attacker.treeKey === 'cleric' && attacker.ability !== 'darkCaster') || (attacker.ability === 'darkCaster' && defender.side === attacker.side) || (attacker.ability === 'undeadSupport' && defender.side === attacker.side) || (attacker.ability === 'healBless' && defender.side === attacker.side) || (attacker.treeKey === 'abbot' && defender.side === attacker.side)) {
           if (defender.side !== attacker.side) return;
-          if (!defender.blessed) {
-            defender.blessed = true;
-            if (defender.hp < defender.maxHp) {
-              defender.hp = Math.min(defender.maxHp, defender.hp + 12);
+          const isTargetUndead = ['undead_skel', 'undead_zombie', 'vampire', 'death_knight', 'ghost'].includes(defender.treeKey);
+          const isWounded = defender.hp < defender.maxHp;
+          if (isWounded && attacker.ability !== 'darkCaster') {
+            if (isTargetUndead && attacker.ability !== 'undeadSupport') {
+              battle.log = `Светлое исцеление не действует на нежить «${defender.name}»!`;
+            } else {
+              const healAmt = attacker.healAmt || Math.max(14, Math.round(attacker.atk * 1.45));
+              defender.hp = Math.min(defender.maxHp, defender.hp + healAmt);
+              attacker.dmgDealt += 18;
+              battle.lastFx = { uid: defender.uid, text: '', kind: 'heal' };
+              Sound.spell();
+              battle.log = `${attacker.name} исцеляет «${defender.name}»!`;
             }
+          } else if (isWounded && attacker.ability === 'darkCaster') {
+            battle.log = `${attacker.name} не умеет лечить — благословение возможно лишь на здорового бойца!`;
+          } else if (!defender.blessed) {
+            defender.blessed = true;
+            defender._blessAppliedRound = battle.round;
+            const dAtk = attacker.blessAtk || 0;
+            const dDef = attacker.blessDef || 0;
+            const dInit = attacker.blessInit || 0;
+            const dAct = attacker.blessActions || 0;
+            defender._blessDelta = { atk: dAtk, def: dDef, init: dInit, act: dAct };
+            defender.atk += dAtk;
+            defender.defMelee += dDef;
+            defender.defRanged += dDef;
+            defender.init += dInit;
+            defender.actionsMax += dAct;
             attacker.dmgDealt += 18;
             battle.lastFx = { uid: defender.uid, text: '', kind: 'heal' };
             Sound.spell();
-            battle.log = `${attacker.name} благословляет «${defender.name}»!`;
+            battle.log = dInit
+              ? `${attacker.name} ускоряет и благословляет «${defender.name}» (1 раунд)!`
+              : `${attacker.name} благословляет «${defender.name}» (1 раунд)!`;
           } else {
-            const healAmt = Math.max(14, Math.round(attacker.atk * 1.45));
-            defender.hp = Math.min(defender.maxHp, defender.hp + healAmt);
-            attacker.dmgDealt += 18;
-            battle.lastFx = { uid: defender.uid, text: '', kind: 'heal' };
-            Sound.spell();
-            battle.log = `${attacker.name} исцеляет «${defender.name}»!`;
+            battle.log = `«${defender.name}» уже благословлён и здоров!`;
           }
           return;
         }
-        // Маг: 1st hit ONLY applies Проклятие (−25% Атк/Защ, red mark); 2nd hit on cursed target deals damage!
+        // Маг: 1st hit ONLY applies Проклятие (1 раунд, red mark); 2nd hit on cursed target deals damage!
         if (attacker.atkType === 'magic' && !defender.cursed) {
           defender.cursed = true;
+          defender._curseAppliedRound = battle.round;
+          const prevAtk = defender.atk, prevDefM = defender.defMelee, prevDefR = defender.defRanged, prevInit = defender.init, prevAct = defender.actionsMax;
+          if (attacker.curseInit) defender.init = Math.max(1, defender.init - attacker.curseInit);
+          if (attacker.curseActions) defender.actionsMax = Math.max(1, defender.actionsMax - attacker.curseActions);
+          if (attacker.curseAtk) defender.atk = Math.max(1, defender.atk - attacker.curseAtk);
+          if (attacker.curseDef) {
+            defender.defMelee = Math.max(0, defender.defMelee - attacker.curseDef);
+            defender.defRanged = Math.max(0, defender.defRanged - attacker.curseDef);
+          }
+          defender._curseDelta = {
+            atk: prevAtk - defender.atk,
+            defM: prevDefM - defender.defMelee,
+            defR: prevDefR - defender.defRanged,
+            init: prevInit - defender.init,
+            act: prevAct - defender.actionsMax
+          };
+          // DARK_GIFT / DARK_ART: тёмные маги дополнительно снимают HP при проклятии
+          if (attacker.ability === 'darkCaster' || attacker.ability === 'undeadSupport' || attacker.treeKey === 'undead_skel') {
+            const drain = attacker.name === 'Ведьма' || attacker.name === 'Лич' || attacker.name === 'Архилич' ? 12 : 6;
+            defender.hp = Math.max(1, defender.hp - drain);
+          }
           attacker.dmgDealt += 12;
           battle.lastFx = { uid: defender.uid, text: '', kind: 'dmg' };
           Sound.spell();
-          battle.log = `${attacker.name} проклинает «${defender.name}»!`;
+          battle.log = attacker.curseInit
+            ? `${attacker.name} замедляет проклятием «${defender.name}»!`
+            : `${attacker.name} проклинает «${defender.name}»!`;
           return;
         }
-        // 100% hit rate (accuracy removed!) with Curse (−25%) & Bless (+25%) modifiers
+        const isPhys = attacker.atkType !== 'magic';
+        // EVASION: 30% шанс отменить физическую атаку (70% проходят)
+        if (defender.ability === 'evasion' && isPhys && Math.random() < 0.30) {
+          battle.lastFx = { uid: defender.uid, text: '', kind: 'dmg' };
+          Sound.click();
+          battle.log = `${defender.name} уклоняется от атаки «${attacker.name}»!`;
+          return;
+        }
+        // FAST_UNDEAD (Рыцарь смерти): невосприимчивость к стрелковому оружию
+        if (defender.ability === 'fastDead' && attacker.atkType === 'ranged') {
+          battle.log = `${defender.name} невосприимчив к стрелам «${attacker.name}»!`;
+          return;
+        }
+        // Curse (−25%) & Bless (+25%) modifiers
         const atkMult = (attacker.cursed ? 0.75 : 1) * (attacker.blessed ? 1.25 : 1);
         const defMult = (defender.cursed ? 0.75 : 1) * (defender.blessed ? 1.25 : 1);
-        const rawDef = attacker.atkType === 'ranged' ? defender.defRanged
-          : (attacker.atkType === 'magic' ? defender.defMagic : defender.defMelee);
+        let rawDef = attacker.atkType === 'ranged' ? (defender.defRanged || 0)
+          : (attacker.atkType === 'magic' ? 0 : (defender.defMelee || 0));
+        // LONG_WEAPON (Стражник, Алебардист, Гвардеец): Защита * 3 против физ. атак!
+        if (isPhys && defender.ability === 'longWeapon') rawDef *= 3;
+        // GARRISON: +70% защиты союзникам при обороне строения
+        const defFriends = defender.side === 'ally' ? battle.allies : battle.enemies;
+        const hasGarrison = defFriends.some(f => f && f.ability === 'garrison');
+        if (hasGarrison && getHeroShelterPoi()) rawDef = Math.round(rawDef * 1.7);
+        // PIERCING_STRIKE / BARRAGE_ATTACK: Target_Defense = 0!
+        if (isPhys && (attacker.ignoreArmor || attacker.ability === 'pierce' || attacker.ability === 'splash')) {
+          rawDef = 0;
+        }
         const effDef = Math.round(rawDef * defMult * (defender.guarding ? 1.45 : 1));
-        const dmg = Math.max(5, Math.round(attacker.atk * atkMult * (0.92 + Math.random() * 0.18) - effDef * 0.45));
-        defender.hp = Math.max(0, defender.hp - dmg);
-        attacker.dmgDealt += dmg;
+        // Базовая формула: Урон = max(1, Атака - Защита)
+        let dmg = Math.max(1, Math.round(attacker.atk * atkMult - effDef));
+        // Магическая защита (только для магии)
+        if (!isPhys && defender.magicResist) {
+          dmg = defender.magicResist >= 0.99 ? 0 : Math.max(1, Math.round(dmg * (1 - defender.magicResist)));
+        }
+        // UNDEAD: сниженный урон от стрелкового оружия (−40%)
+        if (defender.ability === 'undeadBody' && attacker.atkType === 'ranged') {
+          dmg = Math.max(1, Math.round(dmg * 0.6));
+        }
+        // Тёмный дар (Вурдалак/Вампир/Носферату) и Бесплотность (Дух/Призрак): снижение физ. урона
+        if (defender.physResist && isPhys) {
+          dmg = defender.physResist >= 0.99 ? 0 : Math.max(1, Math.round(dmg * (1 - defender.physResist)));
+        }
+        // INVULNERABILITY (Дух, Призрак): чистый бонусный урон всё равно проходит!
+        let pureBonus = 0;
+        if (attacker.ability === 'smite') pureBonus += 10; // DIVINE_PUNISHMENT (+10 чист. урона)
+        if (attacker.ability === 'wrath') pureBonus += (attacker.bonusPureDmg || 20); // DIVINE_WRATH (+20 чист. урона)
+        // Священники и церковные воины наносят +50% урона нежити (кроме ветки Еретиков)
+        const isHolyUnit = (attacker.treeKey === 'cleric' && attacker.ability !== 'darkCaster')
+          || (attacker.treeKey === 'abbot')
+          || (attacker.treeKey === 'mage' && !['healer_el', 'wizard', 'archmage'].includes(attacker.nodeId));
+        const isUndeadTarget = ['undead_zombie', 'vampire', 'death_knight', 'ghost'].includes(defender.treeKey)
+          || ['necrolyte', 'necromancer', 'lich', 'archlich'].includes(defender.nodeId);
+        if (isHolyUnit && isUndeadTarget) {
+          dmg = Math.round(dmg * 1.5);
+        }
+        const totalDmg = dmg + pureBonus;
+        defender.hp = Math.max(0, defender.hp - totalDmg);
+        // Вампиризм: от фактически снятых HP
+        if (attacker.lifesteal && isPhys && attacker.hp > 0 && attacker.hp < attacker.maxHp) {
+          attacker.hp = Math.min(attacker.maxHp, attacker.hp + Math.max(1, Math.round(totalDmg * attacker.lifesteal)));
+        }
+        // DEATH_CURSE (Лич, Рыцарь смерти): убийца погибает мгновенно!
+        if (defender.hp <= 0 && (defender.name === 'Лич' || defender.name === 'Рыцарь смерти')) {
+          attacker.hp = 0;
+          if (attacker.side === 'ally') removeDeadFromGrid(battle.allies, attacker.uid);
+          else removeDeadFromGrid(battle.enemies, attacker.uid);
+          battle.log = `Проклятие смерти «${defender.name}» губит «${attacker.name}»!`;
+        } else if (defender.hp <= 0 && defender.deathCurse && attacker.hp > 0) {
+          // FURIOUS_SPIRIT / Призраки: ответный урон убийце с учётом сопротивления магии смерти
+          const rawRetal = Math.max(3, Math.round(attacker.maxHp * defender.deathCurse));
+          const retal = Math.max(1, Math.round(rawRetal * (1 - (attacker.magicResist || 0))));
+          attacker.hp = Math.max(1, attacker.hp - retal);
+        }
+        attacker.dmgDealt += totalDmg;
         battle.lastFx = { uid: defender.uid, text: '', kind: 'dmg' };
         Sound.equip();
+        // Отравленное оружие (Ассасин): накладывает яд!
+        let poisonApplied = false;
+        if (attacker.ability === 'poison' && defender.hp > 0 && !defender.poisoned) {
+          defender.poisoned = true;
+          poisonApplied = true;
+        }
         if (defender.hp <= 0) {
           battle.log = `${attacker.name} поверг «${defender.name}»!`;
           if (defender.side === 'ally') {
@@ -3499,15 +5065,39 @@
             autoAdvanceRows(battle.enemies, battle.actor.name);
           }
         } else {
-          battle.log = `${attacker.name} атаковал «${defender.name}»!`;
+          battle.log = poisonApplied
+            ? `${attacker.name} отравляет «${defender.name}»!`
+            : `${attacker.name} атаковал «${defender.name}»!`;
+        }
+        // Шквальная атака (Бомбардир / Пушкарь): 50% урона по площади ещё до 2 врагам!
+        if (attacker.ability === 'splash') {
+          const splashGrid = defender.side === 'ally' ? battle.allies : battle.enemies;
+          const others = splashGrid.filter(u => u && u.uid !== defender.uid && u.hp > 0);
+          const splashTargets = others.slice(0, 2);
+          const splashDmg = Math.max(5, Math.round(dmg * 0.5));
+          let hitNames = [];
+          for (const st of splashTargets) {
+            st.hp = Math.max(0, st.hp - splashDmg);
+            attacker.dmgDealt += splashDmg;
+            hitNames.push(st.name);
+            if (st.hp <= 0) {
+              removeDeadFromGrid(splashGrid, st.uid);
+            }
+          }
+          if (hitNames.length) {
+            autoAdvanceRows(splashGrid, defender.side === 'ally' ? 'Ваш отряд' : battle.actor.name);
+            battle.log = `${attacker.name} накрывает залпом «${defender.name}» и ещё ${hitNames.join(', ')}!`;
+          }
         }
       }
 
       function pickAiTarget(attacker, validTargets) {
-        if (attacker.treeKey === 'cleric') {
+        if (attacker.treeKey === 'cleric' && attacker.ability !== 'darkCaster') {
+          const wounded = validTargets.filter(u => u.hp < u.maxHp);
+          if (wounded.length) return [...wounded].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
           const unblessed = validTargets.filter(u => !u.blessed);
-          if (unblessed.length) return [...unblessed].sort((a, b) => a.hp - b.hp)[0];
-          return [...validTargets].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+          if (unblessed.length) return unblessed[0];
+          return validTargets[0];
         }
         const fac = battle.actor.faction;
         if (fac === 'bandit' || fac === 'pirate') {
@@ -3570,10 +5160,17 @@
           }
           Sound.levelUp();
           closeBattleScreen();
+          const evoIdx = state.formation.findIndex(u => u && (u.evoPoints || 0) > 0 && getUnitEvoContext(u).nextNodes.length > 0);
+          const vBtns = evoIdx >= 0
+            ? [
+                { label: '★ Развить бойца', onClick: () => { selectedSlot = evoIdx; showTreeView = true; selectedTreeNodeId = getUnitEvoContext(state.formation[evoIdx]).nextNodes[0]?.id || null; toggleDrawer('army'); } },
+                { label: 'Отлично' }
+              ]
+            : [{ label: 'Отлично' }];
           openModal(
             isActFinaleWin ? 'Акт I завершён!' : 'Победа!',
-            `Отряд «${actor.name}» разбит!\nДобыча: +${loot} золота\nБойцы получили опыт за урон${totalLevels ? ` (новых уровней: ${totalLevels})` : ''}.${storyNote}`,
-            [{ label: 'Отлично' }]
+            `Отряд «${actor.name}» разбит!\nДобыча: +${loot} золота\nБойцы получили опыт за урон${totalLevels ? ` (новых уровней: ${totalLevels})` : ''}.${evoIdx >= 0 ? '\nДоступно новое развитие в ветке!' : ''}${storyNote}`,
+            vBtns
           );
         } else {
           aiRecruitOrUpgrade(actor, true);
@@ -3603,7 +5200,33 @@
         const nextU = currentActor();
         if (nextU) {
           nextU.guarding = false;
-          nextU.actionsLeft = nextU.actionsMax;
+          nextU.actionsLeft = nextU.actionsMax + ((nextU.ability === 'fastAttack' && battle.round === 1) ? 1 : 0);
+          if (nextU.blessed && nextU._blessAppliedRound !== undefined && battle.round > nextU._blessAppliedRound) {
+            const d = nextU._blessDelta || {};
+            nextU.atk = Math.max(1, nextU.atk - (d.atk || 0));
+            nextU.defMelee = Math.max(0, nextU.defMelee - (d.def || 0));
+            nextU.defRanged = Math.max(0, nextU.defRanged - (d.def || 0));
+            nextU.init = Math.max(1, nextU.init - (d.init || 0));
+            nextU.actionsMax = Math.max(1, nextU.actionsMax - (d.act || 0));
+            nextU.blessed = false;
+            nextU._blessDelta = null;
+          }
+          if (nextU.cursed && nextU._curseAppliedRound !== undefined && battle.round > nextU._curseAppliedRound) {
+            const d = nextU._curseDelta || {};
+            nextU.atk += (d.atk || 0);
+            nextU.defMelee += (d.defM || 0);
+            nextU.defRanged += (d.defR || 0);
+            nextU.init += (d.init || 0);
+            nextU.actionsMax += (d.act || 0);
+            nextU.cursed = false;
+            nextU._curseDelta = null;
+          }
+          if (nextU.hp > 0 && (nextU.regen || nextU.poisoned)) {
+            const netPct = (nextU.regen || 0) - (nextU.poisoned ? 0.15 : 0);
+            const delta = Math.round(nextU.maxHp * netPct);
+            if (delta > 0) nextU.hp = Math.min(nextU.maxHp, nextU.hp + delta);
+            else if (delta < 0) nextU.hp = Math.max(1, nextU.hp + delta);
+          }
         }
         renderBattle();
         maybeTriggerAiTurn();
@@ -3669,7 +5292,7 @@
           const isTgtSel = battle.targetUid === u.uid && isTgt;
           return `
             <div class="b-cell ${isActing ? 'acting' : ''} ${isIns ? 'inspected' : ''} ${isTgt ? 'targetable' : ''} ${isTgtSel ? 'target-sel' : ''} ${(battle.lastFx && battle.lastFx.uid === u.uid && battle.lastFx.kind === 'dmg') ? 'hit-flash' : ''}" data-buid="${u.uid}">
-              ${(u.cursed || u.blessed) ? `<div class="b-status-dots">${u.cursed ? '<span class="b-status-dot curse" title="Проклятие"></span>' : ''}${u.blessed ? '<span class="b-status-dot bless" title="Благословение"></span>' : ''}</div>` : ''}
+              ${(u.cursed || u.blessed || u.poisoned) ? `<div class="b-status-dots">${u.cursed ? '<span class="b-status-dot curse" title="Проклятие"></span>' : ''}${u.blessed ? '<span class="b-status-dot bless" title="Благословение"></span>' : ''}${u.poisoned ? '<span class="b-status-dot poison" title="Отравление"></span>' : ''}</div>` : ''}
               <div class="b-dmg-fill" style="height:${missingPct}%"></div>
               ${svgIcon(u.icon)}
               <div class="b-name">${u.name}</div>
@@ -3703,9 +5326,10 @@
             <div class="stat-row">
               <div class="stat-box"><div class="stat-box-label">Рук. защ.</div><div class="stat-box-val">${inspected.defMelee}</div></div>
               <div class="stat-box"><div class="stat-box-label">Стр. защ.</div><div class="stat-box-val">${inspected.defRanged}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Маг. защ.</div><div class="stat-box-val">${inspected.defMagic}</div></div>
+              <div class="stat-box"><div class="stat-box-label">Маг. защ.</div><div class="stat-box-val">${Math.round((inspected.magicResist || 0) * 100)}%</div></div>
               <div class="stat-box"><div class="stat-box-label">Скорость</div><div class="stat-box-val">${inspected.spd}</div></div>
             </div>
+            ${formatUnitAbilitiesHtml(inspected)}
           </div>` : ''}
 
           <div class="section-bar"><span>Враг · ${battle.actor.name}</span><span>${meleeBlockedInBack ? '2-й ряд: только переход!' : 'Ряд 1 / 2'}</span></div>
@@ -3916,6 +5540,7 @@
               ${svgIcon(u.icon)}
               <div class="unit-cell-name">${u.name}</div>
               <div class="unit-cell-lvl">Ур. ${u.level}</div>
+              ${(u && (u.evoPoints || 0) > 0 && getUnitEvoContext(u).nextNodes.length > 0) ? '<div class="slot-evo-star" title="Доступно развитие">★</div>' : ''}
               <div class="hp-bar"><div class="hp-bar-fill" style="width:${pct}%"></div></div>
             </div>
           `;
@@ -3943,14 +5568,16 @@
               <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${st.hp}/${st.maxHp}</div></div>
               <div class="stat-box"><div class="stat-box-label">Атака</div><div class="stat-box-val">${st.atk}</div></div>
               <div class="stat-box"><div class="stat-box-label">Инициатива</div><div class="stat-box-val">${st.init}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Ходов</div><div class="stat-box-val">${(unit.treeKey === "archer" || unit.treeKey === "mage" || unit.treeKey === "cleric") ? 2 : 1}</div></div>
+              <div class="stat-box"><div class="stat-box-label">Ходов</div><div class="stat-box-val">${unit.actions || getUnitActionsMax(unit.treeKey, (unit.treeKey === 'archer' || unit.treeKey === 'crossbow' || unit.treeKey === 'huntress' || unit.treeKey === 'artillery' || unit.nodeId === 'poacher') ? 'ranged' : ((unit.treeKey === 'mage' || unit.treeKey === 'cleric' || unit.treeKey === 'abbot' || unit.treeKey === 'ghost') ? 'magic' : 'melee'), unit.name, unit.actions)}</div></div>
             </div>
             <div class="stat-row">
               <div class="stat-box"><div class="stat-box-label">Рук. защ.</div><div class="stat-box-val">${st.defMelee}</div></div>
               <div class="stat-box"><div class="stat-box-label">Стр. защ.</div><div class="stat-box-val">${st.defRanged}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Маг. защ.</div><div class="stat-box-val">${st.defMagic}</div></div>
+              <div class="stat-box"><div class="stat-box-label">Маг. защ.</div><div class="stat-box-val">${Math.round((unit.magicResist || 0) * 100)}%</div></div>
               <div class="stat-box"><div class="stat-box-label">Опыт</div><div class="stat-box-val">${st.xp}/${st.maxXp}</div></div>
             </div>
+            ${formatUnitAbilitiesHtml(unit)}
+            ${(getUnitEvoContext(unit).nextNodes.length > 0 && (unit.evoPoints || 0) > 0) ? `<button id="btnQuickEvo" class="btn-medieval evo-ready-btn" type="button">★ Выбрать развитие (${unit.evoPoints})</button>` : ''}
             <div class="hint-tiny">Экипировка · Двойное нажатие снимает вещь обратно в инвентарь</div>
             <div class="equip-grid">${equipHtml}</div>
           </div>
@@ -3967,6 +5594,14 @@
           <div class="formation-grid">${gridHtml}</div>
         `;
 
+        const btnQE = document.getElementById('btnQuickEvo');
+        if (btnQE) {
+          btnQE.addEventListener('click', () => {
+            showTreeView = true;
+            selectedTreeNodeId = getUnitEvoContext(unit).nextNodes[0]?.id || unit.nodeId;
+            renderArmyDrawer();
+          });
+        }
         // Dismiss unit (keep at least 1 in squad)
         document.getElementById('btnDismissUnit').addEventListener('click', () => {
           if (getUnitCount() <= 1) {
@@ -4142,8 +5777,10 @@
           const nodesHtml = tierArr.map(n => {
             const isCur = n.id === unit.nodeId;
             const isSel = n.id === previewNode.id;
-            const cls = isCur ? 'current' : (isNextTier ? 'available' : 'locked');
-            const tag = isCur ? 'Текущий' : (isNextTier ? `${n.cost} зол.` : (ti < unit.tier ? 'Пройдено' : `Ранг ${ti + 1}`));
+            const validChild = !n.parent || n.parent === unit.nodeId;
+            const canEvolveHere = isNextTier && validChild;
+            const cls = isCur ? 'current' : (canEvolveHere ? 'available' : 'locked');
+            const tag = isCur ? 'Текущий' : (canEvolveHere ? ((unit.evoPoints || 0) > 0 ? '★ Бесплатно' : `${n.cost || 0} зол.`) : (ti < unit.tier ? 'Пройдено' : `Ранг ${ti + 1}`));
             return `
               <div class="tree-node ${cls} ${isSel ? 'selected-node' : ''}" data-node-id="${n.id}" data-tier="${ti}">
                 ${svgIcon(unit.icon)}
@@ -4155,7 +5792,7 @@
           return `<div class="tree-tier" data-tier-row="${ti}">${nodesHtml}</div>`;
         }).join('');
 
-        const canUpgrade = previewTier === unit.tier + 1;
+        const canUpgrade = previewTier === unit.tier + 1 && (!previewNode.parent || previewNode.parent === unit.nodeId);
 
         armyDrawerBody.innerHTML = `
           <div class="unit-card">
@@ -4173,11 +5810,10 @@
               <div class="stat-box"><div class="stat-box-label">Защита</div><div class="stat-box-val">${previewNode.def}</div></div>
               <div class="stat-box"><div class="stat-box-label">Скорость</div><div class="stat-box-val">${previewNode.spd}</div></div>
             </div>
-            <div class="hint-tiny">
-              ${canUpgrade
-                ? `Двойное нажатие на «${previewNode.name}» в древе ниже — развитие (${previewNode.cost} золота).`
-                : 'Нажми на любой узел древа, чтобы посмотреть его описание.'}
-            </div>
+            ${formatUnitAbilitiesHtml(previewNode)}
+            ${canUpgrade
+              ? `<button id="btnConfirmEvo" class="btn-medieval evo-ready-btn" type="button">★ Развить в «${previewNode.name}»${(unit.evoPoints || 0) > 0 ? ' (Новый уровень!)' : ` (${previewNode.cost || 0} зол.)`}</button>`
+              : `<div class="hint-tiny">Нажми на любой доступный узел следующего ранга, чтобы выбрать путь развития.</div>`}
           </div>
 
           <div class="tree-canvas-wrap" id="treeWrap">
@@ -4194,23 +5830,39 @@
           const wRect = wrap.getBoundingClientRect();
           let lines = '';
           for (let ti = 0; ti < tree.length - 1; ti++) {
-            const parents = wrap.querySelectorAll(`[data-tier="${ti}"]`);
-            const kids = wrap.querySelectorAll(`[data-tier="${ti + 1}"]`);
-            parents.forEach(pEl => {
-              const pr = pEl.getBoundingClientRect();
-              const x1 = pr.left + pr.width / 2 - wRect.left;
-              const y1 = pr.bottom - wRect.top;
-              kids.forEach(kEl => {
-                const kr = kEl.getBoundingClientRect();
-                const x2 = kr.left + kr.width / 2 - wRect.left;
-                const y2 = kr.top - wRect.top;
-                lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9d7d3e" stroke-width="2" stroke-dasharray="4 3"/>`;
+            const nextTierNodes = tree[ti + 1];
+            nextTierNodes.forEach(kNode => {
+              const kEl = wrap.querySelector(`[data-node-id="${kNode.id}"]`);
+              if (!kEl) return;
+              const pNodes = kNode.parent
+                ? tree[ti].filter(p => p.id === kNode.parent)
+                : tree[ti];
+              const kr = kEl.getBoundingClientRect();
+              const x2 = kr.left + kr.width / 2 - wRect.left;
+              const y2 = kr.top - wRect.top;
+              pNodes.forEach(pNode => {
+                const pEl = wrap.querySelector(`[data-node-id="${pNode.id}"]`);
+                if (!pEl) return;
+                const pr = pEl.getBoundingClientRect();
+                const x1 = pr.left + pr.width / 2 - wRect.left;
+                const y1 = pr.bottom - wRect.top;
+                const strokeCol = (pNode.id === unit.nodeId && ti === unit.tier) ? '#ecd084' : '#9d7d3e';
+                lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strokeCol}" stroke-width="2" stroke-dasharray="4 3"/>`;
               });
             });
           }
           svg.innerHTML = lines;
         });
 
+        const btnConfirmEvo = document.getElementById('btnConfirmEvo');
+        if (btnConfirmEvo) {
+          btnConfirmEvo.addEventListener('click', () => {
+            if (evolveUnitToNode(unit, previewTier, previewNode)) {
+              selectedTreeNodeId = unit.nodeId;
+              renderEvolutionTree();
+            }
+          });
+        }
         // Node click / double-click to evolve
         armyDrawerBody.querySelectorAll('.tree-node').forEach(el => {
           const nId = el.dataset.nodeId;
@@ -4224,30 +5876,11 @@
 
             if (isDbl && ti === unit.tier + 1) {
               const node = tree[ti].find(x => x.id === nId);
-              if (!node) return;
-              if (state.gold < node.cost) {
-                showToast(`Недостаточно золота: нужно ${node.cost}`);
+              if (evolveUnitToNode(unit, ti, node)) {
+                selectedTreeNodeId = unit.nodeId;
+                renderEvolutionTree();
                 return;
               }
-              state.gold -= node.cost;
-              unit.tier = ti;
-              unit.nodeId = node.id;
-              unit.name = node.name;
-              unit.role = node.role;
-              unit.trait = node.trait;
-              unit.level += 1;
-              unit.maxHp = node.hp;
-              unit.hp = node.hp;
-              unit.atk = node.atk;
-              unit.def = node.def;
-              unit.spd = node.spd;
-              if (typeof node.upkeep === 'number') unit.upkeep = node.upkeep;
-              Sound.levelUp();
-              updateHUD();
-              saveGame();
-              showToast(`Развитие завершено: ${node.name}!`);
-              renderEvolutionTree();
-              return;
             }
             Sound.click();
             renderEvolutionTree();
@@ -5243,21 +6876,133 @@
         }
       }
 
+      function pickWeighted(entries) {
+        const total = entries.reduce((s, e) => s + e.w, 0);
+        let r = Math.random() * total;
+        for (const e of entries) {
+          r -= e.w;
+          if (r <= 0) return e;
+        }
+        return entries[0];
+      }
+
       function aiPoolForFaction(faction) {
-        if (faction === 'undead') return ['undead_skel', 'undead_zombie'];
-        if (faction === 'bandit' || faction === 'pirate') return ['mercenary', 'archer', 'swordsman'];
-        return ['swordsman', 'spearman', 'archer', 'crossbow', 'knight', 'cavalry', 'cleric', 'mage'];
+        if (faction === 'undead') return ['undead_zombie', 'undead_zombie', 'vampire', 'undead_skel', 'ghost'];
+        if (faction === 'bandit' || faction === 'pirate') return ['bandit_unit', 'bandit_unit', 'rogue', 'marauder', 'mercenary', 'archer', 'viking'];
+        return ['militia', 'militia', 'militia', 'archer', 'crossbow', 'cavalry', 'cleric', 'mage'];
+      }
+
+      function buildTieredUnit(faction, tierGroup) {
+        let entries;
+        if (faction === 'undead') {
+          if (tierGroup === 'strong') {
+            entries = [
+              { tk: 'undead_zombie', t: 1, w: 30 },
+              { tk: 'undead_zombie', t: 2, w: 18 },
+              { tk: 'vampire', t: 1, w: 22 },
+              { tk: 'vampire', t: 2, w: 12 },
+              { tk: 'death_knight', t: 0, w: 10 },
+              { tk: 'undead_skel', t: 1, w: 5 },
+              { tk: 'ghost', t: 1, w: 3 }
+            ];
+          } else if (tierGroup === 'medium') {
+            entries = [
+              { tk: 'undead_zombie', t: 0, w: 35 },
+              { tk: 'undead_zombie', t: 1, w: 25 },
+              { tk: 'vampire', t: 0, w: 22 },
+              { tk: 'vampire', t: 1, w: 8 },
+              { tk: 'undead_skel', t: 0, w: 6 },
+              { tk: 'ghost', t: 0, w: 4 }
+            ];
+          } else {
+            entries = [
+              { tk: 'undead_zombie', t: 0, w: 65 },
+              { tk: 'vampire', t: 0, w: 20 },
+              { tk: 'undead_skel', t: 0, w: 9 },
+              { tk: 'ghost', t: 0, w: 6 }
+            ];
+          }
+        } else if (faction === 'bandit' || faction === 'pirate') {
+          if (tierGroup === 'strong') {
+            entries = [
+              { tk: 'rogue', t: 0, w: 24 },
+              { tk: 'marauder', t: 0, w: 28 },
+              { tk: 'ataman', t: 0, w: 18 },
+              { tk: 'false_knight', t: 0, w: 10 },
+              { tk: 'mercenary', t: 1, w: 12 },
+              { tk: 'viking', t: 0, w: 8 }
+            ];
+          } else if (tierGroup === 'medium') {
+            entries = [
+              { tk: 'bandit_unit', t: 0, w: 26 },
+              { tk: 'rogue', t: 0, w: 30 },
+              { tk: 'marauder', t: 0, w: 20 },
+              { tk: 'archer', t: 0, w: 14 },
+              { tk: 'mercenary', t: 0, w: 6 },
+              { tk: 'viking', t: 0, w: 4 }
+            ];
+          } else {
+            entries = [
+              { tk: 'bandit_unit', t: 0, w: 48 },
+              { tk: 'mercenary', t: 0, w: 22 },
+              { tk: 'rogue', t: 0, w: 20 },
+              { tk: 'archer', t: 0, w: 8 },
+              { tk: 'viking', t: 0, w: 2 }
+            ];
+          }
+        } else {
+          if (tierGroup === 'strong') {
+            entries = [
+              { tk: 'militia', t: 3, w: 32 },
+              { tk: 'militia', t: 4, w: 20 },
+              { tk: 'cavalry', t: 1, w: 14 },
+              { tk: 'cavalry', t: 2, w: 10 },
+              { tk: 'archer', t: 2, w: 10 },
+              { tk: 'archer', t: 3, w: 6 },
+              { tk: 'cleric', t: 2, w: 4 },
+              { tk: 'mage', t: 3, w: 4 }
+            ];
+          } else if (tierGroup === 'medium') {
+            entries = [
+              { tk: 'militia', t: 2, w: 34 },
+              { tk: 'militia', t: 3, w: 18 },
+              { tk: 'archer', t: 1, w: 18 },
+              { tk: 'crossbow', t: 0, w: 12 },
+              { tk: 'cavalry', t: 0, w: 8 },
+              { tk: 'cleric', t: 1, w: 5 },
+              { tk: 'mage', t: 1, w: 5 }
+            ];
+          } else {
+            entries = [
+              { tk: 'militia', t: 0, w: 55 },
+              { tk: 'archer', t: 0, w: 30 },
+              { tk: 'militia', t: 1, w: 9 },
+              { tk: 'cleric', t: 0, w: 3 },
+              { tk: 'mage', t: 0, w: 2 },
+              { tk: 'cavalry', t: 0, w: 1 }
+            ];
+          }
+        }
+        const pick = pickWeighted(entries);
+        const tierArr = EVO_TREES[pick.tk]?.[pick.t] || EVO_TREES[pick.tk]?.[0] || EVO_TREES.militia[0];
+        const base = tierArr[Math.floor(Math.random() * tierArr.length)];
+        return {
+          treeKey: pick.tk, tier: pick.t, nodeId: base.id, name: base.name,
+          atk: base.atk, def: base.def ?? 0, hp: base.hp,
+          actions: base.actions ?? 1, ability: base.ability || null,
+          ignoreArmor: !!base.ignoreArmor, magicResist: base.magicResist || 0,
+          regen: base.regen || 0, lifesteal: base.lifesteal || 0,
+          physResist: base.physResist || 0, deathCurse: base.deathCurse || 0
+        };
       }
 
       function ensureActorRoster(a) {
         if (!Array.isArray(a.roster)) {
-          const pool = aiPoolForFaction(a.faction);
-          const count = a.power >= 130 ? 5 : (a.power >= 90 ? 4 : 3);
+          const grp = a.tierGroup || (a.power >= 125 ? 'strong' : (a.power >= 75 ? 'medium' : 'weak'));
+          const count = grp === 'strong' ? 6 : (grp === 'medium' ? 4 : 3);
           a.roster = [];
           for (let i = 0; i < count; i++) {
-            const tk = pool[i % pool.length];
-            const base = EVO_TREES[tk][0][0];
-            a.roster.push({ treeKey: tk, tier: 0, name: base.name, atk: base.atk, def: base.def, hp: base.hp });
+            a.roster.push(buildTieredUnit(a.faction, grp));
           }
           a.upgradeBonus = 0;
         }
@@ -5307,11 +7052,15 @@
       }
 
       function isRiverUnderBridge(tx, ty) {
-        return ty === 14 && (tx === 18 || tx === 19);
+        return (tx === 18 || tx === 19) && (ty === 7 || ty === 14 || ty === 22 || ty === 36 || ty === 45);
       }
 
       function actorCanEnter(a, tx, ty) {
         if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return false;
+        if (a.faction === 'undead') {
+          const holy = (state.pois || []).some(p => (p.kind === 'church' || p.kind === 'monastery') && p.tiles && p.tiles.some(t => t.x === tx && t.y === ty));
+          if (holy) return false;
+        }
         const c = state.mapGrid[ty][tx];
         if (a.waterOnly) return c === 4 || isRiverUnderBridge(tx, ty);
         if (c === 5) return a.faction === 'undead'; // Swamp ONLY for undead!
@@ -6125,6 +7874,8 @@
         renderArmyDrawer();
       });
 
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
+      document.addEventListener('selectstart', (e) => e.preventDefault());
       window.addEventListener('resize', resizeCanvases);
       window.addEventListener('load', () => {
         ensureExploredArray();
