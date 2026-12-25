@@ -4428,7 +4428,7 @@
           hasteBoost: false,
           actors: [
             // === BLUE FEUDALS (West & South-East Allies) ===
-            { id: 'lord_oldric', name: 'Барон Олдрик', isStory: true, tierGroup: 'strong', faction: 'feudal_blue', homeId: 'castle_north', x: 5, y: 5, renderX: 5, renderY: 5, power: 135, maxPower: 135, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'lord_oldric', stayNearHome: true, name: 'Барон Олдрик', isStory: true, tierGroup: 'strong', faction: 'feudal_blue', homeId: 'castle_north', x: 5, y: 5, renderX: 5, renderY: 5, power: 135, maxPower: 135, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
             { id: 'lord_edmund', name: 'Барон Эдмунд', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'castle_ally_1', x: 33, y: 36, renderX: 33, renderY: 36, power: 112, maxPower: 112, color: '#2563eb', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
             { id: 'patrol_ostport', name: 'Стража Остпорта', tierGroup: 'medium', faction: 'feudal_blue', homeId: 'city_east_trade', x: 41, y: 39, renderX: 41, renderY: 39, power: 98, maxPower: 98, color: '#0284c7', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
             { id: 'merchant_bran', name: 'Купец Бран', tierGroup: 'weak', faction: 'feudal_blue', homeId: 'market_se', x: 38, y: 13, renderX: 38, renderY: 13, power: 50, maxPower: 50, color: '#eab308', facing: 1, hasBoat: true, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
@@ -4440,17 +4440,17 @@
             { id: 'red_patrol_east', name: 'Сир Вальтер', tierGroup: 'medium', faction: 'feudal_red', homeId: 'garrison_end', x: 28, y: 13, renderX: 28, renderY: 13, power: 98, maxPower: 98, color: '#b91c1c', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
 
             // === BANDITS & DESERTER LORDS (Trimmed) ===
-            { id: 'bandit_blade', name: 'Банда «Рваный клинок»', isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 19, y: 25, renderX: 19, renderY: 25, power: 54, maxPower: 54, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'bandit_blade', stayNearHome: true, name: 'Банда «Рваный клинок»', isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 19, y: 25, renderX: 19, renderY: 25, power: 54, maxPower: 54, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
             { id: 'bandit_east', name: 'Шайка Красного Лиса', tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_camp_east', x: 31, y: 25, renderX: 31, renderY: 25, power: 86, maxPower: 86, color: '#7f1d1d', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
-            { id: 'deserter_karl', name: 'Мятежный барон Карл', isDeserter: true, tierGroup: 'strong', faction: 'bandit', homeId: 'tower_bandit_n', x: 44, y: 23, renderX: 44, renderY: 23, facing: -1, power: 130, maxPower: 130, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
-            { id: 'deserter_dietrich', name: 'Отступник сир Дитрих', isDeserter: true, tierGroup: 'medium', faction: 'bandit', homeId: 'tower_bandit_sw', x: 48, y: 29, renderX: 48, renderY: 29, facing: -1, power: 105, maxPower: 105, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'deserter_karl', stayNearHome: true, name: 'Мятежный барон Карл', isDeserter: true, tierGroup: 'strong', faction: 'bandit', homeId: 'tower_bandit_n', x: 44, y: 23, renderX: 44, renderY: 23, facing: -1, power: 130, maxPower: 130, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'deserter_dietrich', stayNearHome: true, name: 'Отступник сир Дитрих', isDeserter: true, tierGroup: 'medium', faction: 'bandit', homeId: 'tower_bandit_sw', x: 48, y: 29, renderX: 48, renderY: 29, facing: -1, power: 105, maxPower: 105, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
 
             // === SEA / RIVER PIRATES ===
             { id: 'pirate_corsairs', name: 'Корсары чёрного паруса', tierGroup: 'medium', faction: 'pirate', homeId: 'pirate_lair', x: 25, y: 36, renderX: 25, renderY: 36, power: 92, maxPower: 92, color: '#111827', facing: -1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
             { id: 'pirate_raiders', name: 'Береговое братство', tierGroup: 'strong', faction: 'pirate', homeId: 'pirate_lair_east', x: 25, y: 29, renderX: 25, renderY: 29, power: 128, maxPower: 128, color: '#1f2937', facing: 1, hasBoat: true, waterOnly: true, defeated: false, respawnAtAbsHour: 0 },
 
             // === UNDEAD (Trimmed) ===
-            { id: 'undead_ash', name: 'Патруль пепла', isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 11, y: 36, renderX: 11, renderY: 36, power: 78, maxPower: 78, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'undead_ash', stayNearHome: true, name: 'Патруль пепла', isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 11, y: 36, renderX: 11, renderY: 36, power: 78, maxPower: 78, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
             { id: 'undead_east_crypt', name: 'Стражи Чёрных Костей', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 47, y: 46, renderX: 47, renderY: 46, power: 175, maxPower: 175, color: '#3b0764', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
 
             // === STORY / QUEST ACTORS (Respawn if killed by AI; permanent only when defeated by player) ===
@@ -4459,15 +4459,15 @@
             { id: 'q_undead_m1', name: 'Нежить у монастыря', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'weak', faction: 'undead', homeId: 'monastery_south', x: 13, y: 25, renderX: 13, renderY: 25, facing: -1, power: 55, maxPower: 55, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
             { id: 'q_undead_m2', name: 'Скелеты у монастыря', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'weak', faction: 'undead', homeId: 'monastery_south', x: 10, y: 25, renderX: 10, renderY: 25, facing: 1, power: 58, maxPower: 58, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
             { id: 'rebel_prince', name: 'Глава восстания (Принц)', noRespawn: true, isStory: true, stayNearHome: true, tierGroup: 'strong', faction: 'feudal_red', homeId: 'tower_bandit_n', x: 33, y: 26, renderX: 33, renderY: 26, facing: -1, power: 145, maxPower: 145, defeated: true, respawnAtAbsHour: 999999, hasBoat: false },
-            { id: 'q_bandit_br1', name: 'Бандит у моста', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 22, y: 14, renderX: 22, renderY: 14, facing: 1, power: 62, maxPower: 62, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
-            { id: 'q_bandit_br2', name: 'Разбойник у переправы', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_tower', x: 28, y: 14, renderX: 28, renderY: 14, facing: -1, power: 68, maxPower: 68, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
-            { id: 'q_undead_altar', name: 'Страж Алтаря Пепла', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 12, y: 35, renderX: 12, renderY: 35, facing: 1, power: 85, maxPower: 85, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
-            { id: 'q_necromancer', name: 'Некромант Морвен', noRespawn: true, isStory: true, tierGroup: 'strong', faction: 'undead', homeId: 'altar_sw', x: 11, y: 37, renderX: 11, renderY: 37, facing: 1, power: 135, maxPower: 135, defeated: true, respawnAtAbsHour: 999999, hasBoat: false }
+            { id: 'q_bandit_br1', stayNearHome: true, name: 'Бандит у моста', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 22, y: 14, renderX: 22, renderY: 14, facing: 1, power: 62, maxPower: 62, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_bandit_br2', stayNearHome: true, name: 'Разбойник у переправы', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_tower', x: 28, y: 14, renderX: 28, renderY: 14, facing: -1, power: 68, maxPower: 68, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_undead_altar', stayNearHome: true, name: 'Страж Алтаря Пепла', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 12, y: 35, renderX: 12, renderY: 35, facing: 1, power: 85, maxPower: 85, defeated: false, hasBoat: false, respawnAtAbsHour: 0 },
+            { id: 'q_necromancer', stayNearHome: true, name: 'Некромант Морвен', noRespawn: true, isStory: true, tierGroup: 'strong', faction: 'undead', homeId: 'altar_sw', x: 11, y: 37, renderX: 11, renderY: 37, facing: 1, power: 135, maxPower: 135, defeated: true, respawnAtAbsHour: 999999, hasBoat: false }
           ]
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v37';
+      const SAVE_KEY = 'vremena_razdora_v40';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -4895,6 +4895,10 @@
 
       function getHoldingIncome(poi) {
         if (!poi) return 0;
+        if (poi.kind === 'mill' || poi.kind === 'mine') {
+          if (typeof poi.incomeBonus === 'number' && poi.incomeBonus > 0) return poi.incomeBonus * 4;
+          if (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) return poi.dailyIncome * 4;
+        }
         if (typeof poi.incomeBonus === 'number' && poi.incomeBonus > 0) return poi.incomeBonus * 2;
         if (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) return poi.dailyIncome * 2;
         switch (poi.kind) {
@@ -4902,12 +4906,12 @@
           case 'castle_port': return 90;
           case 'castle': return 70;
           case 'fortress': return 60;
-          case 'mine': return 50;
+          case 'mine': return 100;
           case 'altar': return 50;
           case 'bandit_tower': return 50;
           case 'tower': return 40;
           case 'garrison': return 40;
-          case 'mill': return 30;
+          case 'mill': return 60;
           case 'ruins': return 60;
           default: return 0;
         }
@@ -5044,9 +5048,13 @@
         return total;
       }
 
+      function getUnitEffectiveUpkeep(u) {
+        if (!u || u.dead) return 0;
+        return Math.max(0, Math.round((u.upkeep || 0) * 0.8));
+      }
+
       function getDailyUpkeep() {
-        const squadUpkeep = state.formation.reduce((sum, u) => sum + (u && !u.dead ? u.upkeep : 0), 0);
-        return squadUpkeep + getGarrisonUpkeep();
+        return state.formation.reduce((sum, u) => sum + getUnitEffectiveUpkeep(u), 0);
       }
 
       function advanceHours(hCount, skipActors = false) {
@@ -5057,25 +5065,38 @@
           if (state.hour >= 24) {
             state.hour = 0;
             state.day += 1;
-            const net = state.dailyIncome;
-            state.gold = Math.max(0, state.gold + net);
-            if (net >= 0) state.periodStats.goldIn += net; else state.periodStats.goldOut += Math.abs(net);
-            showToast(`Новый день ${state.day}! Доход с учётом жалованья: ${net >= 0 ? '+' : ''}${net} золота.`);
+            // Daily income (24h)
+            const inc24 = Math.max(0, state.dailyIncome || 0);
+            if (inc24 > 0) {
+              state.gold += inc24;
+              state.periodStats.goldIn += inc24;
+            }
+            // Daily upkeep per unit (24h); garrison units cost 0
+            let paidTotal = 0;
+            let unpaidCount = 0;
+            for (const u of (state.formation || [])) {
+              if (!u || u.dead) continue;
+              const cost = getUnitEffectiveUpkeep(u);
+              if (state.gold >= cost) {
+                state.gold -= cost;
+                paidTotal += cost;
+                u.unpaid = false;
+              } else {
+                u.unpaid = true;
+                unpaidCount++;
+              }
+            }
+            if (paidTotal > 0) state.periodStats.goldOut += paidTotal;
+            const net24 = inc24 - paidTotal;
+            showToast(
+              `Новый день ${state.day}! Доход: +${inc24} · Жалованье: −${paidTotal} (${net24 >= 0 ? '+' : ''}${net24})` +
+              (unpaidCount ? ` · Без оплаты: ${unpaidCount}` : '')
+            );
           }
         }
         const nowAbs = (state.day - 1) * 24 + state.hour;
         let regenNote = '';
         if (typeof state.lastRegenAbsHour !== 'number') state.lastRegenAbsHour = nowAbs;
-        if (typeof state.lastUpkeepAbsHour !== 'number') state.lastUpkeepAbsHour = nowAbs;
-        while (nowAbs - state.lastUpkeepAbsHour >= 12) {
-          state.lastUpkeepAbsHour += 12;
-          const pay12 = getDailyUpkeep();
-          if (pay12 > 0) {
-            state.gold = Math.max(0, state.gold - pay12);
-            state.periodStats.goldOut += pay12;
-            showToast(`Жалованье за 12 ч.: −${pay12} зол.`);
-          }
-        }
         while (nowAbs - state.lastRegenAbsHour >= 12) {
           state.lastRegenAbsHour += 12;
           let healedCount = 0;
@@ -5111,7 +5132,7 @@
         const hh = String(state.hour).padStart(2, '0');
         uiTime.textContent = `День ${state.day} · ${hh}:00`;
         uiMana.textContent = String(state.mana);
-        footerLine.textContent = `Отряд: ${getUnitCount()} бойцов · Жалованье: −${getDailyUpkeep()} / 12ч`;
+        footerLine.textContent = `Отряд: ${getUnitCount()} бойцов · Жалованье: −${getDailyUpkeep()} / 24ч`;
       }
 
       function setInfoText(text) {
@@ -7036,36 +7057,98 @@
       function openActorArmyDrawer(actor) {
         ensureActorRoster(actor);
         ensureActorItems(actor);
+        const oldCard = document.getElementById('dtInspectCard');
+        if (oldCard) oldCard.remove();
+
+        const isGarrison = Boolean(actor._siegePoiId);
+        const facLbl = typeof getFactionLabel === 'function' ? getFactionLabel(actor.faction) : (actor.faction || 'Неизвестно');
         const roster = (actor.roster || []).filter(Boolean);
-        const gridEl = document.createElement('div');
-        gridEl.className = 'inspect-army-grid';
+
+        const backdrop = document.createElement('div');
+        backdrop.id = 'dtInspectCard';
+        backdrop.style.cssText = 'position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,0.42);display:flex;align-items:flex-start;justify-content:center;padding:14px;';
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.remove();
+        });
+
+        const panel = document.createElement('div');
+        panel.style.cssText = 'width:min(380px,96vw);background:linear-gradient(180deg,#1a2f28 0%,#0f1c18 100%);border:2px solid #8a9e8f;box-shadow:0 0 0 1px #111,0 12px 28px rgba(0,0,0,0.75);border-radius:6px;overflow:hidden;font-family:Georgia,serif;color:#eef3ea;';
+
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'position:relative;padding:7px 28px;text-align:center;background:linear-gradient(180deg,#304a40 0%,#1f332c 100%);border-bottom:1px solid #728879;font-size:15px;font-weight:bold;letter-spacing:0.3px;text-shadow:0 1px 2px #000;';
+        hdr.textContent = actor.name;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.textContent = '×';
+        closeBtn.style.cssText = 'position:absolute;right:8px;top:3px;background:none;border:none;color:#d6e0d4;font-size:22px;line-height:1;cursor:pointer;';
+        closeBtn.addEventListener('click', () => backdrop.remove());
+        hdr.appendChild(closeBtn);
+        panel.appendChild(hdr);
+
+        const info = document.createElement('div');
+        info.style.cssText = 'padding:7px 10px 6px;text-align:center;border-bottom:1px solid #44584c;background:rgba(15,28,24,0.85);';
+        info.innerHTML =
+          `<div style="font-size:10px;color:#b8c7b7;">Феодал</div>` +
+          `<div style="font-size:14px;font-weight:bold;color:#f3f7ee;margin-top:1px;">${facLbl}</div>` +
+          `<div style="font-size:10px;color:#cbd6c8;margin-top:2px;">Сила: ${Math.round(actor.power || 0)} · Бойцов: ${roster.length}/8</div>`;
+        panel.appendChild(info);
+
+        const subLbl = document.createElement('div');
+        subLbl.style.cssText = 'padding:5px 8px 3px;text-align:center;font-size:11px;color:#dce6d8;';
+        subLbl.textContent = isGarrison ? 'Состав гарнизона защитников:' : 'Состав отряда:';
+        panel.appendChild(subLbl);
+
+        // Clean 4x2 grid matching our 8 army slots
+        const grid = document.createElement('div');
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 8px 8px;';
+
+        const statBar = document.createElement('div');
+        statBar.style.cssText = 'padding:6px 10px;border-top:1px solid #44584c;background:rgba(10,18,15,0.92);font-size:11px;color:#e6efe2;text-align:center;min-height:22px;';
+        const showStat = (u) => {
+          if (!u) {
+            statBar.textContent = 'Нажмите на бойца для подробностей';
+            return;
+          }
+          const actN = u.actions ?? 1;
+          statBar.innerHTML = `<b>${u.name}</b> · HP ${u.hp}/${u.maxHp || u.hp} · А ${u.atk} · З ${u.def ?? 0} · Ходы ${actN} · И ${u.init ?? 10}`;
+        };
+
         for (let i = 0; i < 8; i++) {
           const u = roster[i];
-          const card = document.createElement('div');
-          card.className = 'inspect-army-card';
+          const cell = document.createElement('div');
           if (!u) {
-            card.style.opacity = '0.35';
-            card.innerHTML = `<div class="st">Пусто</div>`;
+            cell.style.cssText = 'min-height:92px;border:1px solid #4d6054;border-radius:4px;background:linear-gradient(180deg,#182420 0%,#0f1815 100%);display:flex;align-items:center;justify-content:center;color:#4f6256;font-size:10px;';
+            cell.textContent = '—';
           } else {
             const ico = u.icon || (EVO_TREES[u.treeKey]?.[0]?.[0]?.icon) || 'sword';
-            card.innerHTML = `
-              ${svgIcon(ico)}
-              <div class="nm">${u.name}</div>
-              <div class="st">HP ${u.hp} · А ${u.atk}</div>
-              <div class="st">З ${u.def ?? 0} · И ${u.init ?? 10}</div>
-            `;
+            const actN = u.actions ?? 1;
+            cell.style.cssText = 'min-height:92px;padding:4px 3px;border:1px solid #b5c4b1;border-radius:4px;background:radial-gradient(circle at 50% 28%,#f2e6cf 0%,#bfa483 68%,#5f4933 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;box-shadow:inset 0 0 6px rgba(0,0,0,0.35);color:#1d1209;text-align:center;';
+            cell.innerHTML =
+              `<div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${svgIcon(ico)}</div>` +
+              `<div style="font-size:9px;font-weight:bold;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.name}</div>` +
+              `<div style="width:100%;background:rgba(15,24,20,0.88);color:#f3f7ee;border-radius:3px;padding:2px 2px;font-size:8.5px;line-height:1.25;font-family:system-ui,sans-serif;">` +
+              `HP ${u.hp} · А ${u.atk}<br>З ${u.def ?? 0} · Х ${actN}` +
+              `</div>`;
+            const svgEl = cell.querySelector('svg');
+            if (svgEl) {
+              svgEl.style.width = '32px';
+              svgEl.style.height = '32px';
+              svgEl.style.display = 'block';
+            }
+            cell.addEventListener('click', () => {
+              grid.querySelectorAll(':scope > div').forEach(d => { d.style.outline = 'none'; });
+              cell.style.outline = '2px solid #facc15';
+              showStat(u);
+            });
           }
-          gridEl.appendChild(card);
+          grid.appendChild(cell);
         }
-        const facLbl = typeof getFactionLabel === 'function' ? getFactionLabel(actor.faction) : (actor.faction || 'Неизвестно');
-        const itemsTxt = (actor.items && actor.items.length) ? `\nПредметы: ${actor.items.map(it => it.name).join(', ')}` : '';
-        openModal(
-          actor.name,
-          `Фракция: ${facLbl} · Сила отряда: ${Math.round(actor.power || 0)}${itemsTxt}`,
-          [{ label: 'Закрыть' }]
-        );
-        const mb = document.getElementById('modalBody');
-        if (mb) mb.appendChild(gridEl);
+
+        panel.appendChild(grid);
+        showStat(roster[0] || null);
+        panel.appendChild(statBar);
+        backdrop.appendChild(panel);
+        document.body.appendChild(backdrop);
       }
 
       function ensureActorItems(actor) {
@@ -7346,8 +7429,15 @@
         reportPaused = true;
 
         ensureFormation8();
+        const unpaidSkip = state.formation.filter(u => u && !u.dead && u.hp > 0 && u.unpaid);
+        const paidAlive = state.formation.filter(u => u && !u.dead && u.hp > 0 && !u.unpaid);
+        if (unpaidSkip.length && paidAlive.length) {
+          showToast(`Без жалования в бой не пошли: ${unpaidSkip.map(x => x.name).join(', ')}`);
+        }
+        const allowUnpaidFallback = paidAlive.length === 0;
         const allies = state.formation.map((u, slotIdx) => {
           if (!u || u.dead || u.hp <= 0) return null;
+          if (u.unpaid && !allowUnpaidFallback) return null;
           const st = computeUnitStats(u);
           const atkType = (u.treeKey === 'archer' || u.treeKey === 'crossbow' || u.treeKey === 'huntress' || u.treeKey === 'artillery' || u.nodeId === 'poacher' || u.name === 'Браконьер') ? 'ranged' : (u.treeKey === 'mage' || u.treeKey === 'cleric' || u.treeKey === 'abbot' || u.treeKey === 'ghost' || u.treeKey === 'undead_skel' ? 'magic' : 'melee');
           return {
