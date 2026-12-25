@@ -1789,6 +1789,52 @@
       opacity: 0.38;
       filter: grayscale(1);
     }
+    body.in-battle .bottom-nav {
+      pointer-events: none;
+      opacity: 0.42;
+      filter: grayscale(0.35);
+    }
+    .b-cell.acting.healer-acting {
+      border: 2px solid #facc15 !important;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55), 0 0 18px rgba(250, 204, 21, 0.85) !important;
+      background: linear-gradient(180deg, rgba(120, 86, 18, 0.92), rgba(62, 42, 10, 0.95)) !important;
+    }
+    .inspect-army-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .inspect-army-card {
+      background: linear-gradient(180deg, rgba(64, 42, 22, 0.92), rgba(34, 21, 11, 0.96));
+      border: 1px solid rgba(201, 162, 82, 0.45);
+      border-radius: 6px;
+      padding: 5px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 62px;
+    }
+    .inspect-army-card svg {
+      width: 26px;
+      height: 26px;
+    }
+    .inspect-army-card .nm {
+      font-size: 9px;
+      font-weight: 700;
+      color: #f3e6c9;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .inspect-army-card .st {
+      font-size: 8.5px;
+      color: #c9b590;
+    }
     .b-cell.acting {
       border-color: #fde047;
       box-shadow: 0 0 0 1.5px #fde047, 0 0 10px rgba(253, 224, 71, 0.45);
@@ -3735,166 +3781,373 @@
           storyIntroShown: false,
           quests: [
             {
-              id: 'q_act1',
-              chapter: 'Основная ветка',
-              title: 'Тень над переправой',
-              summary: 'Узнайте, почему неспокойно у каменного моста, и остановите угрозу тракту.',
+              id: 'q_war_village',
+              chapter: 'Глава I',
+              title: 'Вести о войне и беды в деревне',
+              summary: 'Подтвердите вести о войне в церкви, помогите деревне и займите пустующую мельницу.',
               completed: false,
               steps: [
                 {
-                  id: 's_tavern',
-                  kind: 'goal',
-                  received: true,
-                  completed: false,
-                  title: 'Посетить таверну «У Очага»',
-                  desc: 'Узнать последние слухи о пропавшем гонце',
-                  poiId: 'tavern_sw',
-                  unlocks: ['s_bandits'],
-                  infoDialogue: [
-                    { speaker: 'Трактирщик', text: 'Гонца из Белого Щита перехватила банда «Рваный клинок» прямо за мостом. Говорят, у них нашли странную грамоту из аббатства.' }
-                  ]
-                },
-                {
-                  id: 's_bandits',
-                  kind: 'task',
-                  received: false,
-                  completed: false,
-                  title: 'Разбить банду «Рваный клинок»',
-                  desc: 'Уничтожить сюжетный отряд разбойников за каменным мостом',
-                  targetActorId: 'bandit_blade',
-                  rewardGold: 220,
-                  rewardMana: 20,
-                  unlocks: ['s_ruins'],
-                  infoDialogue: [
-                    { speaker: 'Герой', text: 'У главаря банды нашлась обугленная грамота: печать древнего аббатства светится по ночам. Нужно осмотреть руины.' }
-                  ]
-                },
-                {
-                  id: 's_ruins',
-                  kind: 'goal',
-                  received: false,
-                  completed: false,
-                  title: 'Осмотреть Руины старого аббатства',
-                  desc: 'Найти следы печати на восточном берегу',
-                  poiId: 'ruins_se',
-                  unlocks: ['s_report'],
-                  infoDialogue: [
-                    { speaker: 'Маг отряда', text: 'Камень печати треснул. Эту грамоту необходимо срочно передать Барону Олдрику в Замок Белый Щит.' }
-                  ]
-                },
-                {
-                  id: 's_report',
-                  kind: 'task',
-                  received: false,
-                  completed: false,
-                  title: 'Передать донесение Барону Олдрику',
-                  desc: 'Важный разговор в Замке Белый Щит на севере',
-                  poiId: 'castle_north',
-                  rewardGold: 180,
-                  rewardMana: 20,
-                  unlocks: ['s_undead'],
-                  infoDialogue: [
-                    { speaker: 'Барон Олдрик', text: 'Благодарю за грамоту. Теперь ясно: пока жив «Патруль пепла» у Алтаря, тракт не будет безопасен. Остановите их!' }
-                  ]
-                },
-                {
-                  id: 's_undead',
-                  kind: 'task',
-                  received: false,
-                  completed: false,
-                  title: 'Уничтожить «Патруль пепла»',
-                  desc: 'Разбить сюжетный отряд нежити у Алтаря Пепла',
-                  targetActorId: 'undead_ash',
-                  rewardGold: 380,
-                  rewardMana: 35,
-                  isFinale: true,
-                  infoDialogue: [
-                    { speaker: 'Маг отряда', text: 'Тёмная печать затихла! Переправа спасена, но на востоке всё ещё стоит Алый Орден.' }
-                  ]
-                }
-              ],
-              dialogue: [
-                { speaker: 'Староста тракта', text: 'Каменный мост снова неспокоен. Гонец с севера пропал ещё на рассвете.' },
-                { speaker: 'Герой', text: 'Начну с таверны «У Очага» — там всегда знают последние новости.' }
-              ]
-            },
-            {
-              id: 'q_road',
-              chapter: 'Торговая ветка',
-              title: 'Безопасный тракт',
-              summary: 'Помогите западной деревне справиться с разбойниками на дороге.',
-              completed: false,
-              steps: [
-                {
-                  id: 's_village',
-                  kind: 'goal',
-                  received: true,
-                  completed: false,
-                  title: 'Поговорить в деревне Старый Брод',
-                  desc: 'Узнать у старосты о нападениях на обозы',
-                  poiId: 'village_west',
-                  unlocks: ['s_bandit_west'],
-                  infoDialogue: [
-                    { speaker: 'Староста Брода', text: 'К югу от нас засели «Разбойники с тракта». Если отгоните их, мы хорошо заплатим.' }
-                  ]
-                },
-                {
-                  id: 's_bandit_west',
-                  kind: 'task',
-                  received: false,
-                  completed: false,
-                  title: 'Разбить «Разбойников с тракта»',
-                  desc: 'Освободить западную дорогу возле Старого Брода',
-                  targetActorId: 'bandit_west',
-                  rewardGold: 140,
-                  rewardMana: 10,
-                  infoDialogue: [
-                    { speaker: 'Староста Брода', text: 'Дорога свободна! Купцы снова могут возить зерно.' }
-                  ]
-                }
-              ],
-              dialogue: [
-                { speaker: 'Путник', text: 'В Старом Броде ищут того, кто расчистит западный тракт.' }
-              ]
-            },
-            {
-              id: 'q_swamp',
-              chapter: 'Ветка веры',
-              title: 'Шёпот болот',
-              summary: 'Узнайте в Церкви Света о тревожных знамениях с южных болот.',
-              completed: false,
-              steps: [
-                {
-                  id: 's_church',
-                  kind: 'goal',
-                  received: true,
-                  completed: false,
-                  title: 'Поговорить в Церкви Света',
-                  desc: 'Спросить настоятеля о болотной нежити',
+                  id: 's_start_church', kind: 'goal', received: true, completed: false,
+                  title: 'Спросить священника в Церкви Света',
                   poiId: 'church_ne',
-                  unlocks: ['s_swamp_undead'],
+                  showPoiId: 'village_west',
                   infoDialogue: [
-                    { speaker: 'Настоятель', text: 'С болот снова идут «Болотные мертвецы». Прошу, остановите их, пока они не дошли до деревень.' }
-                  ]
+                    { speaker: 'Священник', text: 'Увы, слухи правдивы — война между кланами уже началась. В последнее время кругом смута и беспорядки.' },
+                    { speaker: 'Священник', text: 'Особенно тяжко приходится деревне «Старый Брод» на западе — её грабят разбойники. И ещё: вас срочно хочет видеть епископ в «Монастыре Тихой Зари».' }
+                  ],
+                  unlocks: ['s_village_talk', 's_bishop_intro']
                 },
                 {
-                  id: 's_swamp_undead',
-                  kind: 'task',
-                  received: false,
-                  completed: false,
-                  title: 'Разогнать «Болотных мертвецов»',
-                  desc: 'Уничтожить нежить к юго-западу от перекрёстка',
-                  targetActorId: 'undead_swamp',
-                  rewardGold: 160,
-                  rewardMana: 20,
+                  id: 's_village_talk', kind: 'goal', received: false, completed: false,
+                  title: 'Поговорить с жителями деревни «Старый Брод»',
+                  poiId: 'village_west',
                   infoDialogue: [
-                    { speaker: 'Настоятель', text: 'Благослови тебя свет! Края вздохнули спокойнее.' }
+                    { speaker: 'Староста', text: 'Двое бандитов повадились грабить наши дворы! Прошу, перебейте их — они крутятся прямо у околицы.' }
+                  ],
+                  unlocks: ['s_village_b1', 's_village_b2']
+                },
+                {
+                  id: 's_village_b1', kind: 'goal', received: false, completed: false,
+                  title: 'Убить бандита-грабителя у деревни (1/2)',
+                  targetActorId: 'q_bandit_v1',
+                  unlocks: ['s_village_reward']
+                },
+                {
+                  id: 's_village_b2', kind: 'goal', received: false, completed: false,
+                  title: 'Убить бандита-грабителя у деревни (2/2)',
+                  targetActorId: 'q_bandit_v2',
+                  unlocks: ['s_village_reward']
+                },
+                {
+                  id: 's_village_reward', kind: 'task', received: false, completed: false,
+                  title: 'Вернуться в деревню «Старый Брод»',
+                  poiId: 'village_west',
+                  rewardGold: 120, rewardMana: 15,
+                  infoDialogue: [
+                    { speaker: 'Староста', text: 'Спасибо, спаситель! Вот ваша награда. Кстати, в таверне болтают, что старый мельник умер и Ветряная мельница теперь пустует.' }
+                  ],
+                  unlocks: ['s_tavern_rumor']
+                },
+                {
+                  id: 's_tavern_rumor', kind: 'goal', received: false, completed: false,
+                  title: 'Проверить слух о мельнице в таверне «У Очага»',
+                  poiId: 'tavern_sw',
+                  infoDialogue: [
+                    { speaker: 'Трактирщик', text: 'Да, мельник помер неделю назад. Его Ветряная мельница на западе стоит без хозяина — берите под свою руку.' }
+                  ],
+                  unlocks: ['s_capture_mill']
+                },
+                {
+                  id: 's_capture_mill', kind: 'task', received: false, completed: false,
+                  title: 'Захватить Ветряную мельницу',
+                  poiId: 'mill_west', targetPoiId: 'mill_west', requiresCapture: true,
+                  rewardGold: 80, rewardMana: 10,
+                  infoDialogue: [
+                    { speaker: 'Летопись', text: 'Ветряная мельница перешла под ваш контроль и теперь приносит стабильный доход!' }
                   ]
                 }
               ],
               dialogue: [
-                { speaker: 'Монах', text: 'Настоятель Церкви Света просил зайти, если пойдёшь на юг.' }
+                { speaker: 'Гонец', text: 'В замке говорят о войне между двумя кланами феодалов. Проверьте это в Церкви Света.' }
               ]
+            },
+            {
+              id: 'q_bishop_1',
+              chapter: 'Глава II',
+              title: 'Просьба епископа',
+              summary: 'Помогите епископу расчистить окрестности монастыря от нежити.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_bishop_intro', kind: 'goal', received: false, completed: false,
+                  title: 'Поговорить с епископом в Монастыре Тихой Зари',
+                  poiId: 'monastery_south',
+                  infoDialogue: [
+                    { speaker: 'Епископ', text: 'Рад, что ты пришёл! Прямо у стен монастыря бродят два отряда нежити. Упокой их, и церковь отблагодарит тебя.' }
+                  ],
+                  unlocks: ['s_bishop_u1', 's_bishop_u2']
+                },
+                {
+                  id: 's_bishop_u1', kind: 'goal', received: false, completed: false,
+                  title: 'Уничтожить нежить у монастыря (1/2)',
+                  targetActorId: 'q_undead_m1',
+                  unlocks: ['s_bishop_reward1']
+                },
+                {
+                  id: 's_bishop_u2', kind: 'goal', received: false, completed: false,
+                  title: 'Уничтожить нежить у монастыря (2/2)',
+                  targetActorId: 'q_undead_m2',
+                  unlocks: ['s_bishop_reward1']
+                },
+                {
+                  id: 's_bishop_reward1', kind: 'task', received: false, completed: false,
+                  title: 'Получить награду у епископа',
+                  poiId: 'monastery_south',
+                  rewardGold: 100, rewardMana: 40,
+                  rewardItem: { name: 'Серебряный крест', slot: 'acc1', atk: 1, def: 2, magicResist: 0.12, desc: 'Дар епископа. Защищает от тьмы и нежити.' },
+                  infoDialogue: [
+                    { speaker: 'Епископ', text: 'Прими этот Серебряный крест и благословение маны. Возвращайся в свой замок — скоро могут прийти важные вести.' }
+                  ],
+                  unlocks: ['s_msg_king1']
+                }
+              ],
+              dialogue: []
+            },
+            {
+              id: 'q_king_tasks',
+              chapter: 'Глава III',
+              title: 'Поручения короля',
+              summary: 'Выполните первые задания короля в столице Вальдгорн.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_msg_king1', kind: 'goal', received: false, completed: false,
+                  title: 'Посыльный в замке Старград',
+                  poiId: 'castle_hero',
+                  infoDialogue: [
+                    { speaker: 'Посыльный', text: 'Милорд! Вас немедленно ожидает король в столице Вальдгорн.' }
+                  ],
+                  unlocks: ['s_king_intro']
+                },
+                {
+                  id: 's_king_intro', kind: 'goal', received: false, completed: false,
+                  title: 'Явиться к королю в столицу Вальдгорн',
+                  poiId: 'city_capital',
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Феодалы грызутся друг с другом, но твой отряд пока слаб для большой войны. Очисти для начала мост от двух шаек бандитов!' }
+                  ],
+                  unlocks: ['s_king_br1', 's_king_br2']
+                },
+                {
+                  id: 's_king_br1', kind: 'goal', received: false, completed: false,
+                  title: 'Разбить бандитов у моста (1/2)',
+                  targetActorId: 'q_bandit_br1',
+                  unlocks: ['s_king_ruins_task']
+                },
+                {
+                  id: 's_king_br2', kind: 'goal', received: false, completed: false,
+                  title: 'Разбить бандитов у моста (2/2)',
+                  targetActorId: 'q_bandit_br2',
+                  unlocks: ['s_king_ruins_task']
+                },
+                {
+                  id: 's_king_ruins_task', kind: 'goal', received: false, completed: false,
+                  title: 'Получить следующее задание у короля',
+                  poiId: 'city_capital',
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Молодец! Теперь отправляйся к «Руинам старого аббатства» — там когда-то был замок моего секретаря. Отвоюй их и принеси важный свиток.' }
+                  ],
+                  unlocks: ['s_king_ruins_cap']
+                },
+                {
+                  id: 's_king_ruins_cap', kind: 'task', received: false, completed: false,
+                  title: 'Отвоевать Руины старого аббатства',
+                  poiId: 'ruins_se', targetPoiId: 'ruins_se', requiresCapture: true,
+                  rewardGold: 100, rewardMana: 0,
+                  rewardItem: { name: 'Свиток секретаря', slot: 'acc2', init: 1, desc: 'Важный документ для короля, найденный в руинах.' },
+                  infoDialogue: [
+                    { speaker: 'Летопись', text: 'Среди обломков замка найден запечатанный свиток королевского секретаря!' }
+                  ],
+                  unlocks: ['s_king_ruins_return']
+                },
+                {
+                  id: 's_king_ruins_return', kind: 'task', received: false, completed: false,
+                  title: 'Доставить свиток королю',
+                  poiId: 'city_capital',
+                  rewardGold: 250, rewardMana: 20,
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Бесценный документ! Пока новых поручений нет — возвращайся в свой замок и наведи порядок во владениях.' }
+                  ],
+                  unlocks: ['s_msg_bishop2']
+                }
+              ],
+              dialogue: []
+            },
+            {
+              id: 'q_altar_necro',
+              chapter: 'Глава IV',
+              title: 'Проклятый алтарь и некромант',
+              summary: 'Найдите источник нежити у алтаря и выследите некроманта.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_msg_bishop2', kind: 'goal', received: false, completed: false,
+                  title: 'Срочный посыльный в замке Старград',
+                  poiId: 'castle_hero',
+                  infoDialogue: [
+                    { speaker: 'Посыльный', text: 'Срочное дело от епископа! Он ждёт вас в Монастыре Тихой Зари.' }
+                  ],
+                  unlocks: ['s_bishop_altar_task']
+                },
+                {
+                  id: 's_bishop_altar_task', kind: 'goal', received: false, completed: false,
+                  title: 'Поговорить с епископом об алтаре',
+                  poiId: 'monastery_south',
+                  infoDialogue: [
+                    { speaker: 'Епископ', text: 'Нежить снова наступает! Уверен, всему виной «Алтарь Пепла» на юго-западе. Уничтожь охрану алтаря и захвати его.' }
+                  ],
+                  unlocks: ['s_bishop_altar_u1', 's_bishop_altar_cap']
+                },
+                {
+                  id: 's_bishop_altar_u1', kind: 'goal', received: false, completed: false,
+                  title: 'Уничтожить стража нежити у Алтаря Пепла',
+                  targetActorId: 'q_undead_altar'
+                },
+                {
+                  id: 's_bishop_altar_cap', kind: 'task', received: false, completed: false,
+                  title: 'Захватить Алтарь Пепла',
+                  poiId: 'altar_sw', targetPoiId: 'altar_sw', requiresCapture: true,
+                  rewardGold: 120, rewardMana: 25,
+                  rewardItem: { name: 'Проклятые кости', slot: 'acc2', def: 1, desc: 'Останки тёмного ритуала для епископа.' },
+                  infoDialogue: [
+                    { speaker: 'Летопись', text: 'Под плитами алтаря найдены странные кости со следами тёмного ритуала!' }
+                  ],
+                  unlocks: ['s_bishop_altar_return']
+                },
+                {
+                  id: 's_bishop_altar_return', kind: 'task', received: false, completed: false,
+                  title: 'Принести кости епископу',
+                  poiId: 'monastery_south',
+                  rewardGold: 180, rewardMana: 30,
+                  spawnNecromancer: true,
+                  infoDialogue: [
+                    { speaker: 'Епископ', text: 'Это ритуал некроманта! Он где-то поблизости, а спавн нежити у алтаря прекращён. Наведайся позже — я выслежу его логово.' }
+                  ],
+                  unlocks: ['s_msg_peasants']
+                }
+              ],
+              dialogue: []
+            },
+            {
+              id: 'q_bandit_lair',
+              chapter: 'Глава V',
+              title: 'Логово грабителей',
+              summary: 'Уничтожьте бандитскую базу, откуда приходят грабители к деревне.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_msg_peasants', kind: 'goal', received: false, completed: false,
+                  title: 'Жалоба крестьян в замке Старград',
+                  poiId: 'castle_hero',
+                  infoDialogue: [
+                    { speaker: 'Крестьяне', text: 'Милорд! Новые грабители лезут из «Башни Ворон» на юге! Захватите их логово, чтобы навсегда прекратить набеги.' }
+                  ],
+                  unlocks: ['s_capture_bandit_lair']
+                },
+                {
+                  id: 's_capture_bandit_lair', kind: 'task', received: false, completed: false,
+                  title: 'Захватить Башню Ворон',
+                  poiId: 'bandit_tower', targetPoiId: 'bandit_tower', requiresCapture: true,
+                  rewardGold: 220, rewardMana: 15,
+                  stopBanditSpawn: true,
+                  infoDialogue: [
+                    { speaker: 'Летопись', text: 'Башня Ворон захвачена! Спавн грабителей у деревни прекращён.' }
+                  ],
+                  unlocks: ['s_msg_bishop3']
+                }
+              ],
+              dialogue: []
+            },
+            {
+              id: 'q_kill_necro_chain',
+              chapter: 'Глава VI',
+              title: 'Уничтожение некроманта',
+              summary: 'Найдите и повергните некроманта, стоящего за ритуалом.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_msg_bishop3', kind: 'goal', received: false, completed: false,
+                  title: 'Посыльный от епископа в замке Старград',
+                  poiId: 'castle_hero',
+                  infoDialogue: [
+                    { speaker: 'Посыльный', text: 'Епископ узнал, где скрывается некромант! Скорее в Монастырь Тихой Зари.' }
+                  ],
+                  unlocks: ['s_bishop_necro_info']
+                },
+                {
+                  id: 's_bishop_necro_info', kind: 'goal', received: false, completed: false,
+                  title: 'Узнать у епископа о некроманте',
+                  poiId: 'monastery_south',
+                  infoDialogue: [
+                    { speaker: 'Епископ', text: 'Некромант Морвен рыщет неподалёку от разрушенного алтаря! Пора положить ему конец.' }
+                  ],
+                  unlocks: ['s_kill_necro']
+                },
+                {
+                  id: 's_kill_necro', kind: 'goal', received: false, completed: false,
+                  title: 'Убить Некроманта Морвена',
+                  targetActorId: 'q_necromancer',
+                  unlocks: ['s_bishop_necro_reward']
+                },
+                {
+                  id: 's_bishop_necro_reward', kind: 'task', received: false, completed: false,
+                  title: 'Вернуться к епископу за наградой',
+                  poiId: 'monastery_south',
+                  rewardGold: 350, rewardMana: 50,
+                  infoDialogue: [
+                    { speaker: 'Епископ', text: 'Тьма отступила от наших земель! Да хранит тебя Свет. Отправляйся в свой замок — король наверняка ищет тебя.' }
+                  ],
+                  unlocks: ['s_msg_king_final']
+                }
+              ],
+              dialogue: []
+            },
+            {
+              id: 'q_final_war',
+              chapter: 'Глава VII · Финал',
+              title: 'Конец междоусобицы',
+              summary: 'Выполните 3 финальных задания короля, чтобы добиться перемирия и победить в войне.',
+              completed: false,
+              steps: [
+                {
+                  id: 's_msg_king_final', kind: 'goal', received: false, completed: false,
+                  title: 'Посыльный короля в замке Старград',
+                  poiId: 'castle_hero',
+                  infoDialogue: [
+                    { speaker: 'Посыльный', text: 'Король созывает знамёна! У него есть решающие задания для вас в столице Вальдгорн.' }
+                  ],
+                  unlocks: ['s_king_final_1']
+                },
+                {
+                  id: 's_king_final_1', kind: 'goal', received: false, completed: false,
+                  title: 'Устранить Воеводу Рагнара',
+                  targetActorId: 'lord_ragnar',
+                  unlocks: ['s_king_final_2']
+                },
+                {
+                  id: 's_king_final_2', kind: 'goal', received: false, completed: false,
+                  title: 'Устранить Лорда Годвина',
+                  targetActorId: 'lord_godwin',
+                  unlocks: ['s_king_final_cap1', 's_king_final_cap2']
+                },
+                {
+                  id: 's_king_final_cap1', kind: 'task', received: false, completed: false,
+                  title: 'Захватить Крепость Чёрный Утёс',
+                  poiId: 'fortress_east', targetPoiId: 'fortress_east', requiresCapture: true,
+                  rewardGold: 300, rewardMana: 20,
+                  unlocks: ['s_king_medal']
+                },
+                {
+                  id: 's_king_final_cap2', kind: 'task', received: false, completed: false,
+                  title: 'Захватить Замок Восточный Бастион',
+                  poiId: 'castle_far_east', targetPoiId: 'castle_far_east', requiresCapture: true,
+                  rewardGold: 350, rewardMana: 20,
+                  unlocks: ['s_king_medal']
+                },
+                {
+                  id: 's_king_medal', kind: 'task', received: false, completed: false,
+                  title: 'Получить медаль у короля и объявить перемирие',
+                  poiId: 'city_capital',
+                  rewardGold: 1000, rewardMana: 100,
+                  isFinale: true,
+                  rewardItem: { name: 'Медаль за заслуги', slot: 'acc1', atk: 5, def: 5, init: 3, desc: 'Высшая королевская награда за окончание войны.' },
+                  infoDialogue: [
+                    { speaker: 'Король', text: 'Ты завершил кровопролитие! Прими эту медаль. Я объявляю всеобщее перемирие — мир вернулся в наши земли!' }
+                  ]
+                }
+              ],
+              dialogue: []
             }
           ],
           spells: [
@@ -3945,12 +4198,20 @@
             { id: 'undead_south_marsh', name: 'Мертвецы южных топей', tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 11, y: 39, renderX: 11, renderY: 39, power: 92, maxPower: 92, color: '#581c87', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
             { id: 'undead_east_crypt', name: 'Вампиры курганов', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 45, y: 42, renderX: 45, renderY: 42, power: 165, maxPower: 165, color: '#3b0764', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
             { id: 'undead_altar_guard', name: 'Стражи Чёрных Костей', tierGroup: 'strong', faction: 'undead', homeId: 'altar_se', x: 49, y: 47, renderX: 49, renderY: 47, power: 205, maxPower: 205, color: '#2e1065', facing: -1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 },
+            { id: 'q_bandit_v1', name: 'Грабитель у деревни', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 5, y: 13, renderX: 5, renderY: 13, facing: -1, power: 48, maxPower: 48, defeated: false, hasBoat: false },
+            { id: 'q_bandit_v2', name: 'Налётчик у деревни', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 4, y: 11, renderX: 4, renderY: 11, facing: 1, power: 52, maxPower: 52, defeated: false, hasBoat: false },
+            { id: 'q_undead_m1', name: 'Нежить у монастыря', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 12, y: 21, renderX: 12, renderY: 21, facing: -1, power: 55, maxPower: 55, defeated: false, hasBoat: false },
+            { id: 'q_undead_m2', name: 'Скелеты у монастыря', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'undead', homeId: 'altar_sw', x: 9, y: 21, renderX: 9, renderY: 21, facing: 1, power: 58, maxPower: 58, defeated: false, hasBoat: false },
+            { id: 'q_bandit_br1', name: 'Бандит у моста', noRespawn: true, isStory: true, tierGroup: 'weak', faction: 'bandit', homeId: 'bandit_tower', x: 16, y: 14, renderX: 16, renderY: 14, facing: 1, power: 62, maxPower: 62, defeated: false, hasBoat: false },
+            { id: 'q_bandit_br2', name: 'Разбойник у переправы', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'bandit', homeId: 'bandit_tower', x: 21, y: 14, renderX: 21, renderY: 14, facing: -1, power: 68, maxPower: 68, defeated: false, hasBoat: false },
+            { id: 'q_undead_altar', name: 'Страж Алтаря Пепла', noRespawn: true, isStory: true, tierGroup: 'medium', faction: 'undead', homeId: 'altar_sw', x: 6, y: 23, renderX: 6, renderY: 23, facing: 1, power: 85, maxPower: 85, defeated: false, hasBoat: false },
+            { id: 'q_necromancer', name: 'Некромант Морвен', noRespawn: true, isStory: true, tierGroup: 'strong', faction: 'undead', homeId: 'altar_sw', x: 7, y: 22, renderX: 7, renderY: 22, facing: 1, power: 135, maxPower: 135, defeated: true, respawnAtAbsHour: 999999, hasBoat: false },
             { id: 'undead_roads', name: 'Бродячие упыри', tierGroup: 'medium', faction: 'undead', homeId: 'altar_se', x: 35, y: 45, renderX: 35, renderY: 45, power: 102, maxPower: 102, color: '#6b21a8', facing: 1, hasBoat: false, waterOnly: false, defeated: false, respawnAtAbsHour: 0 }
           ]
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v30';
+      const SAVE_KEY = 'vremena_razdora_v32';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -4019,6 +4280,21 @@
             } else {
               Sound.click();
             }
+            if (step.rewardItem && Array.isArray(state.items)) {
+              state.items.push({ id: 'it_q_' + Date.now() + '_' + Math.floor(Math.random()*999), qty: 1, ...step.rewardItem });
+            }
+            if (step.spawnNecromancer) {
+              const alt = state.pois.find(p => p.id === 'altar_sw');
+              if (alt) alt.noSpawn = true;
+              const necro = (state.actors || []).find(a => a.id === 'q_necromancer');
+              if (necro) { necro.defeated = false; necro.x = 7; necro.y = 22; necro.renderX = 7; necro.renderY = 22; }
+              showToast('Некромант Морвен появился неподалёку от Алтаря Пепла!');
+            }
+            if (step.stopBanditSpawn) {
+              const bt = state.pois.find(p => p.id === 'bandit_tower');
+              if (bt) bt.noSpawn = true;
+              showToast('Спавн грабителей у деревни прекращён!');
+            }
             const allDone = q.steps.every(s => s.completed);
             if (allDone) q.completed = true;
             results.push({ quest: q, step, rewardGold, rewardMana, unlockedSteps, questFinished: allDone, isFinale: !!step.isFinale });
@@ -4036,8 +4312,8 @@
         state.storyIntroShown = true;
         saveGame();
         openModal(
-          'Акт I: Тень над переправой',
-          'Вы выступаете из своего родового замка «Старград» у переправы. Отряд ещё слаб — избегайте сильных врагов или прячьтесь в церквях, замках и тавернах (деревни не защищают).\n\nОткройте Журнал и начните с таверны «У Очага».',
+          'Начало смуты',
+          'В ваш замок «Старград» пришли тревожные вести: между двумя кланами феодалов вспыхнула война.\n\nВы не верите слухам и решаете направиться в «Церковь Света», чтобы узнать правду у священника.',
           [{ label: 'В путь!' }]
         );
       }
@@ -5049,7 +5325,18 @@
                 dlgBtns.push({ label: 'Закрыть', onClick: () => render() });
                 updateHUD();
                 saveGame();
-                openModal(step.title, dlgLines.join('\n\n'), dlgBtns);
+                if (hit && hit.isFinale) {
+                  openModal(
+                    'ПОБЕДА! Перемирие достигнуто!',
+                    `${dlgLines.join('\n\n')}\n\nВы получили «Медаль за заслуги» и завершили войну. Поздравляем с победой в игре!`,
+                    [
+                      { label: 'Продолжить игру', onClick: () => closeWin() },
+                      { label: 'Новая игра', onClick: () => { try { localStorage.removeItem(SAVE_KEY); } catch(_){} location.reload(); } }
+                    ]
+                  );
+                } else {
+                  openModal(step.title, dlgLines.join('\n\n'), dlgBtns);
+                }
               });
               qBox.appendChild(btn);
             });
@@ -6177,17 +6464,17 @@
       function calcNextLevelXp(u) {
         const tier = u.tier || 0;
         const lvl = u.level || 1;
-        const powerFactor = 1 + tier * 0.55 + Math.max(0, ((u.atk || 10) - 18) * 0.015);
-        return Math.round(150 * Math.pow(1.85, lvl - 1) * powerFactor);
+        const powerFactor = 1 + tier * 0.72 + Math.max(0, ((u.atk || 10) - 16) * 0.02);
+        return Math.round(220 * Math.pow(2.0, lvl - 1) * powerFactor);
       }
 
-      function awardUnitXp(u, damageDealt) {
+      function awardUnitXp(u, directXp) {
         ensureUnitExtendedStats(u);
-        if (!u._xpCurveV2) {
+        if (!u._xpCurveV3) {
           u.maxXp = Math.max(u.maxXp || 0, calcNextLevelXp(u));
-          u._xpCurveV2 = true;
+          u._xpCurveV3 = true;
         }
-        const gain = Math.max(8, Math.round(damageDealt * 1.0));
+        const gain = Math.max(8, Math.round(directXp));
         u.xp += gain;
         let leveled = 0;
         while (u.xp >= u.maxXp) {
@@ -6208,6 +6495,7 @@
 
       // ---------- DRAWERS ----------
       function setActiveNav(id) {
+        if (battle && !battle.over && id !== 'battle') return;
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         if (id) {
           const el = document.getElementById(id);
@@ -6254,12 +6542,37 @@
       // ---------- RENDER ARMY & EVOLUTION ----------
       function openActorArmyDrawer(actor) {
         ensureActorRoster(actor);
-        closeAllDrawers();
-        inspectActorId = actor.id;
-        inspectSlot = 0;
-        openDrawer = 'army';
-        renderInspectArmyDrawer(actor);
-        drawerArmy.classList.add('open');
+        ensureActorItems(actor);
+        const roster = (actor.roster || []).filter(Boolean);
+        const gridEl = document.createElement('div');
+        gridEl.className = 'inspect-army-grid';
+        for (let i = 0; i < 8; i++) {
+          const u = roster[i];
+          const card = document.createElement('div');
+          card.className = 'inspect-army-card';
+          if (!u) {
+            card.style.opacity = '0.35';
+            card.innerHTML = `<div class="st">Пусто</div>`;
+          } else {
+            const ico = u.icon || (EVO_TREES[u.treeKey]?.[0]?.[0]?.icon) || 'sword';
+            card.innerHTML = `
+              ${svgIcon(ico)}
+              <div class="nm">${u.name}</div>
+              <div class="st">HP ${u.hp} · А ${u.atk}</div>
+              <div class="st">З ${u.def ?? 0} · И ${u.init ?? 10}</div>
+            `;
+          }
+          gridEl.appendChild(card);
+        }
+        const facLbl = typeof getFactionLabel === 'function' ? getFactionLabel(actor.faction) : (actor.faction || 'Неизвестно');
+        const itemsTxt = (actor.items && actor.items.length) ? `\nПредметы: ${actor.items.map(it => it.name).join(', ')}` : '';
+        openModal(
+          actor.name,
+          `Фракция: ${facLbl} · Сила отряда: ${Math.round(actor.power || 0)}${itemsTxt}`,
+          [{ label: 'Закрыть' }]
+        );
+        const mb = document.getElementById('modalBody');
+        if (mb) mb.appendChild(gridEl);
       }
 
       function ensureActorItems(actor) {
@@ -6575,6 +6888,7 @@
         if (firstAct) firstAct.actionsLeft = firstAct.actionsMax + ((firstAct.ability === 'fastAttack' && battle.round === 1) ? 1 : 0);
         openDrawer = 'battle';
         battleDrawerTitle.textContent = `Бой · ${actor.name}`;
+        document.body.classList.add('in-battle');
         drawerBattle.classList.add('open');
         Sound.click();
         renderBattle();
@@ -6632,8 +6946,15 @@
         return (u.treeKey === 'cleric' && u.ability !== 'darkCaster');
       }
 
+      function isHybridMonk(u) {
+        if (!u) return false;
+        return ['monk', 'battle_monk', 'church_guard', 'inquisitor'].includes(u.nodeId)
+          || ['Монах', 'Боевой монах', 'Церковный страж', 'Инквизитор'].includes(u.name);
+      }
+
       function isCasterUnit(u) {
         if (!u) return false;
+        if (isHybridMonk(u)) return false;
         return u.atkType === 'magic' && !isSupportUnit(u);
       }
 
@@ -6645,6 +6966,17 @@
 
         if (isSupportUnit(attacker)) {
           return friends.filter(Boolean);
+        }
+        if (isHybridMonk(attacker)) {
+          if (myRow === 0) {
+            const myCol = attacker.slotIdx % 4;
+            const frontRow = foes.slice(0, 4).filter(Boolean);
+            const inCone = frontRow.filter(u => Math.abs((u.slotIdx % 4) - myCol) <= 1);
+            if (inCone.length > 0) return inCone;
+            if (!frontRow.length) return foes.filter(Boolean);
+            return [frontRow.sort((a, b) => Math.abs((a.slotIdx % 4) - myCol) - Math.abs((b.slotIdx % 4) - myCol))[0]];
+          }
+          return foes.filter(Boolean);
         }
         if (attacker.atkType === 'melee') {
           if (myRow !== 0) return []; // Melee in 2nd row CANNOT attack!
@@ -7036,6 +7368,16 @@
         battle.over = true;
         clearTimeout(battleAiTimer);
         const xpMap = {};
+        const survivingAllies = battle.allUnitsCache.filter(bu => bu.side === 'ally' && bu.hp > 0);
+        const defeatedEnemiesCount = battle.allUnitsCache.filter(bu => bu.side === 'enemy' && bu.hp <= 0).length;
+        const enemyPow = Math.max(20, battle.actor?.power || 60);
+        const myPow = Math.max(20, getHeroPower());
+        const powerRatio = Math.max(0.45, Math.min(2.8, enemyPow / myPow));
+        const totalBattleXp = Math.round((defeatedEnemiesCount * 45 + enemyPow * 0.55) * powerRatio);
+        const perUnitXp = allyAlive && survivingAllies.length
+          ? Math.max(10, Math.round(totalBattleXp / survivingAllies.length))
+          : 0;
+
         battle.allUnitsCache.forEach(bu => {
           if (bu.side !== 'ally') return;
           if (bu.hp <= 0) {
@@ -7044,10 +7386,8 @@
           } else {
             bu.refUnit.hp = Math.min(bu.refUnit.maxHp, bu.hp);
             bu.refUnit.dead = false;
-            if (allyAlive && bu.dmgDealt > 0) {
-              xpMap[bu.uid] = awardUnitXp(bu.refUnit, bu.dmgDealt);
-            } else if (allyAlive) {
-              xpMap[bu.uid] = { gain: 0, leveled: 0 };
+            if (allyAlive) {
+              xpMap[bu.uid] = awardUnitXp(bu.refUnit, perUnitXp);
             }
           }
         });
@@ -7070,10 +7410,15 @@
               sPoi.garrisonInit = true;
               state.dailyIncome += inc;
               siegeNote = `\nВладение «${sPoi.name}» захвачено! Доход: +${inc}/день.`;
+              const capHits = completeQuestSteps(s => s.requiresCapture && s.targetPoiId === sPoi.id);
+              for (const ch of capHits) {
+                siegeNote += `\nЗадание «${ch.step.title}» выполнено!`;
+                if (ch.step.rewardItem) siegeNote += ` Получено: ${ch.step.rewardItem.name}.`;
+              }
             }
           } else {
             actor.defeated = true;
-            actor.respawnAtAbsHour = absH + 12;
+            actor.respawnAtAbsHour = absH + 48;
           }
           ensureActorItems(actor);
           const loot = 85 + Math.round(actor.power * 0.65);
@@ -7239,11 +7584,12 @@
               }
             }
             consumeActionOrEndTurn();
-          }, battle.auto ? 420 : 620);
+          }, battle.auto ? 220 : 340);
         }
       }
 
       function closeBattleScreen() {
+        document.body.classList.remove('in-battle');
         battleBusy = false;
         clearTimeout(battleAiTimer);
         battle = null;
@@ -7256,7 +7602,7 @@
         const act = currentActor();
         const inspected = findBattleUnit(battle.inspectUid) || act;
         const isPlayerTurn = act && act.side === 'ally' && !battle.auto;
-        const isHealerTurn = isPlayerTurn && isSupportUnit(act);
+        const isHealerTurn = isPlayerTurn && (isSupportUnit(act) || isHereticLine(act));
         const validTargets = isPlayerTurn ? getValidTargetsFor(act) : [];
         const validSet = new Set(validTargets.map(u => u.uid));
         const meleeBlockedInBack = isPlayerTurn && act.atkType === 'melee' && act.slotIdx >= 4;
@@ -7273,7 +7619,7 @@
           const tgtCls = isTgt ? (isHealerTurn ? (u.hp < u.maxHp ? 'bt-healable' : (!u.blessed ? 'bt-blessable' : '')) : 'bt-attackable') : '';
           const xpInfo = (battle.victoryXpMap && u.side === 'ally') ? battle.victoryXpMap[u.uid] : null;
           return `
-            <div class="b-cell ${isActing && !battle.over ? 'acting' : ''} ${isIns ? 'inspected' : ''} ${!battle.over ? tgtCls : ''} ${xpInfo ? 'xp-glow' : ''} ${(battle.lastFx && battle.lastFx.uid === u.uid && battle.lastFx.kind === 'dmg') ? 'hit-flash' : ''}" data-buid="${u.uid}">
+            <div class="b-cell ${isActing && !battle.over ? ('acting' + (isHealerTurn ? ' healer-acting' : '')) : ''} ${isIns ? 'inspected' : ''} ${!battle.over ? tgtCls : ''} ${xpInfo ? 'xp-glow' : ''} ${(battle.lastFx && battle.lastFx.uid === u.uid && battle.lastFx.kind === 'dmg') ? 'hit-flash' : ''}" data-buid="${u.uid}">
               ${xpInfo ? `<div class="b-xp-overlay">${xpInfo.leveled > 0 ? '<div class="b-xp-star">★</div>' : ''}<div class="b-xp-gain">+${xpInfo.gain} оп.</div></div>` : ''}
               ${(u.cursed || u.blessed || u.poisoned) ? `<div class="b-status-dots">${u.cursed ? '<span class="b-status-dot curse" title="Проклятие"></span>' : ''}${u.blessed ? '<span class="b-status-dot bless" title="Благословение"></span>' : ''}${u.poisoned ? '<span class="b-status-dot poison" title="Отравление"></span>' : ''}</div>` : ''}
               <div class="b-dmg-fill" style="height:${missingPct}%"></div>
@@ -9345,9 +9691,11 @@
 
         // 1. Check 12-hour respawns (ONLY if home building still belongs to their faction!)
         for (const a of actors) {
-          if (!a.defeated) continue;
+          if (!a.defeated || a.noRespawn) continue;
           if (absHour >= (a.respawnAtAbsHour || 0)) {
-            const home = state.pois.find(p => p.id === a.homeId) || state.pois.find(p => p.ownerFaction === a.faction) || state.pois[0];
+            const rawHome = state.pois.find(p => p.id === a.homeId);
+            if (rawHome && rawHome.noSpawn) continue;
+            const home = rawHome || state.pois.find(p => p.ownerFaction === a.faction) || state.pois[0];
             if (home) {
               const sp = a.waterOnly
                 ? { x: 19, y: 28 }
@@ -9391,7 +9739,7 @@
           for (const b of actors) {
             if (b.id === a.id || b.defeated || b.faction === a.faction) continue;
             const d = Math.hypot(b.x - a.x, b.y - a.y);
-            if (d <= 6) {
+            if (d <= 9) {
               // Non-story AI never chases/attacks protected story characters!
               if (b.isStory && !a.isStory) continue;
               if (a.faction === 'undead' && (b.faction === 'bandit' || b.faction === 'pirate') && Math.random() < 0.9) continue;
@@ -9542,7 +9890,7 @@
                   showToast(`Гарнизон «${poi.name}» отбил атаку отряда ${a.name}!`);
                 }
                 a.defeated = true;
-                a.respawnAtAbsHour = absHour + 12;
+                a.respawnAtAbsHour = absHour + 48;
               }
             }
           }
@@ -9568,7 +9916,7 @@
             }
             if (Math.hypot(a.x - b.x, a.y - b.y) <= 1.2) {
               // 10% chance undead or feudal lord casts a spell before attacking!
-              if ((a.faction === 'undead' || a.faction.startsWith('feudal')) && Math.random() < 0.10) {
+              if ((a.faction === 'undead' || a.faction.startsWith('feudal')) && Math.random() < 0.20) {
                 const atkSpell = state.spells[Math.floor(Math.random() * state.spells.length)];
                 b.power = Math.max(10, b.power - (atkSpell.damage || 18));
                 spellAnims.push({ x: b.renderX, y: b.renderY, color: atkSpell.id === 'sp_bolt' ? '#fde047' : '#c084fc', kind: atkSpell.id === 'sp_bolt' ? 'bolt' : 'ring', t: 0, dur: 1.0 });
@@ -9592,9 +9940,9 @@
               const loss = Math.max(8, Math.round(lose.power * 0.2));
               win.power = Math.max(30, win.power - loss);
               lose.defeated = true;
-              lose.respawnAtAbsHour = absHour + 12;
+              lose.respawnAtAbsHour = absHour + 48;
               aiRecruitOrUpgrade(win, true);
-              showToast(`${win.name} разбил «${lose.name}»! (Возрождение через 12 ч.)`);
+              showToast(`${win.name} разбил «${lose.name}»! (Возрождение через 48 ч.)`);
             }
           }
         }
@@ -9771,6 +10119,7 @@
       let longPressFired = false;
 
       worldCanvas.addEventListener('pointerdown', (e) => {
+        if (battle || openDrawer === 'battle') return;
         worldCanvas.setPointerCapture(e.pointerId);
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -9812,6 +10161,7 @@
       });
 
       worldCanvas.addEventListener('pointermove', (e) => {
+        if (battle || openDrawer === 'battle') return;
         if (!pointers.has(e.pointerId)) return;
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -9895,7 +10245,7 @@
                 showToast(`«${sp.name}» сильно ослабил сюжетный отряд «${target.name}»!`);
               } else {
                 target.defeated = true;
-                target.respawnAtAbsHour = absH + 12;
+                target.respawnAtAbsHour = absH + 48;
                 showToast(`«${sp.name}» уничтожил отряд «${target.name}»!`);
               }
             } else {
@@ -10255,15 +10605,17 @@
       });
 
       document.getElementById('navHero').addEventListener('click', () => {
+        if (battle && !battle.over) { showToast('Во время боя вкладки недоступны.'); return; }
         Sound.click();
         closeAllDrawers();
         centerCameraOnHero(false);
         setInfoText('Камера наведена на героя.');
       });
-      document.getElementById('navArmy').addEventListener('click', () => toggleDrawer('army'));
-      document.getElementById('navJournal').addEventListener('click', () => toggleDrawer('journal'));
-      document.getElementById('navSpells').addEventListener('click', () => toggleDrawer('spells'));
+      document.getElementById('navArmy').addEventListener('click', () => { if (battle && !battle.over) { showToast('Во время боя вкладки недоступны.'); return; } toggleDrawer('army'); });
+      document.getElementById('navJournal').addEventListener('click', () => { if (battle && !battle.over) { showToast('Во время боя вкладки недоступны.'); return; } toggleDrawer('journal'); });
+      document.getElementById('navSpells').addEventListener('click', () => { if (battle && !battle.over) { showToast('Во время боя вкладки недоступны.'); return; } toggleDrawer('spells'); });
       document.getElementById('navMap').addEventListener('click', () => {
+        if (battle && !battle.over) { showToast('Во время боя вкладки недоступны.'); return; }
         Sound.click();
         closeAllDrawers();
         const open = minimapWidget.classList.toggle('open');
