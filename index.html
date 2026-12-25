@@ -1116,7 +1116,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 12px;
+      padding:
+        calc(12px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        9px
+        calc(12px + env(safe-area-inset-left, 0px));
       background: linear-gradient(180deg, #3a291a, #24180f);
       border-bottom: 1.5px solid var(--gold-dim);
       flex-shrink: 0;
@@ -1250,6 +1254,288 @@
       .bldg-bottom-grid {
         grid-template-columns: 1fr;
       }
+    }
+    /* Garrison management tab */
+    .gar-header-card {
+      background: linear-gradient(180deg, rgba(64, 41, 22, 0.92), rgba(40, 25, 14, 0.96));
+      border: 1px solid rgba(201, 162, 82, 0.45);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      margin-bottom: 8px;
+    }
+    .gar-owner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(201, 162, 82, 0.45);
+      background: rgba(20, 12, 6, 0.65);
+      color: #f3e6c9;
+    }
+    .gar-owner-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .gar-stat-line {
+      font-size: 11px;
+      color: #e6d3ad;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gar-stat-line b { color: #f6d57a; }
+    .gar-grid-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #e6c677;
+      margin: 6px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gar-grid-title span.sub {
+      font-size: 10px;
+      font-weight: 400;
+      text-transform: none;
+      color: #c9b590;
+    }
+    .gar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .gar-slot {
+      background: linear-gradient(180deg, rgba(66, 44, 24, 0.92), rgba(38, 24, 13, 0.96));
+      border: 1px solid rgba(201, 162, 82, 0.4);
+      border-radius: 7px;
+      padding: 5px 4px;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s, border-color 0.12s, background 0.12s;
+    }
+    .gar-slot:hover {
+      border-color: #f6d57a;
+    }
+    .gar-slot:active {
+      transform: scale(0.96);
+    }
+    .gar-slot.empty {
+      background: rgba(24, 15, 8, 0.52);
+      border-style: dashed;
+      border-color: rgba(201, 162, 82, 0.25);
+      color: rgba(201, 181, 144, 0.45);
+      font-size: 10px;
+      cursor: default;
+    }
+    .gar-slot.selected {
+      border: 2px solid #f6d57a;
+      box-shadow: 0 0 0 2px rgba(246, 213, 122, 0.35), 0 0 12px rgba(246, 213, 122, 0.45);
+      background: linear-gradient(180deg, rgba(102, 68, 28, 0.96), rgba(58, 36, 16, 0.98));
+    }
+    .gar-slot.dead {
+      opacity: 0.5;
+      filter: grayscale(0.85);
+      cursor: not-allowed;
+    }
+    .gar-slot svg {
+      width: 28px;
+      height: 28px;
+    }
+    .gar-slot-name {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #f3e6c9;
+      line-height: 1.15;
+      margin-top: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gar-slot-hp {
+      font-size: 9px;
+      color: #cbd5e1;
+    }
+    .gar-slot-tag {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(22, 163, 74, 0.85);
+      color: #fff;
+    }
+    .gar-defender-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+    .gar-defender-chip {
+      background: rgba(42, 26, 14, 0.9);
+      border: 1px solid rgba(201, 162, 82, 0.35);
+      border-radius: 6px;
+      padding: 5px 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gar-defender-chip svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .gar-defender-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .gar-defender-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f3e6c9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gar-defender-stats {
+      font-size: 9.5px;
+      color: #c9b590;
+    }
+    /* Barracks: recruit grid over main hall background */
+    .barracks-hall-stage {
+      position: relative;
+      border-radius: 9px;
+      border: 1px solid rgba(201, 162, 82, 0.5);
+      overflow: hidden;
+      padding: 8px;
+      margin-bottom: 8px;
+      background: #1d130a;
+    }
+    .barracks-hall-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+    .barracks-hall-bg svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .barracks-hall-content {
+      position: relative;
+      z-index: 1;
+    }
+    .barracks-unit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .barracks-unit-box {
+      background: linear-gradient(180deg, rgba(64, 42, 22, 0.90), rgba(34, 21, 11, 0.94));
+      border: 1px solid rgba(201, 162, 82, 0.65);
+      border-radius: 7px;
+      padding: 5px 4px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      transition: transform 0.1s, border-color 0.12s;
+    }
+    .barracks-unit-box:hover {
+      border-color: #f6d57a;
+    }
+    .barracks-unit-box:active {
+      transform: scale(0.96);
+    }
+    .barracks-unit-box.sold-out {
+      opacity: 0.45;
+      filter: grayscale(0.8);
+      cursor: default;
+    }
+    .barracks-unit-box svg {
+      width: 28px;
+      height: 28px;
+    }
+    .barracks-unit-name {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #f5e6c8;
+      line-height: 1.1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .barracks-unit-price {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #f6d57a;
+      background: rgba(18, 10, 4, 0.72);
+      border: 1px solid rgba(201, 162, 82, 0.35);
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-top: 2px;
+    }
+    .barracks-stock-tag {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(20, 12, 6, 0.85);
+      color: #fde68a;
+      border: 1px solid rgba(201, 162, 82, 0.4);
+    }
+    .gar-slot-action {
+      margin-top: 3px;
+      width: 100%;
+      padding: 2px 3px;
+      font-size: 8.5px;
+      font-weight: 700;
+      border-radius: 4px;
+      border: 1px solid rgba(201, 162, 82, 0.65);
+      background: linear-gradient(180deg, #166534, #14532d);
+      color: #dcfce7;
+      cursor: pointer;
+    }
+    .gar-slot-action.resurrect {
+      background: linear-gradient(180deg, #6b21a8, #4c1d95);
+      color: #f3e8ff;
+      border-color: rgba(192, 132, 252, 0.65);
+    }
+    .gar-slot-action:active {
+      transform: scale(0.95);
     }
     .recruit-grid {
       display: grid;
@@ -1650,6 +1936,640 @@
       background: radial-gradient(circle, #ffffff 0%, #38bdf8 45%, #7c3aed 100%);
       box-shadow: 0 0 14px #a855f7;
     }
+  
+    /* CLASSIC DISCORD TIMES ARMY SCREEN */
+    .dt-army-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    @media (min-width: 560px) {
+      #drawerArmy .drawer-body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 5px;
+      }
+      .dt-army-layout {
+        display: grid;
+        grid-template-columns: minmax(215px, 240px) 1fr;
+        gap: 7px;
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        align-items: stretch;
+      }
+      .dt-unit-panel {
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .dt-right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+    .dt-ability-box {
+      margin-top: 3px;
+      padding: 5px 6px;
+      border-top: 1px solid rgba(201, 162, 82, 0.35);
+      background: rgba(18, 12, 7, 0.55);
+      border-radius: 4px;
+      font-size: 10px;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+    .dt-ability-box strong {
+      color: var(--gold-bright);
+    }
+    .dt-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .dt-unit-panel {
+      background: linear-gradient(180deg, #4f3a25 0%, #2a1d12 52%, #1d140c 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 5px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+    .dt-portrait-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 38px;
+      gap: 5px;
+      align-items: stretch;
+    }
+    .dt-equip-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      justify-content: space-between;
+    }
+    .dt-eq-slot {
+      flex: 1;
+      min-height: 36px;
+      background: linear-gradient(180deg, #b8986b, #8b6c46);
+      border: 1.3px solid #d9bf8e;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      padding: 2px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .dt-eq-slot.empty {
+      background: rgba(98, 76, 51, 0.55);
+      border-style: dashed;
+      border-color: rgba(217, 191, 142, 0.5);
+    }
+    .dt-eq-slot.selected {
+      box-shadow: 0 0 0 2px #fde047, inset 0 0 6px rgba(253, 224, 71, 0.35);
+    }
+    .dt-eq-slot svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+    .dt-eq-placeholder {
+      font-size: 8px;
+      color: rgba(243, 230, 201, 0.65);
+      text-align: center;
+      line-height: 1.05;
+    }
+    .dt-hero-portrait {
+      background: radial-gradient(circle at 50% 35%, #d6be92, #8c6d45 78%);
+      border: 1.5px solid var(--gold);
+      border-radius: 4px;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.35);
+    }
+    .dt-hero-portrait svg {
+      width: 62px;
+      height: 62px;
+      display: block;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
+    }
+    .dt-unit-name {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      line-height: 1.15;
+    }
+    .dt-unit-lvl-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-sub);
+      border-bottom: 1px solid rgba(201, 162, 82, 0.35);
+      padding-bottom: 3px;
+    }
+    .dt-stat-table {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10.5px;
+    }
+    .dt-stat-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+    .dt-stat-line b {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+    .dt-unit-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .dt-unit-actions .btn-medieval {
+      flex: 1;
+      padding: 4px 5px;
+      font-size: 10px;
+    }
+    .dt-inv-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 6px;
+      min-height: 120px;
+      flex: 1 1 42%;
+    }
+    @media (max-width: 440px) {
+      .dt-inv-row {
+        grid-template-columns: 1fr 0.95fr;
+      }
+    }
+    .dt-inv-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 42px;
+      gap: 2px;
+      padding: 4px;
+      background: linear-gradient(180deg, #b89468 0%, #9b764e 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 4px;
+      overflow-y: auto;
+      max-height: 170px;
+      box-shadow: inset 0 0 12px rgba(40, 24, 10, 0.45);
+    }
+    .dt-inv-cell {
+      background: rgba(235, 211, 173, 0.25);
+      border: 1px solid rgba(72, 48, 22, 0.55);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      padding: 2px;
+    }
+    .dt-inv-cell.selected {
+      background: rgba(253, 224, 71, 0.35);
+      border: 1.6px solid #fff0a6;
+    }
+    .dt-inv-cell.restricted {
+      opacity: 0.45;
+    }
+    .dt-inv-cell svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+    .dt-item-desc-box {
+      background: radial-gradient(circle at 50% 25%, #5a2c1c, #2f160e 85%);
+      border: 1.5px solid var(--gold);
+      border-radius: 4px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      text-align: center;
+      overflow-y: auto;
+      max-height: 170px;
+    }
+    .dt-desc-heading {
+      font-size: 9.5px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #8ee588;
+      font-weight: 700;
+    }
+    .dt-desc-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff2c6;
+      line-height: 1.15;
+    }
+    .dt-desc-sub {
+      font-size: 9.5px;
+      color: #f3c4b3;
+    }
+    .dt-desc-stats {
+      font-size: 10.5px;
+      color: var(--gold-bright);
+      line-height: 1.3;
+    }
+    .dt-form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      font-size: 10.5px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .dt-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .dt-form-card {
+      position: relative;
+      background: linear-gradient(180deg, #5d4a3a, #241913);
+      border: 1.5px solid #917648;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 82px;
+      padding: 4px 3px 3px;
+    }
+    .dt-form-card.selected {
+      border-color: #fde047;
+      box-shadow: 0 0 0 1px #fde047, 0 0 8px rgba(253, 224, 71, 0.35);
+    }
+    .dt-form-card.swap-source {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px #60a5fa;
+    }
+    .dt-form-card.empty {
+      background: rgba(20, 15, 11, 0.72);
+      border-style: dashed;
+      border-color: rgba(160, 130, 82, 0.45);
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .dt-hp-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(165, 22, 18, 0.42);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .dt-form-art {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+    .dt-form-art svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65));
+    }
+    .dt-form-stats {
+      position: relative;
+      z-index: 2;
+      background: rgba(12, 9, 7, 0.72);
+      border-radius: 3px;
+      padding: 2px 3px;
+      font-size: 8.5px;
+      line-height: 1.22;
+      color: #f4e6c7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dt-form-stats b {
+      color: var(--gold-bright);
+    }
+    .dt-form-name {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #fff2c6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px #000;
+    }
+      .dt-form-card.dead {
+      filter: grayscale(1) brightness(0.65);
+      border-color: #6d2822;
+    }
+    .dt-dead-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      z-index: 4;
+      background: rgba(120, 18, 18, 0.92);
+      border: 1px solid #f87171;
+      color: #fee2e2;
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 1px 3px;
+      border-radius: 3px;
+      letter-spacing: 0.3px;
+    }
+    .evo-focus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+      width: 100%;
+    }
+    .evo-focus-card {
+      background: linear-gradient(180deg, #3a2a1b, #23180f);
+      border: 1.3px solid var(--gold-dim);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+    .evo-focus-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .evo-focus-head svg {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+    .evo-focus-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .evo-focus-role {
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+    .evo-focus-stats {
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+    .evo-focus-abil {
+      font-size: 9.5px;
+      color: #f3dc9e;
+      background: rgba(18, 12, 8, 0.65);
+      border: 1px solid rgba(201, 162, 82, 0.35);
+      border-radius: 4px;
+      padding: 3px 5px;
+      line-height: 1.25;
+    }
+      .dt-evo-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      min-height: 180px;
+      background: linear-gradient(180deg, #332417 0%, #1c130c 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 5px;
+      padding: 8px 10px;
+      overflow-y: auto;
+    }
+    .dt-evo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(201, 162, 82, 0.35);
+      padding-bottom: 6px;
+    }
+    .dt-evo-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .dt-evo-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+      padding: 12px 6px;
+      flex: 1;
+      justify-content: center;
+    }
+    .dt-evo-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .dt-evo-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+    .dt-evo-node {
+      min-width: 96px;
+      max-width: 132px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #4b3620, #2b1d12);
+      border: 1.5px solid var(--gold-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+    .dt-evo-node.current {
+      border-color: #9ed6ff;
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.35);
+    }
+    .dt-evo-node.selected {
+      border-color: #fde047;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+      background: linear-gradient(180deg, #644722, #382510);
+    }
+    .dt-evo-node svg {
+      width: 36px;
+      height: 36px;
+      display: block;
+    }
+    .dt-evo-node-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      line-height: 1.15;
+    }
+    .dt-evo-node-role {
+      font-size: 9px;
+      color: var(--text-sub);
+    }
+    .dt-evo-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(201, 162, 82, 0.3);
+      padding-top: 6px;
+    }
+  
+    /* CLASSIC DISCORD TIMES BATTLE SCREEN */
+    .bt-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    @media (min-width: 560px) {
+      #drawerBattle .drawer-body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 5px;
+      }
+      .bt-layout {
+        display: grid;
+        grid-template-columns: minmax(195px, 225px) 1fr;
+        gap: 7px;
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .bt-field-col {
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+    .bt-field-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .bt-top-banner {
+      background: linear-gradient(180deg, #542818, #2b130b);
+      border: 1.2px solid var(--gold);
+      border-radius: 4px;
+      padding: 4px 8px;
+      text-align: center;
+      font-size: 11px;
+      color: #fff0bd;
+      line-height: 1.25;
+      min-height: 24px;
+    }
+    .bt-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 6px;
+      background: rgba(24, 16, 10, 0.85);
+      border-top: 1px solid var(--gold-dim);
+      border-bottom: 1px solid var(--gold-dim);
+      font-size: 10px;
+      color: var(--gold-bright);
+    }
+    .bt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .b-cell.bt-attackable {
+      border: 2px solid #ef4444 !important;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.65), inset 0 0 10px rgba(239, 68, 68, 0.25) !important;
+      animation: btPulseRed 1.25s ease-in-out infinite;
+    }
+    .b-cell.bt-healable {
+      border: 2px solid #4ade80 !important;
+      box-shadow: 0 0 9px rgba(74, 222, 128, 0.55), inset 0 0 8px rgba(74, 222, 128, 0.22) !important;
+    }
+    @keyframes btPulseRed {
+      0%, 100% { box-shadow: 0 0 7px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.18); }
+      50% { box-shadow: 0 0 14px rgba(248, 113, 113, 0.85), inset 0 0 12px rgba(239, 68, 68, 0.32); }
+    }
+      .b-cell.bt-blessable {
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65), inset 0 0 8px rgba(56, 189, 248, 0.22) !important;
+    }
+      .b-cell.xp-glow {
+      border: 2px solid #60a5fa !important;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.9), inset 0 0 22px rgba(96, 165, 250, 0.55) !important;
+      animation: xpGlowPulse 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes xpGlowPulse {
+      from { box-shadow: 0 0 12px rgba(59, 130, 246, 0.7), inset 0 0 14px rgba(96, 165, 250, 0.4); }
+      to { box-shadow: 0 0 22px rgba(147, 197, 253, 1), inset 0 0 26px rgba(59, 130, 246, 0.7); }
+    }
+    .b-xp-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.45), rgba(30, 64, 175, 0.25));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-shadow: 0 1px 4px #000, 0 0 8px rgba(59, 130, 246, 0.9);
+    }
+    .b-xp-gain {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+    .b-xp-star {
+      font-size: 16px;
+      line-height: 1;
+      color: #fde047;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.95);
+      margin-bottom: 1px;
+    }
   </style>
 </head>
 <body>
@@ -1750,7 +2670,7 @@
       <section id="drawerBattle" class="drawer-overlay" aria-label="Пошаговый бой">
         <div class="drawer-head">
           <div class="drawer-title" id="battleDrawerTitle">Бой</div>
-          <button id="btnBattleRetreat" class="btn-medieval drawer-close" type="button" style="border-color:#9b3e33;color:#fca5a5;">Отступить</button>
+          
         </div>
         <div class="drawer-body" id="battleDrawerBody"></div>
       </section>
@@ -2061,9 +2981,9 @@
           ]
         ],
         cleric: [
-          [{ id: 'acolyte', name: 'Послушница', role: 'Целитель', hp: 45, atk: 15, def: 0, defMelee: 0, defRanged: 0, init: 6, spd: 5, actions: 2, upkeep: 14, cost: 90, magicResist: 0.10, healAmt: 15, blessAtk: 1, blessDef: 3, trait: 'Лечение +15', desc: 'Не атакует врагов. Лечение +15, Благословение (+1 Атк / +3 Защ). Иммунитет 10%.' }],
+          [{ id: 'acolyte', name: 'Послушница', role: 'Целитель', hp: 45, atk: 15, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 6, actions: 2, upkeep: 14, cost: 90, magicResist: 0.10, healAmt: 15, blessAtk: 1, blessDef: 3, trait: 'Лечение +15', desc: 'Не атакует врагов. Лечение +15, Благословение (+1 Атк / +3 Защ). Иммунитет 10%.' }],
           [
-            { id: 'nun', parent: 'acolyte', name: 'Монашка', role: 'Целитель', hp: 55, atk: 24, def: 0, defMelee: 0, defRanged: 0, init: 16, spd: 6, actions: 2, upkeep: 50, cost: 0, magicResist: 0.20, healAmt: 24, blessAtk: 2, blessDef: 4, trait: 'Усиленное лечение', desc: 'Усиленное лечение и благословение. Иммунитет к магии 20%.' },
+            { id: 'nun', parent: 'acolyte', name: 'Монашка', role: 'Целитель', hp: 55, atk: 24, def: 0, defMelee: 0, defRanged: 0, init: 22, spd: 6, actions: 2, upkeep: 50, cost: 0, magicResist: 0.20, healAmt: 24, blessAtk: 2, blessDef: 4, trait: 'Усиленное лечение', desc: 'Усиленное лечение и благословение. Иммунитет к магии 20%.' },
             { id: 'sorceress_dark', parent: 'acolyte', name: 'Колдунья', role: 'Тёмная магия', hp: 55, atk: 40, def: 0, defMelee: 0, defRanged: 0, init: 20, spd: 7, actions: 2, upkeep: 85, cost: 0, magicResist: 0.15, ability: 'darkCaster', blessAtk: 7, blessDef: 3, curseAtk: 9, curseDef: 4, trait: 'Магия смерти (−40)', desc: 'Не лечит. Маг. удар −40, Благосл. (+7/+3), Проклятие (−9/−4).' }
           ],
           [
@@ -2542,10 +3462,10 @@
           },
           // RUINS, ALTAR, BANDIT TOWER, PIRATE SHORE TOWER
           {
-            id: 'ruins_se', kind: 'ruins', name: 'Руины старого аббатства', lord: null,
+            id: 'ruins_se', kind: 'ruins', name: 'Руины старого аббатства', lord: null, ownerFaction: 'undead', hasGarrison: true,
             x: 21, y: 18, tiles: rectTiles(21, 18, 2, 2),
             entrance: { x: 21, y: 18 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
-            desc: 'Древние развалины. Взаимодействие только через задания и диалоги.'
+            desc: 'Мрачные развалины, облюбованные нежитью.'
           },
           {
             id: 'altar_sw', kind: 'altar', name: 'Алтарь Пепла', lord: 'Некромант Морвен', ownerFaction: 'undead',
@@ -2639,8 +3559,76 @@
             x: 34, y: 12, tiles: rectTiles(34, 12, 2, 2),
             entrance: { x: 35, y: 13 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 0, gold: 0, visited: false,
             desc: 'Тихая часовня у дороги. Можно нанять послушницу или паломника.'
+          },
+          // Additional Undead Ruins
+          {
+            id: 'ruins_crypt_n', kind: 'ruins', name: 'Склеп забытых королей', lord: null, ownerFaction: 'undead', hasGarrison: true,
+            x: 25, y: 4, tiles: rectTiles(25, 4, 2, 2),
+            entrance: { x: 26, y: 5 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Древний склеп, захваченный нежитью.'
+          },
+          {
+            id: 'ruins_bone_e', kind: 'ruins', name: 'Руины Костяного дома', lord: null, ownerFaction: 'undead', hasGarrison: true,
+            x: 45, y: 29, tiles: rectTiles(45, 29, 2, 2),
+            entrance: { x: 46, y: 30 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Обитель мертвецов на восточных землях.'
+          },
+          {
+            id: 'ruins_hollow_s', kind: 'ruins', name: 'Мёртвые своды', lord: null, ownerFaction: 'undead', hasGarrison: true,
+            x: 26, y: 44, tiles: rectTiles(26, 44, 2, 2),
+            entrance: { x: 27, y: 45 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Заброшенные катакомбы, где обитает нежить.'
+          },
+          {
+            id: 'ruins_ashes_w', kind: 'ruins', name: 'Пепельный погост', lord: null, ownerFaction: 'undead', hasGarrison: true,
+            x: 3, y: 31, tiles: rectTiles(3, 31, 2, 2),
+            entrance: { x: 4, y: 32 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Развалины старой усыпальницы на западе.'
+          },
+          // Additional Bandit Ruins & Towers
+          {
+            id: 'ruins_bandit_c', kind: 'ruins', name: 'Развалины заставы', lord: null, ownerFaction: 'bandit', hasGarrison: true,
+            x: 36, y: 22, tiles: rectTiles(36, 22, 2, 2),
+            entrance: { x: 37, y: 23 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Укреплённые руины, занятые шайкой разбойников.'
+          },
+          {
+            id: 'ruins_bandit_s', kind: 'ruins', name: 'Сгоревший двор', lord: null, ownerFaction: 'bandit', hasGarrison: true,
+            x: 14, y: 41, tiles: rectTiles(14, 41, 2, 2),
+            entrance: { x: 15, y: 42 }, sizeLabel: '4 клетки (2×2)', gold: 0, visited: false,
+            desc: 'Развалины хутора, облюбованные разбойниками.'
+          },
+          {
+            id: 'tower_bandit_n', kind: 'tower', name: 'Башня Лиходеев', lord: null, ownerFaction: 'bandit',
+            x: 44, y: 6, tiles: rectTiles(44, 6, 2, 2),
+            entrance: { x: 45, y: 7 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 18, gold: 0, visited: false,
+            desc: 'Разбойничья башня на северном тракте.'
+          },
+          {
+            id: 'tower_bandit_sw', kind: 'tower', name: 'Разбойничий дозор', lord: null, ownerFaction: 'bandit',
+            x: 6, y: 36, tiles: rectTiles(6, 36, 2, 2),
+            entrance: { x: 7, y: 37 }, sizeLabel: '4 клетки (2×2)', dailyIncome: 18, gold: 0, visited: false,
+            desc: 'Башня бандитов, следящих за юго-западной дорогой.'
           }
         );
+
+        (function assignCastleVillages() {
+          const castles = pois.filter(p => p.kind === 'castle' || p.kind === 'castle_port' || p.kind === 'fortress');
+          const villages = pois.filter(p => p.kind === 'village');
+          const taken = new Set();
+          for (const c of castles) {
+            c.villageIds = [];
+            const near = villages
+              .filter(v => !taken.has(v.id))
+              .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y));
+            const want = (Math.abs((c.x * 7 + c.y * 13) | 0) % 2) === 0 ? 1 : 2;
+            for (let k = 0; k < Math.min(want, near.length); k++) {
+              c.villageIds.push(near[k].id);
+              near[k].castleId = c.id;
+              taken.add(near[k].id);
+            }
+          }
+        })();
 
         for (const p of pois) {
           if (p.waterTiles) {
@@ -2962,7 +3950,7 @@
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v27';
+      const SAVE_KEY = 'vremena_razdora_v30';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -3234,6 +4222,14 @@
         return state.explored[y * MAP_W + x] === 1;
       }
 
+      function isPathBlockedByFog(path) {
+        if (!Array.isArray(path) || !path.length) return false;
+        for (const step of path) {
+          if (!isTileExplored(step.x, step.y)) return true;
+        }
+        return false;
+      }
+
       function getStepLocation(step) {
         if (!step) return null;
         if (step.targetActorId) {
@@ -3305,8 +4301,133 @@
         return state.formation.filter(Boolean).length;
       }
 
+      const GARRISON_KINDS = new Set(['castle', 'castle_port', 'fortress', 'tower', 'bandit_tower', 'garrison', 'altar', 'mill', 'mine', 'city']);
+      function hasGarrisonSupport(poi) {
+        if (!poi) return false;
+        if (poi.kind === 'village' || poi.kind === 'monastery' || poi.kind === 'church' || poi.kind === 'tavern' || poi.kind === 'market' || poi.kind === 'port') return false;
+        if (GARRISON_KINDS.has(poi.kind)) return true;
+        if (poi.kind === 'ruins') {
+          if (typeof poi.hasGarrison === 'boolean') return poi.hasGarrison;
+          let h = 0;
+          const sid = String(poi.id || poi.name || '');
+          for (let i = 0; i < sid.length; i++) h = (h * 31 + sid.charCodeAt(i)) | 0;
+          return (Math.abs(h) % 2) === 0 || poi.id === 'ruins_se';
+        }
+        return false;
+      }
+
+      function getHoldingIncome(poi) {
+        if (!poi) return 0;
+        if (typeof poi.incomeBonus === 'number' && poi.incomeBonus > 0) return poi.incomeBonus;
+        if (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) return poi.dailyIncome;
+        switch (poi.kind) {
+          case 'city': return 60;
+          case 'castle_port': return 45;
+          case 'castle': return 35;
+          case 'fortress': return 30;
+          case 'mine': return 25;
+          case 'altar': return 25;
+          case 'bandit_tower': return 25;
+          case 'tower': return 20;
+          case 'garrison': return 20;
+          case 'mill': return 15;
+          case 'ruins': return 30;
+          default: return 0;
+        }
+      }
+
+      function getFactionLabel(fac) {
+        if (fac === 'player') return 'Вы';
+        if (fac === 'feudal_blue') return 'Северная Корона';
+        if (fac === 'feudal_red') return 'Алый Орден';
+        if (fac === 'bandit') return 'Бандиты';
+        if (fac === 'pirate') return 'Пираты';
+        if (fac === 'undead') return 'Нежить';
+        return 'Нейтрально';
+      }
+
+      function getFactionColor(fac) {
+        if (fac === 'player') return '#4ade80';
+        if (fac === 'feudal_blue') return '#60a5fa';
+        if (fac === 'feudal_red') return '#f87171';
+        if (fac === 'bandit') return '#f59e0b';
+        if (fac === 'pirate') return '#fb923c';
+        if (fac === 'undead') return '#c084fc';
+        return '#a8a29e';
+      }
+
+      function ensurePoiGarrison(poi) {
+        if (!poi || !hasGarrisonSupport(poi)) return [];
+        if (poi.garrisonInit && Array.isArray(poi.garrison)) {
+          if (poi.ownerFaction === 'player') {
+            while (poi.garrison.length < 8) poi.garrison.push(null);
+            if (poi.garrison.length > 8) poi.garrison = poi.garrison.slice(0, 8);
+          }
+          return poi.garrison;
+        }
+        poi.garrisonInit = true;
+        if (poi.ownerFaction === 'player') {
+          poi.garrison = new Array(8).fill(null);
+          return poi.garrison;
+        }
+        const fac = poi.ownerFaction || (poi.kind === 'ruins' ? 'undead' : (poi.kind === 'garrison' ? 'feudal_blue' : (poi.kind === 'tower' ? 'bandit' : 'neutral')));
+        const grp = (poi.kind === 'city' || poi.kind === 'castle_port' || poi.kind === 'castle' || poi.kind === 'fortress')
+          ? 'medium'
+          : (poi.kind === 'altar' || poi.kind === 'bandit_tower' ? 'medium' : 'weak');
+        let count = 2;
+        if (poi.kind === 'city') count = 5;
+        else if (poi.kind === 'castle' || poi.kind === 'castle_port' || poi.kind === 'fortress') count = 4;
+        else if (poi.kind === 'altar' || poi.kind === 'bandit_tower') count = 3;
+        else if (poi.kind === 'mill' || poi.kind === 'mine') count = 2;
+        else if (poi.kind === 'tower' || poi.kind === 'garrison') count = 2;
+        else if (poi.kind === 'ruins') count = 3;
+
+        const roster = [];
+        for (let i = 0; i < count; i++) {
+          const u = buildTieredUnit(fac === 'neutral' ? 'bandit' : fac, grp);
+          roster.push(u);
+        }
+        poi.garrison = roster;
+        return poi.garrison;
+      }
+
+      function getGarrisonPower(poi) {
+        if (!poi || !hasGarrisonSupport(poi)) return 0;
+        const gar = ensurePoiGarrison(poi);
+        const list = gar.filter(u => u && !u.dead && (u.hp === undefined || u.hp > 0));
+        if (!list.length) return 0;
+        let total = 0;
+        let hasGuardChief = false;
+        for (const u of list) {
+          if (u.ability === 'garrison') hasGuardChief = true;
+          if (poi.ownerFaction === 'player' && u.maxHp !== undefined) {
+            const st = computeUnitStats(u);
+            total += (st.atk * 1.6 + st.def * 1.1 + u.hp * 0.12);
+          } else {
+            total += ((u.hp || 40) * 0.14 + (u.atk || 10) * 0.8 + (u.def || 0) * 0.5);
+          }
+        }
+        if (hasGuardChief) total *= 1.4;
+        return Math.round(total);
+      }
+
+      function getGarrisonUpkeep() {
+        if (!state || !Array.isArray(state.pois)) return 0;
+        let total = 0;
+        for (const poi of state.pois) {
+          if (!hasGarrisonSupport(poi) || poi.ownerFaction !== 'player' || !Array.isArray(poi.garrison)) continue;
+          for (const u of poi.garrison) {
+            if (!u || u.dead) continue;
+            if (u.ability === 'garrison') continue;
+            total += Math.round((u.upkeep || 0) * 0.5);
+          }
+        }
+        return total;
+      }
+
       function getDailyUpkeep() {
-        return state.formation.reduce((sum, u) => sum + (u ? u.upkeep : 0), 0);
+        const squadUpkeep = state.formation.reduce((sum, u) => sum + (u && !u.dead ? u.upkeep : 0), 0);
+        return squadUpkeep + getGarrisonUpkeep();
       }
 
       function advanceHours(hCount, skipActors = false) {
@@ -3324,6 +4445,22 @@
           }
         }
         const nowAbs = (state.day - 1) * 24 + state.hour;
+        let regenNote = '';
+        if (typeof state.lastRegenAbsHour !== 'number') state.lastRegenAbsHour = nowAbs;
+        while (nowAbs - state.lastRegenAbsHour >= 12) {
+          state.lastRegenAbsHour += 12;
+          let healedCount = 0;
+          state.formation.forEach(u => {
+            if (u && !u.dead && u.hp > 0 && u.hp < u.maxHp) {
+              const inc = Math.max(1, Math.round(u.maxHp * 0.10));
+              u.hp = Math.min(u.maxHp, u.hp + inc);
+              healedCount++;
+            }
+          });
+          if (healedCount > 0) {
+            regenNote = `\nРегенерация в походе: +10% HP (${healedCount} боев.)`;
+          }
+        }
         if (nowAbs - (state.lastReportAbsHour ?? 0) >= 12 && !battle && !modalBackdrop.classList.contains('open')) {
           const ps = state.periodStats || { goldIn: 0, goldOut: 0, manaIn: 0, manaOut: 0 };
           state.lastReportAbsHour = nowAbs;
@@ -3331,7 +4468,7 @@
           reportPaused = true;
           openModal(
             'Отчёт за 12 часов',
-            `Золото: +${ps.goldIn} / −${ps.goldOut} (итого ${ps.goldIn - ps.goldOut >= 0 ? '+' : ''}${ps.goldIn - ps.goldOut})\nМана: +${ps.manaIn} / −${ps.manaOut} (итого ${ps.manaIn - ps.manaOut >= 0 ? '+' : ''}${ps.manaIn - ps.manaOut})`,
+            `Золото: +${ps.goldIn} / −${ps.goldOut} (итого ${ps.goldIn - ps.goldOut >= 0 ? '+' : ''}${ps.goldIn - ps.goldOut})\nМана: +${ps.manaIn} / −${ps.manaOut} (итого ${ps.manaIn - ps.manaOut >= 0 ? '+' : ''}${ps.manaIn - ps.manaOut})${regenNote}`,
             [{ label: 'Принято', onClick: () => { reportPaused = false; } }]
           );
         }
@@ -3744,6 +4881,66 @@
         if (!backdrop || !sidebar || !main) return;
 
         let activeTab = initialTab || 'building';
+        let garSel = null; // { where: 'gar' | 'squad', idx: number }
+        let barSel = null; // selected index in Barracks squad grid for swap/move
+
+        const showUnitInspectModal = (u, iconFallback, buyPrice = null) => {
+          const isLive = u && u.maxHp !== undefined;
+          const st = isLive ? computeUnitStats(u) : null;
+          const hpTxt = isLive ? `${u.dead ? 0 : u.hp}/${st.maxHp}` : `${u.hp}`;
+          const atkVal = isLive ? st.atk : (u.atk ?? 0);
+          const defM = isLive ? st.defMelee : (u.defMelee ?? u.def ?? 0);
+          const defR = isLive ? st.defRanged : (u.defRanged ?? u.def ?? 0);
+          const initVal = isLive ? st.init : (u.init ?? 10);
+          const actsVal = isLive ? unitActs(u) : (u.actions ?? 1);
+          const upkeepVal = u.upkeep ?? 0;
+          const abText = (u.ability && typeof ABILITY_LABELS !== 'undefined' && ABILITY_LABELS[u.ability])
+            ? (ABILITY_LABELS[u.ability].text || ABILITY_LABELS[u.ability])
+            : (u.trait || '');
+          const lines = [
+            u.role ? `Роль: ${u.role}` : null,
+            isLive ? `Уровень: ${u.level || 1} (Опыт: ${u.xp || 0}/${st.maxXp})` : null,
+            `Жизнь (хиты): ${hpTxt}`,
+            `Атака: ${atkVal}`,
+            `Защита рукопашная: ${defM}`,
+            `Защита стрелковая: ${defR}`,
+            `Инициатива: ${initVal}`,
+            `Количество действий: ${actsVal}`,
+            (u.magicResist || 0) > 0 ? `Иммунитет к магии: ${Math.round(u.magicResist * 100)}%` : null,
+            (u.physResist || 0) > 0 ? `Сопр. физ. урону: ${Math.round(u.physResist * 100)}%` : null,
+            (u.healAmt || 0) > 0 ? `Лечение: +${u.healAmt}` : null,
+            (u.regen || 0) > 0 ? `Регенерация: ${Math.round(u.regen * 100)}%` : null,
+            `Жалованье: ${upkeepVal} зол./день`,
+            buyPrice !== null ? `Стоимость найма: ${buyPrice} зол.` : null,
+            abText ? `Способность: ${abText}` : null,
+            u.desc ? `\n${u.desc}` : null
+          ].filter(Boolean);
+          openModal(u.name || 'Боец', lines.join('\n'), [{ label: 'Закрыть' }]);
+        };
+
+        const bindLongPress = (el, onLongPress) => {
+          let lpTimer = null;
+          let lpFired = false;
+          const cancel = () => {
+            if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+          };
+          el.addEventListener('pointerdown', (ev) => {
+            if (ev.target && ev.target.closest('button')) return;
+            lpFired = false;
+            cancel();
+            lpTimer = setTimeout(() => {
+              lpFired = true;
+              lpTimer = null;
+              Sound.click();
+              onLongPress();
+            }, 420);
+          });
+          el.addEventListener('pointerup', cancel);
+          el.addEventListener('pointerleave', cancel);
+          el.addEventListener('pointercancel', cancel);
+          el.addEventListener('contextmenu', (ev) => ev.preventDefault());
+          return () => lpFired;
+        };
         let shopMode = 'buy';
 
         const closeWin = () => {
@@ -3774,7 +4971,6 @@
           if (poi.kind === 'city') return 'city';
           if (poi.kind === 'church') return 'church';
           if (poi.kind === 'monastery') return 'monastery';
-          if (poi.kind === 'tavern') return 'tavern';
           if (poi.kind === 'altar') return 'altar';
           return null;
         };
@@ -3783,17 +4979,12 @@
           const tabs = [{ id: 'building', label: 'Здание' }];
           const hasRecruit = !!getRecruitPool();
           const hasGuests = getGuests().length > 0;
-          if (hasRecruit || hasGuests) tabs.push({ id: 'garrison', label: 'Гарнизон' });
+          if (hasRecruit || hasGuests) tabs.push({ id: 'barracks', label: 'Казарма' });
+          if (hasGarrisonSupport(poi)) tabs.push({ id: 'garrison_mgmt', label: 'Гарнизон' });
           if (poi.kind === 'market' || poi.kind === 'city') tabs.push({ id: 'market', label: 'Рынок' });
           if (poi.kind === 'church' || poi.kind === 'monastery' || poi.kind === 'city') tabs.push({ id: 'relics', label: 'Реликвии' });
-          if (poi.kind === 'castle' || poi.kind === 'fortress' || poi.kind === 'tower' || poi.kind === 'castle_port' || poi.kind === 'tavern') {
-            tabs.push({ id: 'rest', label: 'Отдых' });
-          } else if (poi.kind === 'church' || poi.kind === 'monastery' || poi.kind === 'city') {
-            tabs.push({ id: 'heal', label: 'Исцеление' });
-          }
           if (poi.kind === 'port' || poi.kind === 'castle_port') tabs.push({ id: 'port', label: 'Порт' });
           if (poi.kind === 'village') tabs.push({ id: 'tribute', label: 'Дань' });
-          if (poi.kind === 'mill' || poi.kind === 'mine') tabs.push({ id: 'capture', label: 'Захват' });
           return tabs;
         };
 
@@ -3877,9 +5068,14 @@
           meta.className = 'bldg-meta-row';
           if (poi.lord) meta.innerHTML += `<span class="bldg-meta-chip">Феодал: ${poi.lord}</span>`;
           if (poi.gang) meta.innerHTML += `<span class="bldg-meta-chip">Банда: ${poi.gang}</span>`;
-          if (poi.dailyIncome) meta.innerHTML += `<span class="bldg-meta-chip">Доход: +${poi.dailyIncome}/день</span>`;
-          if (poi.kind === 'mill' || poi.kind === 'mine') {
-            meta.innerHTML += `<span class="bldg-meta-chip">${poi.captured ? 'Под вашим контролем' : `Бонус: +${poi.incomeBonus}/день`}</span>`;
+          if (hasGarrisonSupport(poi)) {
+            const inc = getHoldingIncome(poi);
+            meta.innerHTML += `<span class="bldg-meta-chip" style="border-color:${getFactionColor(poi.ownerFaction)}">Феодал: ${getFactionLabel(poi.ownerFaction)}</span>`;
+            if (inc > 0) meta.innerHTML += `<span class="bldg-meta-chip">Доход: +${inc}/день</span>`;
+            const gPow = getGarrisonPower(poi);
+            meta.innerHTML += `<span class="bldg-meta-chip">Гарнизон: сила ${gPow}</span>`;
+          } else if (poi.dailyIncome) {
+            meta.innerHTML += `<span class="bldg-meta-chip">Доход: +${poi.dailyIncome}/день</span>`;
           }
           if (meta.innerHTML) infoBox.appendChild(meta);
 
@@ -3946,41 +5142,32 @@
           main.appendChild(note);
 
           const listData = getDailyRecruitList(poi.name, poolKey);
+          const stage = document.createElement('div');
+          stage.className = 'barracks-hall-stage';
+          const bg = document.createElement('div');
+          bg.className = 'barracks-hall-bg';
+          bg.innerHTML = getBuildingSceneSvg(poi.kind);
+          stage.appendChild(bg);
+
+          const content = document.createElement('div');
+          content.className = 'barracks-hall-content';
           const grid = document.createElement('div');
-          grid.className = 'recruit-grid';
+          grid.className = 'barracks-unit-grid';
           listData.forEach(r => {
             const tIdx = r.tier ?? 0;
             const base = (r.nodeId ? EVO_TREES[r.treeKey][tIdx]?.find(x => x.id === r.nodeId) : null) || EVO_TREES[r.treeKey][0][0];
             const outOfStock = (r.stock ?? 0) <= 0;
-            const card = document.createElement('div');
-            card.className = 'recruit-card' + (outOfStock ? ' sold-out' : '');
-            const abLabel = (base.ability && typeof ABILITY_LABELS !== 'undefined' && ABILITY_LABELS[base.ability]) ? ABILITY_LABELS[base.ability] : (base.trait || '');
-            card.innerHTML = `
-              <div class="recruit-card-top">
-                ${svgIcon(r.icon)}
-                <div class="recruit-card-head">
-                  <div class="recruit-card-name">${r.name}</div>
-                  <div class="recruit-card-role">${base.role || ''}</div>
-                </div>
-                <span class="recruit-stock-badge${outOfStock ? ' empty' : ''}">${outOfStock ? 'Нет' : '×' + r.stock}</span>
-              </div>
-              <div class="recruit-stats-row">
-                <span>HP <b>${base.hp}</b></span>
-                <span>Атк <b>${base.atk}</b></span>
-                <span>Защ <b>${base.defMelee ?? base.def ?? 0}/${base.defRanged ?? base.def ?? 0}</b></span>
-                <span>Иниц <b>${base.init ?? 10}</b></span>
-              </div>
-              ${abLabel ? `<span class="recruit-ability-pill">${abLabel}</span>` : ''}
+            const box = document.createElement('div');
+            box.className = 'barracks-unit-box' + (outOfStock ? ' sold-out' : '');
+            box.innerHTML = `
+              <span class="barracks-stock-tag">${outOfStock ? '0' : '×' + r.stock}</span>
+              ${svgIcon(r.icon)}
+              <div class="barracks-unit-name">${r.name}</div>
+              <div class="barracks-unit-price">${outOfStock ? 'Нет' : r.price + ' з.'}</div>
             `;
-            const foot = document.createElement('div');
-            foot.className = 'recruit-card-foot';
-            foot.innerHTML = `<span class="recruit-price">${r.price} зол.</span>`;
-            const hireBtn = document.createElement('button');
-            hireBtn.type = 'button'; hireBtn.className = 'btn-medieval';
-            hireBtn.style.padding = '5px 11px';
-            hireBtn.textContent = outOfStock ? 'Выкуплено' : 'Нанять';
-            hireBtn.disabled = outOfStock;
-            hireBtn.addEventListener('click', () => {
+            const wasLP = bindLongPress(box, () => showUnitInspectModal(base, r.icon, r.price));
+            box.addEventListener('click', () => {
+              if (wasLP()) return;
               if ((r.stock ?? 0) <= 0) { showToast('В этой постройке таких бойцов больше нет'); return; }
               while (state.formation.length < 8) state.formation.push(null);
               const slot = state.formation.findIndex(x => !x);
@@ -4006,11 +5193,118 @@
               showToast(`Нанят: ${base.name}`);
               render();
             });
-            foot.appendChild(hireBtn);
-            card.appendChild(foot);
-            grid.appendChild(card);
+            grid.appendChild(box);
           });
-          main.appendChild(grid);
+          content.appendChild(grid);
+          stage.appendChild(content);
+          main.appendChild(stage);
+
+          const isFreeHeal = (poi.kind === 'church' || poi.kind === 'monastery');
+          const sqCount = state.formation.filter(Boolean).length;
+          const sqTitle = document.createElement('div');
+          sqTitle.className = 'gar-grid-title';
+          sqTitle.style.marginTop = '8px';
+          sqTitle.innerHTML = `<span>Ваша армия (${sqCount}/8)</span>`;
+          main.appendChild(sqTitle);
+
+          const sqGrid = document.createElement('div');
+          sqGrid.className = 'gar-grid';
+          const handleBarSlotClick = (idx) => {
+            const clicked = state.formation[idx];
+            if (barSel === null) {
+              if (!clicked) return;
+              Sound.click();
+              barSel = idx;
+              render();
+              return;
+            }
+            if (barSel === idx) {
+              barSel = null;
+              render();
+              return;
+            }
+            Sound.click();
+            const tmp = state.formation[barSel];
+            state.formation[barSel] = state.formation[idx] || null;
+            state.formation[idx] = tmp || null;
+            barSel = null;
+            updateHUD();
+            saveGame();
+            render();
+          };
+
+          for (let i = 0; i < 8; i++) {
+            const u = state.formation[i];
+            const isSel = barSel === i;
+            const slot = document.createElement('div');
+            if (!u) {
+              slot.className = 'gar-slot empty' + (isSel ? ' selected' : '');
+              slot.textContent = 'Пусто';
+              slot.addEventListener('click', () => handleBarSlotClick(i));
+            } else {
+              const isDead = !!u.dead || u.hp <= 0;
+              const st = computeUnitStats(u);
+              const missing = Math.max(0, st.maxHp - u.hp);
+              slot.className = 'gar-slot' + (isDead ? ' dead' : '') + (isSel ? ' selected' : '');
+              if (isDead) slot.style.filter = 'grayscale(0.5)';
+              slot.innerHTML = `
+                ${u.ability === 'garrison' ? '<span class="gar-slot-tag">★</span>' : ''}
+                ${svgIcon(u.icon || 'sword')}
+                <div class="gar-slot-name">${u.name}</div>
+                <div class="gar-slot-hp">${isDead ? 'ПОГИБ' : `${u.hp}/${st.maxHp} · ур.${u.level || 1}`}</div>
+              `;
+              const wasBarLP = bindLongPress(slot, () => showUnitInspectModal(u, u.icon));
+              slot.addEventListener('click', () => {
+                if (wasBarLP()) return;
+                handleBarSlotClick(i);
+              });
+
+              if (isDead) {
+                const rCost = getResurrectCost(u);
+                const rBtn = document.createElement('button');
+                rBtn.type = 'button';
+                rBtn.className = 'gar-slot-action resurrect';
+                rBtn.textContent = `Воскр. ${rCost}з.`;
+                rBtn.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  if (state.gold < rCost) { showToast(`Нужно ${rCost} зол.`); return; }
+                  state.gold -= rCost;
+                  state.periodStats.goldOut += rCost;
+                  u.dead = false;
+                  u.hp = Math.max(1, st.maxHp);
+                  Sound.levelUp();
+                  updateHUD();
+                  saveGame();
+                  showToast(`${u.name} воскрешён!`);
+                  render();
+                });
+                slot.appendChild(rBtn);
+              } else if (missing > 0) {
+                const hCost = isFreeHeal ? 0 : Math.max(5, Math.round(missing * 0.6));
+                const hBtn = document.createElement('button');
+                hBtn.type = 'button';
+                hBtn.className = 'gar-slot-action';
+                hBtn.textContent = hCost === 0 ? 'Излечить (беспл.)' : `Лечить ${hCost}з.`;
+                hBtn.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  if (hCost > 0 && state.gold < hCost) { showToast(`Нужно ${hCost} зол.`); return; }
+                  if (hCost > 0) {
+                    state.gold -= hCost;
+                    state.periodStats.goldOut += hCost;
+                  }
+                  u.hp = st.maxHp;
+                  Sound.levelUp();
+                  updateHUD();
+                  saveGame();
+                  showToast(`${u.name} полностью исцелён!`);
+                  render();
+                });
+                slot.appendChild(hBtn);
+              }
+            }
+            sqGrid.appendChild(slot);
+          }
+          main.appendChild(sqGrid);
         };
 
         const renderShopTab = (shopKind) => {
@@ -4112,44 +5406,75 @@
           main.appendChild(list);
         };
 
+        const getResurrectCost = (u) => {
+          let basePrice = 0;
+          for (const pool of Object.values(RECRUIT_POOL)) {
+            const hit = pool.find(p => p.nodeId === u.nodeId || p.name === u.name);
+            if (hit && hit.price > 0) { basePrice = hit.price; break; }
+          }
+          if (!basePrice) {
+            const tree = EVO_TREES[u.treeKey];
+            const node = tree && tree[u.tier || 0]?.find(n => n.id === u.nodeId || n.name === u.name);
+            if (node && node.cost > 0) basePrice = node.cost;
+          }
+          if (!basePrice) basePrice = 60 + ((u.tier || 0) * 70) + ((u.level || 1) * 15);
+          return Math.max(15, Math.round(basePrice * 0.5));
+        };
+
         const renderRestTab = (isFullHeal) => {
-          const units = state.formation.filter(Boolean);
-          const wounded = units.filter(u => u.hp < u.maxHp).length;
+          const allUnits = state.formation.filter(Boolean);
+          const aliveUnits = allUnits.filter(u => !u.dead && u.hp > 0);
+          const deadUnits = allUnits.filter(u => u.dead || u.hp <= 0);
+          const woundedUnits = aliveUnits.filter(u => u.hp < u.maxHp);
+          const totalMissingHp = woundedUnits.reduce((acc, u) => acc + (u.maxHp - u.hp), 0);
+          const isFreeChurch = (poi.kind === 'church' || poi.kind === 'monastery');
+          const healCost = isFreeChurch ? 0 : (woundedUnits.length ? Math.max(10, Math.round(totalMissingHp * 0.6)) : 0);
+
           const box = document.createElement('div');
           box.className = 'bldg-info-box';
           const lbl = document.createElement('div');
           lbl.className = 'bldg-section-label';
-          lbl.textContent = isFullHeal ? 'Исцеление и благодать' : 'Привал и отдых';
+          lbl.textContent = isFreeChurch ? 'Исцеление (бесплатно)' : 'Лечение отряда';
           box.appendChild(lbl);
 
           const txt = document.createElement('div');
-          if (isFullHeal) {
-            txt.textContent = `В отряде ранено: ${wounded} из ${units.length}. Полное восстановление здоровья всех бойцов и +15 маны.`;
-          } else if (poi.kind === 'tavern') {
-            txt.textContent = `В отряде ранено: ${wounded} из ${units.length}. Отдых в таверне восстановит +20 HP всем бойцам и +20 маны.`;
+          if (!woundedUnits.length) {
+            txt.textContent = `Живых бойцов: ${aliveUnits.length}. Все живые бойцы здоровы.${deadUnits.length ? ` Погибших: ${deadUnits.length}.` : ''}`;
+          } else if (isFreeChurch) {
+            txt.textContent = `Ранено живых бойцов: ${woundedUnits.length} (не хватает ${totalMissingHp} HP). В церкви и монастыре лечение бесплатно и даёт +15 маны.`;
           } else {
-            txt.textContent = `В отряде ранено: ${wounded} из ${units.length}. Отдых в стенах постройки восстановит +15 HP всем бойцам.`;
+            txt.textContent = `Ранено живых бойцов: ${woundedUnits.length} (не хватает ${totalMissingHp} HP). Полное лечение всех живых бойцов стоит ${healCost} зол.${poi.kind === 'tavern' ? ' (+20 маны)' : ''}`;
           }
           box.appendChild(txt);
 
           const btn = document.createElement('button');
           btn.type = 'button'; btn.className = 'btn-medieval';
           btn.style.marginTop = '6px'; btn.style.padding = '8px 12px';
-          btn.textContent = isFullHeal
-            ? 'Исцелить отряд (+15 маны)'
-            : (poi.kind === 'tavern' ? 'Отдохнуть (+20 маны, +20 HP)' : 'Отдохнуть (+15 HP)');
+          btn.disabled = !woundedUnits.length;
+          btn.textContent = !woundedUnits.length
+            ? 'Лечение не требуется'
+            : (isFreeChurch ? 'Исцелить бесплатно (+15 маны)' : `Вылечить отряд (${healCost} зол.)`);
           btn.addEventListener('click', () => {
-            if (isFullHeal) {
-              state.formation.forEach(u => { if (u) u.hp = u.maxHp; });
+            if (!woundedUnits.length) return;
+            if (!isFreeChurch && state.gold < healCost) {
+              showToast(`Недостаточно золота (нужно ${healCost})`);
+              return;
+            }
+            if (!isFreeChurch) {
+              state.gold -= healCost;
+              state.periodStats.goldOut += healCost;
+            }
+            aliveUnits.forEach(u => { u.hp = u.maxHp; });
+            if (isFreeChurch) {
               state.mana += 15;
-              showToast('Здоровье и мана восстановлены');
+              state.periodStats.manaIn += 15;
+              showToast('Церковное исцеление: отряд здоров (+15 маны)');
             } else if (poi.kind === 'tavern') {
-              state.mana += 20; state.periodStats.manaIn += 20;
-              state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + 20); });
-              showToast('Отдых в таверне: +20 маны и +20 HP');
+              state.mana += 20;
+              state.periodStats.manaIn += 20;
+              showToast(`Отряд вылечен (−${healCost} зол., +20 маны)`);
             } else {
-              state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + 15); });
-              showToast('Отряд отдохнул в стенах постройки');
+              showToast(`Отряд вылечен (−${healCost} зол.)`);
             }
             Sound.spell();
             updateHUD();
@@ -4158,6 +5483,49 @@
           });
           box.appendChild(btn);
           main.appendChild(box);
+
+          // Resurrection panel in Church, Monastery, and City
+          if (poi.kind === 'church' || poi.kind === 'monastery' || poi.kind === 'city') {
+            const rBox = document.createElement('div');
+            rBox.className = 'bldg-info-box';
+            const rLbl = document.createElement('div');
+            rLbl.className = 'bldg-section-label';
+            rLbl.textContent = 'Воскрешение павших (50% цены найма)';
+            rBox.appendChild(rLbl);
+
+            if (!deadUnits.length) {
+              const p = document.createElement('div');
+              p.className = 'bldg-panel-note';
+              p.textContent = 'В отряде нет погибших бойцов.';
+              rBox.appendChild(p);
+            } else {
+              deadUnits.forEach(du => {
+                const rCost = getResurrectCost(du);
+                const row = document.createElement('div');
+                row.className = 'bldg-guest-row';
+                row.innerHTML = `<div style="display:flex;align-items:center;gap:6px;">${svgIcon(du.icon)}<span><b>${du.name}</b> · ${rCost} зол.</span></div>`;
+                const rBtn = document.createElement('button');
+                rBtn.type = 'button'; rBtn.className = 'btn-medieval';
+                rBtn.style.padding = '4px 9px'; rBtn.style.fontSize = '11px';
+                rBtn.textContent = 'Воскресить';
+                rBtn.addEventListener('click', () => {
+                  if (state.gold < rCost) { showToast(`Недостаточно золота (нужно ${rCost})`); return; }
+                  state.gold -= rCost;
+                  state.periodStats.goldOut += rCost;
+                  du.dead = false;
+                  du.hp = du.maxHp;
+                  Sound.levelUp();
+                  updateHUD();
+                  saveGame();
+                  showToast(`${du.name} воскрешён!`);
+                  render();
+                });
+                row.appendChild(rBtn);
+                rBox.appendChild(row);
+              });
+            }
+            main.appendChild(rBox);
+          }
         };
 
         const renderPortTab = () => {
@@ -4266,6 +5634,223 @@
           main.appendChild(box);
         };
 
+        const renderGarrisonMgmtTab = () => {
+          const gar = ensurePoiGarrison(poi);
+          const owner = poi.ownerFaction || null;
+          const inc = getHoldingIncome(poi);
+          const gPow = getGarrisonPower(poi);
+
+          const hdr = document.createElement('div');
+          hdr.className = 'gar-header-card';
+          hdr.innerHTML = `
+            <span class="gar-owner-pill">
+              <span class="gar-owner-dot" style="background:${getFactionColor(owner)}"></span>
+              Феодал: ${getFactionLabel(owner)}
+            </span>
+            <div class="gar-stat-line">
+              ${inc > 0 ? `<span>Доход: <b>+${inc}/день</b></span>` : ''}
+              <span>Сила гарнизона: <b>${gPow}</b></span>
+            </div>
+          `;
+          main.appendChild(hdr);
+
+          if (owner === 'player') {
+            ensureFormation8();
+            while (poi.garrison.length < 8) poi.garrison.push(null);
+
+            const handleGarSlotClick = (where, idx) => {
+              const srcArr = where === 'gar' ? poi.garrison : state.formation;
+              const clickedUnit = srcArr[idx];
+
+              // No unit selected yet -> select if occupied (and alive)
+              if (!garSel) {
+                if (!clickedUnit) return;
+                if (clickedUnit.dead || clickedUnit.hp <= 0) {
+                  showToast('Погибшего бойца нельзя переместить в гарнизон.');
+                  return;
+                }
+                Sound.click();
+                garSel = { where, idx };
+                render();
+                return;
+              }
+
+              // Same slot clicked -> deselect
+              if (garSel.where === where && garSel.idx === idx) {
+                garSel = null;
+                render();
+                return;
+              }
+
+              const fromArr = garSel.where === 'gar' ? poi.garrison : state.formation;
+              const fromUnit = fromArr[garSel.idx];
+              if (!fromUnit) {
+                garSel = null;
+                render();
+                return;
+              }
+
+              // Prevent placing dead unit into garrison
+              if (where === 'gar' && (fromUnit.dead || fromUnit.hp <= 0)) {
+                showToast('Погибшего бойца нельзя оставить в гарнизоне.');
+                garSel = null;
+                render();
+                return;
+              }
+              if (garSel.where === 'gar' && clickedUnit && (clickedUnit.dead || clickedUnit.hp <= 0)) {
+                showToast('Погибшего бойца нельзя поставить в гарнизон.');
+                garSel = null;
+                render();
+                return;
+              }
+
+              // Prevent leaving squad with 0 living units when moving squad -> empty gar slot
+              if (garSel.where === 'squad' && where === 'gar' && !clickedUnit) {
+                const livingInSquad = state.formation.filter(x => x && !x.dead && x.hp > 0).length;
+                if (livingInSquad <= 1) {
+                  showToast('В отряде должен остаться хотя бы 1 живой боец!');
+                  garSel = null;
+                  render();
+                  return;
+                }
+              }
+
+              // Move / swap between chosen slots directly
+              Sound.click();
+              fromArr[garSel.idx] = clickedUnit || null;
+              srcArr[idx] = fromUnit;
+              garSel = null;
+              updateHUD();
+              saveGame();
+              render();
+            };
+
+            const renderSlot = (u, where, idx) => {
+              const slot = document.createElement('div');
+              const isSelected = !!(garSel && garSel.where === where && garSel.idx === idx);
+              if (!u) {
+                slot.className = 'gar-slot empty' + (isSelected ? ' selected' : '');
+                slot.textContent = 'Пусто';
+                slot.addEventListener('click', () => handleGarSlotClick(where, idx));
+              } else {
+                const isDead = !!u.dead || u.hp <= 0;
+                const st = computeUnitStats(u);
+                slot.className = 'gar-slot' + (isDead ? ' dead' : '') + (isSelected ? ' selected' : '');
+                slot.innerHTML = `
+                  ${u.ability === 'garrison' ? '<span class="gar-slot-tag">★</span>' : ''}
+                  ${svgIcon(u.icon || 'sword')}
+                  <div class="gar-slot-name">${u.name}</div>
+                  <div class="gar-slot-hp">${isDead ? 'ПОГИБ' : `${u.hp}/${st.maxHp} · ур.${u.level || 1}`}</div>
+                `;
+                const wasLP = bindLongPress(slot, () => showUnitInspectModal(u, u.icon));
+                slot.addEventListener('click', () => {
+                  if (wasLP()) return;
+                  handleGarSlotClick(where, idx);
+                });
+              }
+              return slot;
+            };
+
+            const garTitle = document.createElement('div');
+            garTitle.className = 'gar-grid-title';
+            const garCount = poi.garrison.filter(Boolean).length;
+            garTitle.innerHTML = `<span>Гарнизон владения (${garCount}/8)</span>`;
+            main.appendChild(garTitle);
+
+            const garGrid = document.createElement('div');
+            garGrid.className = 'gar-grid';
+            for (let i = 0; i < 8; i++) garGrid.appendChild(renderSlot(poi.garrison[i], 'gar', i));
+            main.appendChild(garGrid);
+
+            const sqTitle = document.createElement('div');
+            sqTitle.className = 'gar-grid-title';
+            const sqCount = state.formation.filter(Boolean).length;
+            sqTitle.innerHTML = `<span>Ваш отряд (${sqCount}/8)</span>`;
+            main.appendChild(sqTitle);
+
+            const sqGrid = document.createElement('div');
+            sqGrid.className = 'gar-grid';
+            for (let i = 0; i < 8; i++) sqGrid.appendChild(renderSlot(state.formation[i], 'squad', i));
+            main.appendChild(sqGrid);
+          } else {
+            const defenders = (Array.isArray(gar) ? gar : []).filter(Boolean);
+            const box = document.createElement('div');
+            box.className = 'bldg-info-box';
+            const lbl = document.createElement('div');
+            lbl.className = 'bldg-section-label';
+            lbl.textContent = defenders.length ? `Защитники гарнизона (${defenders.length})` : 'Гарнизон пуст';
+            box.appendChild(lbl);
+
+            if (defenders.length) {
+              const list = document.createElement('div');
+              list.className = 'gar-defender-list';
+              defenders.forEach(u => {
+                const chip = document.createElement('div');
+                chip.className = 'gar-defender-chip';
+                const ico = u.icon || (EVO_TREES[u.treeKey]?.[0]?.[0]?.icon) || 'sword';
+                chip.innerHTML = `
+                  ${svgIcon(ico)}
+                  <div class="gar-defender-info">
+                    <div class="gar-defender-name">${u.name}</div>
+                    <div class="gar-defender-stats">HP ${u.hp} · Атк ${u.atk} · Защ ${u.def || 0}</div>
+                  </div>
+                `;
+                list.appendChild(chip);
+              });
+              box.appendChild(list);
+
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'btn-medieval';
+              btn.style.marginTop = '4px';
+              btn.style.padding = '9px 14px';
+              btn.style.width = '100%';
+              btn.textContent = `⚔ Атаковать и захватить (${inc > 0 ? `+${inc}/день` : 'владение'})`;
+              btn.addEventListener('click', () => {
+                Sound.click();
+                backdrop.classList.remove('open');
+                const siegeActor = {
+                  id: 'siege_' + poi.id,
+                  _siegePoiId: poi.id,
+                  name: `Гарнизон: ${poi.name}`,
+                  faction: owner && owner !== 'neutral' ? owner : 'bandit',
+                  power: Math.max(25, gPow),
+                  maxPower: Math.max(25, gPow),
+                  roster: defenders.map(d => ({ ...d })),
+                  items: []
+                };
+                startBattle(siegeActor, 'ally');
+              });
+              box.appendChild(btn);
+            } else {
+              const p = document.createElement('div');
+              p.textContent = `В «${poi.name}» нет охраны. Вы можете занять владение без боя и получать +${inc} золота в день.`;
+              box.appendChild(p);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'btn-medieval';
+              btn.style.marginTop = '6px';
+              btn.style.padding = '9px 14px';
+              btn.style.width = '100%';
+              btn.textContent = `⚑ Захватить без боя (+${inc}/день)`;
+              btn.addEventListener('click', () => {
+                poi.ownerFaction = 'player';
+                poi.captured = true;
+                poi.garrison = new Array(8).fill(null);
+                poi.garrisonInit = true;
+                state.dailyIncome += inc;
+                Sound.levelUp();
+                updateHUD();
+                saveGame();
+                showToast(`«${poi.name}» захвачено! Доход +${inc}/день.`);
+                render();
+              });
+              box.appendChild(btn);
+            }
+            main.appendChild(box);
+          }
+        };
+
         const render = () => {
           renderHeader();
           sidebar.innerHTML = '';
@@ -4280,6 +5865,8 @@
             btn.addEventListener('click', () => {
               Sound.click();
               activeTab = t.id;
+              garSel = null;
+              barSel = null;
               render();
             });
             sidebar.appendChild(btn);
@@ -4294,23 +5881,146 @@
 
           main.innerHTML = '';
           if (activeTab === 'building') renderBuildingTab();
-          else if (activeTab === 'garrison') renderGarrisonTab();
+          else if (activeTab === 'barracks') renderGarrisonTab();
+          else if (activeTab === 'garrison_mgmt') renderGarrisonMgmtTab();
           else if (activeTab === 'market') renderShopTab('market');
           else if (activeTab === 'relics') renderShopTab('church');
           else if (activeTab === 'rest') renderRestTab(false);
           else if (activeTab === 'heal') renderRestTab(true);
           else if (activeTab === 'port') renderPortTab();
           else if (activeTab === 'tribute') renderTributeTab();
-          else if (activeTab === 'capture') renderCaptureTab();
         };
 
         render();
         backdrop.classList.add('open');
       }
 
+      function showVillageTributeModal(poi) {
+        const absHour = (state.day - 1) * 24 + state.hour;
+        const elapsed = absHour - (poi.lastTributeAbsHour ?? -24);
+        const tg = poi.tributeGold || 60;
+        if (elapsed >= 12) {
+          openModal(
+            poi.name,
+            `Жители деревни готовы выплатить дань.\nВы можете собрать: +${tg} золота и +12 маны.`,
+            [
+              {
+                label: `Собрать дань (+${tg} зол., +12 маны)`,
+                onClick: () => {
+                  state.gold += tg;
+                  state.mana += 12;
+                  state.periodStats.goldIn += tg;
+                  state.periodStats.manaIn += 12;
+                  poi.lastTributeAbsHour = absHour;
+                  poi.lastTributeBy = 'Вы';
+                  Sound.coin();
+                  updateHUD();
+                  saveGame();
+                  showToast(`Дань собрана: +${tg} золота, +12 маны`);
+                }
+              },
+              { label: 'Закрыть' }
+            ]
+          );
+        } else {
+          openModal(
+            poi.name,
+            `Дань взять нельзя: она уже собрана (${poi.lastTributeBy || 'другим отрядом'}).\nСледующая дань будет доступна через ${12 - elapsed} ч.`,
+            [{ label: 'Понятно' }]
+          );
+        }
+      }
+
+      function isHostileFaction(fac) {
+        return fac === 'feudal_red' || fac === 'bandit' || fac === 'pirate' || fac === 'undead';
+      }
+
+      function buildPoiInspectActor(poi) {
+        const gar = ensurePoiGarrison(poi);
+        const owner = poi.ownerFaction || null;
+        const roster = (Array.isArray(gar) ? gar : []).filter(u => u && !u.dead && (u.hp === undefined || u.hp > 0)).map(u => {
+          if (owner === 'player' && u.maxHp !== undefined) {
+            const st = computeUnitStats(u);
+            return {
+              treeKey: u.treeKey || 'militia', tier: u.tier || 0, nodeId: u.nodeId, name: u.name,
+              atk: st.atk, def: st.def, hp: u.hp, maxHp: st.maxHp, actions: u.actions || 1,
+              ability: u.ability || null, icon: u.icon
+            };
+          }
+          return { ...u };
+        });
+        const gPow = getGarrisonPower(poi);
+        return {
+          id: 'siege_' + poi.id,
+          _siegePoiId: poi.id,
+          name: `Гарнизон: ${poi.name}`,
+          faction: owner && owner !== 'neutral' ? owner : 'bandit',
+          power: Math.max(25, gPow),
+          maxPower: Math.max(25, gPow),
+          roster,
+          items: []
+        };
+      }
+
       function checkPoiArrival(x, y) {
         const poi = findPoiAt(x, y);
         if (!poi) return;
+        if (hasGarrisonSupport(poi) && isHostileFaction(poi.ownerFaction)) {
+          const siegeActor = buildPoiInspectActor(poi);
+          if (siegeActor.roster.length > 0) {
+            showToast(`Вражеское владение «${poi.name}»! Начинается штурм!`);
+            startBattle(siegeActor, 'ally');
+          } else {
+            const inc = getHoldingIncome(poi);
+            poi.ownerFaction = 'player';
+            poi.captured = true;
+            poi.garrison = new Array(8).fill(null);
+            poi.garrisonInit = true;
+            state.dailyIncome += inc;
+            Sound.levelUp();
+            updateHUD();
+            saveGame();
+            showToast(`«${poi.name}» без охраны — захвачено! Доход +${inc}/день.`);
+            openBuildingWindow(poi, 'building');
+          }
+          return;
+        }
+        if (poi.kind === 'village') {
+          const poiSteps = [];
+          for (const q of (state.quests || [])) {
+            if (q.completed || !Array.isArray(q.steps)) continue;
+            for (const s of q.steps) {
+              if (!s.completed && s.received !== false && s.poiId === poi.id) poiSteps.push({ quest: q, step: s });
+            }
+          }
+          if (poiSteps.length) {
+            const { quest, step } = poiSteps[0];
+            const hits = completeQuestSteps(s => s.id === step.id);
+            const dlgLines = [];
+            if (Array.isArray(step.infoDialogue) && step.infoDialogue.length) {
+              for (const d of step.infoDialogue) dlgLines.push(`${d.speaker}:\n«${d.text}»`);
+            } else {
+              dlgLines.push(step.desc || step.title);
+            }
+            const hit = hits[0];
+            if (hit && hit.step.kind === 'task') {
+              const rTxt = hit.rewardMana > 0
+                ? `+${hit.rewardGold} зол., +${hit.rewardMana} маны`
+                : `+${hit.rewardGold} зол.`;
+              dlgLines.push(`\nНаграда получена: ${rTxt}.`);
+            }
+            updateHUD();
+            saveGame();
+            openModal(
+              step.title,
+              dlgLines.join('\n\n'),
+              [{ label: 'Далее', onClick: () => showVillageTributeModal(poi) }]
+            );
+          } else {
+            showVillageTributeModal(poi);
+          }
+          return;
+        }
         openBuildingWindow(poi, 'building');
       }
 
@@ -4384,6 +6094,11 @@
       }
 
       function evolveUnitToNode(unit, ti, node) {
+        if (!unit) return false;
+        if (typeof node === 'string') {
+          node = (EVO_TREES[unit.treeKey] && EVO_TREES[unit.treeKey][ti])?.find(n => n.id === node);
+        }
+        if (!node || typeof node !== 'object') return false;
         if (!unit || !node) return false;
         const ctx = getUnitEvoContext(unit);
         if (ti !== ctx.curTier + 1 || (node.parent && node.parent !== ctx.curNodeId)) {
@@ -4459,15 +6174,26 @@
         return { atk, def, defMelee, defRanged, defMagic, init, acc: Math.min(99, acc), hp: u.hp, maxHp: u.maxHp, spd, xp: u.xp, maxXp: u.maxXp };
       }
 
+      function calcNextLevelXp(u) {
+        const tier = u.tier || 0;
+        const lvl = u.level || 1;
+        const powerFactor = 1 + tier * 0.55 + Math.max(0, ((u.atk || 10) - 18) * 0.015);
+        return Math.round(150 * Math.pow(1.85, lvl - 1) * powerFactor);
+      }
+
       function awardUnitXp(u, damageDealt) {
         ensureUnitExtendedStats(u);
-        const gain = Math.max(12, Math.round(damageDealt * 1.4));
+        if (!u._xpCurveV2) {
+          u.maxXp = Math.max(u.maxXp || 0, calcNextLevelXp(u));
+          u._xpCurveV2 = true;
+        }
+        const gain = Math.max(8, Math.round(damageDealt * 1.0));
         u.xp += gain;
         let leveled = 0;
         while (u.xp >= u.maxXp) {
           u.xp -= u.maxXp;
           u.level += 1;
-          u.maxXp = Math.round(120 * Math.pow(1.65, u.level - 1));
+          u.maxXp = calcNextLevelXp(u);
           u.maxHp += 10;
           u.hp = Math.min(u.maxHp, u.hp + 10);
           u.atk += 2;
@@ -4509,6 +6235,8 @@
         if (name === 'army') {
           inspectActorId = null;
           showTreeView = false;
+          inlineEvoMode = false;
+          inlineEvoPreviewNodeId = null;
           renderArmyDrawer();
           drawerArmy.classList.add('open');
           setActiveNav('navArmy');
@@ -4534,10 +6262,54 @@
         drawerArmy.classList.add('open');
       }
 
+      function ensureActorItems(actor) {
+        if (!actor || Array.isArray(actor.items)) return;
+        actor.items = [];
+        const pool = (ITEM_CATALOG || []).filter(it => !it.consumable);
+        if (!pool.length) return;
+        // Deterministic seed per actor id
+        let h = 2166136261;
+        const s = String(actor.id || actor.name || '');
+        for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+        const rnd = (salt) => ((Math.imul(h ^ salt, 2246822519) >>> 0) % 1000) / 1000;
+
+        const isFeudal = actor.faction === 'feudal_blue' || actor.faction === 'feudal_red';
+        const isBandit = actor.faction === 'bandit' || actor.faction === 'pirate';
+        const cheapPool = pool.filter(it => (it.price || 0) <= 210);
+        const richPool = pool.filter(it => (it.price || 0) >= 160);
+
+        if (isFeudal) {
+          // Feudal lords ALWAYS carry 1-2 items, skewed toward better/pricier gear
+          const src = richPool.length ? richPool : pool;
+          const count = rnd(11) < 0.45 ? 2 : 1;
+          for (let k = 0; k < count; k++) {
+            const pick = src[Math.floor(rnd(31 + k * 17) * src.length)];
+            if (pick) actor.items.push(cloneCatalogItem(pick.tplId));
+          }
+        } else if (isBandit) {
+          // Bandits: 45% chance to carry 1 cheaper item
+          if (rnd(7) < 0.45) {
+            const src = cheapPool.length ? cheapPool : pool;
+            const pick = src[Math.floor(rnd(43) * src.length)];
+            if (pick) actor.items.push(cloneCatalogItem(pick.tplId));
+          }
+        } else {
+          // Undead: 35% chance to carry 1 cheap/rare item
+          if (rnd(13) < 0.35) {
+            const src = cheapPool.length ? cheapPool : pool;
+            const pick = src[Math.floor(rnd(59) * src.length)];
+            if (pick) actor.items.push(cloneCatalogItem(pick.tplId));
+          }
+        }
+      }
+
       function renderInspectArmyDrawer(actor) {
         ensureActorRoster(actor);
+        ensureActorItems(actor);
         armyDrawerTitle.textContent = `Армия: ${actor.name}`;
         btnArmyBack.style.display = 'none';
+        const _dc = drawerArmy.querySelector('[data-close-drawer]');
+        if (_dc) _dc.style.display = 'inline-block';
 
         const roster = actor.roster || [];
         if (inspectSlot >= roster.length) inspectSlot = 0;
@@ -4601,6 +6373,16 @@
               <div class="stat-box"><div class="stat-box-label">Скорость</div><div class="stat-box-val">${spd}</div></div>
             </div>
           </div>
+          ${actor.items && actor.items.length ? `
+          <div class="section-bar"><span>Предметы отряда (трофей при победе)</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+            ${actor.items.map(it => `
+              <div style="display:flex;align-items:center;gap:5px;background:rgba(36,24,15,0.88);border:1px solid var(--gold-dim);border-radius:5px;padding:4px 7px;font-size:10.5px;">
+                ${svgIcon(it.icon)}
+                <span><b style="color:var(--gold-bright);">${it.name}</b> <span style="color:var(--text-sub);">(${it.statText || ''})</span></span>
+              </div>
+            `).join('')}
+          </div>` : ''}
           <div class="section-bar"><span>Боевое построение противника · 2 × 4</span></div>
           <div class="formation-grid">${gridHtml}</div>
           <div style="display:flex;justify-content:flex-end;">
@@ -4645,19 +6427,35 @@
           }
           return;
         }
-        state.hero.followActorId = actor.id;
+        if (!isTileExplored(actor.x, actor.y)) {
+          state.hero.followActorId = null;
+          state.hero.moving = false;
+          state.hero.path = [];
+          setInfoText(`Цель «${actor.name}» скрыта в тумане войны.`);
+          showToast(`Нельзя преследовать «${actor.name}»: цель в тумане войны`);
+          return;
+        }
         const p = findPath(state.hero.x, state.hero.y, actor.x, actor.y);
-        if (p.length) {
-          state.hero.path = p;
-          state.hero.moving = true;
-          state.hero.selectedTarget = null;
-          cam.followHero = true;
-          setInfoText(`Преследование: ${actor.name}...`);
-          showToast(`Преследование цели: ${actor.name}`);
-        } else {
+        if (!p.length) {
           state.hero.followActorId = null;
           showToast(`Сейчас невозможно добраться до «${actor.name}»`);
+          return;
         }
+        if (isPathBlockedByFog(p)) {
+          state.hero.followActorId = null;
+          state.hero.moving = false;
+          state.hero.path = [];
+          setInfoText(`Путь до «${actor.name}» перекрыт туманом войны.`);
+          showToast(`Нельзя преследовать «${actor.name}»: путь через туман войны`);
+          return;
+        }
+        state.hero.followActorId = actor.id;
+        state.hero.path = p;
+        state.hero.moving = true;
+        state.hero.selectedTarget = null;
+        cam.followHero = true;
+        setInfoText(`Преследование: ${actor.name}...`);
+        showToast(`Преследование цели: ${actor.name}`);
       }
 
 
@@ -4687,7 +6485,7 @@
           const isRangedName = eu.name && (eu.name.includes('лучник') || eu.name.includes('Лич') || eu.name.includes('Арбалет'));
           const atkType = (eu.treeKey === 'archer' || eu.treeKey === 'crossbow' || eu.treeKey === 'huntress' || eu.treeKey === 'artillery' || eu.name === 'Браконьер' || (eu.name && eu.name.includes('лучник')))
             ? 'ranged'
-            : ((eu.treeKey === 'mage' || eu.treeKey === 'cleric' || (eu.name && eu.name.includes('Лич'))) ? 'magic' : 'melee');
+            : ((eu.treeKey === 'mage' || eu.treeKey === 'cleric' || eu.treeKey === 'abbot' || eu.treeKey === 'undead_skel' || eu.treeKey === 'ghost' || (eu.name && (eu.name.includes('Лич') || eu.name.includes('Еретик') || eu.name.includes('Тень')))) ? 'magic' : 'melee');
           const icon = eu.treeKey === 'undead_skel' ? 'skeleton' : (eu.treeKey === 'undead_zombie' ? 'zombie' : eu.treeKey);
           const uObj = {
             uid: 'e_' + idx, side: 'enemy', slotIdx: 0,
@@ -4740,16 +6538,16 @@
 
         ensureFormation8();
         const allies = state.formation.map((u, slotIdx) => {
-          if (!u || u.hp <= 0) return null;
+          if (!u || u.dead || u.hp <= 0) return null;
           const st = computeUnitStats(u);
-          const atkType = (u.treeKey === 'archer' || u.treeKey === 'crossbow' || u.treeKey === 'huntress' || u.treeKey === 'artillery' || u.nodeId === 'poacher' || u.name === 'Браконьер') ? 'ranged' : (u.treeKey === 'mage' || u.treeKey === 'cleric' || u.treeKey === 'abbot' || u.treeKey === 'ghost' ? 'magic' : 'melee');
+          const atkType = (u.treeKey === 'archer' || u.treeKey === 'crossbow' || u.treeKey === 'huntress' || u.treeKey === 'artillery' || u.nodeId === 'poacher' || u.name === 'Браконьер') ? 'ranged' : (u.treeKey === 'mage' || u.treeKey === 'cleric' || u.treeKey === 'abbot' || u.treeKey === 'ghost' || u.treeKey === 'undead_skel' ? 'magic' : 'melee');
           return {
             uid: 'a_' + slotIdx, side: 'ally', slotIdx, refUnit: u, treeKey: u.treeKey,
             name: u.name, icon: u.icon, level: u.level, role: u.role, trait: u.trait,
             hp: u.hp, maxHp: st.maxHp, atk: st.atk, atkType,
             defMelee: st.defMelee, defRanged: st.defRanged, defMagic: st.defMagic,
             init: st.init, spd: st.spd,
-            ability: u.ability || null, ignoreArmor: !!u.ignoreArmor, magicResist: u.magicResist || 0, regen: u.regen || 0, healAmt: u.healAmt || 0, blessAtk: u.blessAtk || 0, blessDef: u.blessDef || 0, blessInit: u.blessInit || 0, blessActions: u.blessActions || 0, curseAtk: u.curseAtk || 0, curseDef: u.curseDef || 0, curseInit: u.curseInit || 0, curseActions: u.curseActions || 0, bonusPureDmg: u.bonusPureDmg || 0, lifesteal: u.lifesteal || 0, physResist: u.physResist || 0, deathCurse: u.deathCurse || 0,
+            ability: u.ability || null, ignoreArmor: !!u.ignoreArmor, magicResist: u.magicResist || 0, regen: u.regen || 0, healAmt: u.healAmt || 0, blessAtk: u.blessAtk || (u.treeKey === 'cleric' && u.ability !== 'darkCaster' ? (u.tier >= 2 ? 2 : 1) : 0), blessDef: u.blessDef || (u.treeKey === 'cleric' && u.ability !== 'darkCaster' ? (u.tier >= 2 ? 6 : (u.tier === 1 ? 4 : 3)) : 0), blessInit: u.blessInit || 0, blessActions: u.blessActions || 0, curseAtk: u.curseAtk || 0, curseDef: u.curseDef || 0, curseInit: u.curseInit || 0, curseActions: u.curseActions || 0, bonusPureDmg: u.bonusPureDmg || 0, lifesteal: u.lifesteal || 0, physResist: u.physResist || 0, deathCurse: u.deathCurse || 0,
             actionsMax: getUnitActionsMax(u.treeKey, atkType, u.name, u.actions), actionsLeft: 0,
             guarding: false, dmgDealt: 0
           };
@@ -4793,25 +6591,83 @@
         return allLivingBattleUnits().find(u => u.uid === uid) || null;
       }
 
+      function isHereticLine(u) {
+        if (!u) return false;
+        return u.treeKey === 'undead_skel' || u.ability === 'undeadSupport';
+      }
+
+      function isShadowLine(u) {
+        if (!u) return false;
+        return u.treeKey === 'ghost';
+      }
+
+      function isHolyUnitFn(u) {
+        if (!u) return false;
+        if (u.treeKey === 'cleric' && u.ability !== 'darkCaster') return true;
+        if (u.treeKey === 'abbot') return true;
+        if (u.nodeId === 'paladin' || u.nodeId === 'pilgrim_warrior' || u.name === 'Паладин' || u.name === 'Воин-пилигрим') return true;
+        if (u.treeKey === 'mage' && !['healer_el', 'wizard', 'archmage'].includes(u.nodeId) && !['Знахарь', 'Волшебник', 'Архимаг'].includes(u.name)) return true;
+        return false;
+      }
+
+      function isUndeadUnitFn(u) {
+        if (!u) return false;
+        return ['undead_zombie', 'undead_skel', 'vampire', 'death_knight', 'ghost'].includes(u.treeKey)
+          || ['necrolyte', 'necromancer', 'lich', 'archlich'].includes(u.nodeId);
+      }
+
+      function getMagicSchool(u) {
+        if (!u || u.atkType !== 'magic') return null;
+        if (u.treeKey === 'undead_skel' || u.treeKey === 'ghost' || u.ability === 'darkCaster' || u.nodeId === 'sorceress_dark' || u.nodeId === 'witch' || u.name === 'Колдунья' || u.name === 'Ведьма') {
+          return 'death'; // Магия смерти
+        }
+        if (['healer_el', 'wizard', 'archmage', 'sorceress'].includes(u.nodeId) || ['Знахарь', 'Волшебник', 'Архимаг', 'Волшебница'].includes(u.name)) {
+          return 'elemental'; // Магия стихий
+        }
+        return 'light'; // Магия света
+      }
+
+      function isSupportUnit(u) {
+        if (!u) return false;
+        return (u.treeKey === 'cleric' && u.ability !== 'darkCaster');
+      }
+
+      function isCasterUnit(u) {
+        if (!u) return false;
+        return u.atkType === 'magic' && !isSupportUnit(u);
+      }
+
       function getValidTargetsFor(attacker) {
         if (!battle || !attacker) return [];
-        if (attacker.treeKey === 'cleric') {
-          const friends = attacker.side === 'ally' ? battle.allies : battle.enemies;
-          return friends.filter(Boolean);
-        }
+        const friends = attacker.side === 'ally' ? battle.allies : battle.enemies;
         const foes = attacker.side === 'ally' ? battle.enemies : battle.allies;
         const myRow = attacker.slotIdx < 4 ? 0 : 1;
+
+        if (isSupportUnit(attacker)) {
+          return friends.filter(Boolean);
+        }
         if (attacker.atkType === 'melee') {
           if (myRow !== 0) return []; // Melee in 2nd row CANNOT attack!
           const myCol = attacker.slotIdx % 4;
           const frontRow = foes.slice(0, 4).filter(Boolean);
           const inCone = frontRow.filter(u => Math.abs((u.slotIdx % 4) - myCol) <= 1);
-          // Fallback to closest front-row enemy only if no enemy stands in the 3 opposing slots
           if (inCone.length > 0) return inCone;
           if (!frontRow.length) return [];
           return [frontRow.sort((a, b) => Math.abs((a.slotIdx % 4) - myCol) - Math.abs((b.slotIdx % 4) - myCol))[0]];
         }
-        // Ranged & Magic can attack BOTH rows!
+        // All mages/casters CANNOT attack or curse from the 1st row!
+        if (isCasterUnit(attacker) && myRow === 0) {
+          // Heretics can still heal undead & bless allies
+          if (isHereticLine(attacker)) {
+            return friends.filter(Boolean);
+          }
+          return [];
+        }
+        // Heretic line in back row: can curse/attack enemies AND heal/bless allied undead!
+        if (isHereticLine(attacker)) {
+          return [...foes.filter(Boolean), ...friends.filter(Boolean)];
+        }
+        // Ranged & Magic in back row can attack BOTH enemy rows!
         return foes.filter(Boolean);
       }
 
@@ -4830,6 +6686,32 @@
         battle.turnIdx = 0;
       }
 
+      function clearExpiredStatusesForUnit(u) {
+        if (!u || !battle) return;
+        if (u.blessed && u._blessAppliedRound !== undefined && battle.round > u._blessAppliedRound) {
+          const d = u._blessDelta || {};
+          u.atk = Math.max(1, u.atk - (d.atk || 0));
+          u.defMelee = Math.max(0, u.defMelee - (d.def || 0));
+          u.defRanged = Math.max(0, u.defRanged - (d.def || 0));
+          u.init = Math.max(1, u.init - (d.init || 0));
+          u.actionsMax = Math.max(1, u.actionsMax - (d.act || 0));
+          u.blessed = false;
+          u._blessDelta = null;
+          u._blessAppliedRound = undefined;
+        }
+        if (u.cursed && u._curseAppliedRound !== undefined && battle.round > u._curseAppliedRound) {
+          const d = u._curseDelta || {};
+          u.atk += (d.atk || 0);
+          u.defMelee += (d.defM || 0);
+          u.defRanged += (d.defR || 0);
+          u.init += (d.init || 0);
+          u.actionsMax += (d.act || 0);
+          u.cursed = false;
+          u._curseDelta = null;
+          u._curseAppliedRound = undefined;
+        }
+      }
+
       function currentActor() {
         if (!battle || !battle.order.length) return null;
         while (battle.turnIdx < battle.order.length) {
@@ -4838,6 +6720,8 @@
           battle.turnIdx++;
         }
         battle.round += 1;
+        // Clear all expired 1-round Blessings & Curses BEFORE rebuilding turn order!
+        allLivingBattleUnits().forEach(u => clearExpiredStatusesForUnit(u));
         rebuildTurnOrder();
         const nextU = findBattleUnit(battle.order[0]);
         if (nextU) nextU.actionsLeft = nextU.actionsMax;
@@ -4899,7 +6783,7 @@
         if (!attacker || !defender || defender.hp <= 0) return;
         // Послушница / Целитель / Аббат (поддержка союзников)
         // Правило: если союзник ранен -> ЛЕЧИМ; благословение возможно ТОЛЬКО если юнит полностью ЗДОРОВ (hp >= maxHp)!
-        if ((attacker.treeKey === 'cleric' && attacker.ability !== 'darkCaster') || (attacker.ability === 'darkCaster' && defender.side === attacker.side) || (attacker.ability === 'undeadSupport' && defender.side === attacker.side) || (attacker.ability === 'healBless' && defender.side === attacker.side) || (attacker.treeKey === 'abbot' && defender.side === attacker.side)) {
+        if ((isSupportUnit(attacker) || isHereticLine(attacker)) && defender.side === attacker.side) {
           if (defender.side !== attacker.side) return;
           const isTargetUndead = ['undead_skel', 'undead_zombie', 'vampire', 'death_knight', 'ghost'].includes(defender.treeKey);
           const isWounded = defender.hp < defender.maxHp;
@@ -4946,7 +6830,9 @@
           defender._curseAppliedRound = battle.round;
           const prevAtk = defender.atk, prevDefM = defender.defMelee, prevDefR = defender.defRanged, prevInit = defender.init, prevAct = defender.actionsMax;
           if (attacker.curseInit) defender.init = Math.max(1, defender.init - attacker.curseInit);
-          if (attacker.curseActions) defender.actionsMax = Math.max(1, defender.actionsMax - attacker.curseActions);
+          const schoolC = getMagicSchool(attacker);
+          const cActLoss = attacker.curseActions || (schoolC === 'elemental' || isShadowLine(attacker) ? 1 : 0);
+          if (cActLoss) defender.actionsMax = Math.max(1, defender.actionsMax - cActLoss);
           if (attacker.curseAtk) defender.atk = Math.max(1, defender.atk - attacker.curseAtk);
           if (attacker.curseDef) {
             defender.defMelee = Math.max(0, defender.defMelee - attacker.curseDef);
@@ -5019,14 +6905,25 @@
         let pureBonus = 0;
         if (attacker.ability === 'smite') pureBonus += 10; // DIVINE_PUNISHMENT (+10 чист. урона)
         if (attacker.ability === 'wrath') pureBonus += (attacker.bonusPureDmg || 20); // DIVINE_WRATH (+20 чист. урона)
-        // Священники и церковные воины наносят +50% урона нежити (кроме ветки Еретиков)
-        const isHolyUnit = (attacker.treeKey === 'cleric' && attacker.ability !== 'darkCaster')
-          || (attacker.treeKey === 'abbot')
-          || (attacker.treeKey === 'mage' && !['healer_el', 'wizard', 'archmage'].includes(attacker.nodeId));
-        const isUndeadTarget = ['undead_zombie', 'vampire', 'death_knight', 'ghost'].includes(defender.treeKey)
-          || ['necrolyte', 'necromancer', 'lich', 'archlich'].includes(defender.nodeId);
-        if (isHolyUnit && isUndeadTarget) {
-          dmg = Math.round(dmg * 1.5);
+        // Второй ряд получает на 20% меньше урона от стрелков
+        if (attacker.atkType === 'ranged' && defender.slotIdx >= 4) {
+          dmg = Math.max(1, Math.round(dmg * 0.8));
+        }
+        // Бой в здании (осада или укрытие): −20% физического урона
+        const inBuildingBattle = !!(battle.actor?._siegePoiId || getHeroShelterPoi());
+        if (isPhys && inBuildingBattle) {
+          dmg = Math.max(1, Math.round(dmg * 0.8));
+        }
+        // Система школ магии
+        const mSchool = getMagicSchool(attacker);
+        const isTargetHoly = isHolyUnitFn(defender);
+        const isTargetUndead = isUndeadUnitFn(defender);
+        if (mSchool === 'death') {
+          dmg = Math.max(1, Math.round(dmg * (isTargetHoly ? 0.85 : 1.3)));
+        } else if (mSchool === 'light' && isTargetUndead) {
+          dmg = Math.max(1, Math.round(dmg * 1.35));
+        } else if (isHolyUnitFn(attacker) && isTargetUndead) {
+          dmg = Math.round(dmg * 1.35);
         }
         const totalDmg = dmg + pureBonus;
         defender.hp = Math.max(0, defender.hp - totalDmg);
@@ -5034,14 +6931,14 @@
         if (attacker.lifesteal && isPhys && attacker.hp > 0 && attacker.hp < attacker.maxHp) {
           attacker.hp = Math.min(attacker.maxHp, attacker.hp + Math.max(1, Math.round(totalDmg * attacker.lifesteal)));
         }
-        // DEATH_CURSE (Лич, Рыцарь смерти): убийца погибает мгновенно!
-        if (defender.hp <= 0 && (defender.name === 'Лич' || defender.name === 'Рыцарь смерти')) {
+        // DEATH_CURSE (Лич, Рыцарь смерти, Призраки): на святых НЕ действует!
+        const attackerIsHoly = isHolyUnitFn(attacker);
+        if (!attackerIsHoly && defender.hp <= 0 && (defender.name === 'Лич' || defender.name === 'Рыцарь смерти')) {
           attacker.hp = 0;
           if (attacker.side === 'ally') removeDeadFromGrid(battle.allies, attacker.uid);
           else removeDeadFromGrid(battle.enemies, attacker.uid);
           battle.log = `Проклятие смерти «${defender.name}» губит «${attacker.name}»!`;
-        } else if (defender.hp <= 0 && defender.deathCurse && attacker.hp > 0) {
-          // FURIOUS_SPIRIT / Призраки: ответный урон убийце с учётом сопротивления магии смерти
+        } else if (!attackerIsHoly && defender.hp <= 0 && defender.deathCurse && attacker.hp > 0) {
           const rawRetal = Math.max(3, Math.round(attacker.maxHp * defender.deathCurse));
           const retal = Math.max(1, Math.round(rawRetal * (1 - (attacker.magicResist || 0))));
           attacker.hp = Math.max(1, attacker.hp - retal);
@@ -5116,29 +7013,79 @@
         return [...validTargets].sort((a, b) => b.atk - a.atk)[0];
       }
 
+      function isNonCombatClergy(u) {
+        if (!u) return false;
+        if (u.treeKey === 'cleric' && u.ability !== 'darkCaster') return true;
+        if (u.treeKey === 'abbot') return true;
+        const holyNames = ['Паломник', 'Монах', 'Священник', 'Епископ', 'Аббат'];
+        if (holyNames.includes(u.name)) return true;
+        return false;
+      }
+
       function checkBattleEnd() {
         if (!battle) return false;
-        const allyAlive = battle.allies.some(Boolean);
-        const enemyAlive = battle.enemies.some(Boolean);
+        const livingAllies = battle.allies.filter(Boolean);
+        const livingEnemies = battle.enemies.filter(Boolean);
+        const allySurrendered = livingAllies.length > 0 && livingAllies.every(u => isNonCombatClergy(u));
+        const enemySurrendered = livingEnemies.length > 0 && livingEnemies.every(u => isNonCombatClergy(u));
+
+        const allyAlive = livingAllies.length > 0 && !allySurrendered;
+        const enemyAlive = livingEnemies.length > 0 && !enemySurrendered;
         if (allyAlive && enemyAlive) return false;
 
         battle.over = true;
         clearTimeout(battleAiTimer);
-        let totalLevels = 0;
+        const xpMap = {};
         battle.allUnitsCache.forEach(bu => {
           if (bu.side !== 'ally') return;
-          bu.refUnit.hp = Math.max(bu.hp > 0 ? bu.hp : 1, 1);
-          if (bu.dmgDealt > 0) totalLevels += awardUnitXp(bu.refUnit, bu.dmgDealt).leveled;
+          if (bu.hp <= 0) {
+            bu.refUnit.hp = 0;
+            bu.refUnit.dead = true;
+          } else {
+            bu.refUnit.hp = Math.min(bu.refUnit.maxHp, bu.hp);
+            bu.refUnit.dead = false;
+            if (allyAlive && bu.dmgDealt > 0) {
+              xpMap[bu.uid] = awardUnitXp(bu.refUnit, bu.dmgDealt);
+            } else if (allyAlive) {
+              xpMap[bu.uid] = { gain: 0, leveled: 0 };
+            }
+          }
         });
 
         const actor = battle.actor;
         const absH = (state.day - 1) * 24 + state.hour;
         if (allyAlive) {
-          actor.defeated = true;
-          actor.respawnAtAbsHour = absH + 12;
+          battle.victoryXpMap = xpMap;
+          battle.log = enemySurrendered
+            ? `Оставшиеся служители отряда «${actor.name}» сдались!`
+            : `Победа! Отряд «${actor.name}» разбит!`;
+          let siegeNote = '';
+          if (actor._siegePoiId) {
+            const sPoi = state.pois.find(p => p.id === actor._siegePoiId);
+            if (sPoi && sPoi.ownerFaction !== 'player') {
+              const inc = getHoldingIncome(sPoi);
+              sPoi.ownerFaction = 'player';
+              sPoi.captured = true;
+              sPoi.garrison = new Array(8).fill(null);
+              sPoi.garrisonInit = true;
+              state.dailyIncome += inc;
+              siegeNote = `\nВладение «${sPoi.name}» захвачено! Доход: +${inc}/день.`;
+            }
+          } else {
+            actor.defeated = true;
+            actor.respawnAtAbsHour = absH + 12;
+          }
+          ensureActorItems(actor);
           const loot = 85 + Math.round(actor.power * 0.65);
           state.gold += loot;
           state.periodStats.goldIn += loot;
+          let lootItemsNote = '';
+          if (actor.items && actor.items.length) {
+            const names = actor.items.map(it => it.name);
+            actor.items.forEach(it => state.items.push(it));
+            actor.items = [];
+            lootItemsNote = `\nПолучены предметы: ${names.join(', ')}`;
+          }
           let storyNote = '';
           let isActFinaleWin = false;
           const battleHits = completeQuestSteps(s => s.targetActorId === actor.id);
@@ -5159,26 +7106,78 @@
             }
           }
           Sound.levelUp();
-          closeBattleScreen();
-          const evoIdx = state.formation.findIndex(u => u && (u.evoPoints || 0) > 0 && getUnitEvoContext(u).nextNodes.length > 0);
-          const vBtns = evoIdx >= 0
-            ? [
-                { label: '★ Развить бойца', onClick: () => { selectedSlot = evoIdx; showTreeView = true; selectedTreeNodeId = getUnitEvoContext(state.formation[evoIdx]).nextNodes[0]?.id || null; toggleDrawer('army'); } },
-                { label: 'Отлично' }
-              ]
-            : [{ label: 'Отлично' }];
-          openModal(
-            isActFinaleWin ? 'Акт I завершён!' : 'Победа!',
-            `Отряд «${actor.name}» разбит!\nДобыча: +${loot} золота\nБойцы получили опыт за урон${totalLevels ? ` (новых уровней: ${totalLevels})` : ''}.${evoIdx >= 0 ? '\nДоступно новое развитие в ветке!' : ''}${storyNote}`,
-            vBtns
-          );
+          renderBattle();
+          saveGame();
+          updateHUD();
+          setTimeout(() => {
+            closeBattleScreen();
+            openModal(
+              isActFinaleWin ? 'Акт I завершён!' : 'Победа!',
+              `${enemySurrendered ? `Оставшиеся служители «${actor.name}» сдались!` : `Отряд «${actor.name}» разбит!`}\nДобыча: +${loot} золота.${siegeNote}${lootItemsNote}${storyNote}`,
+              [{ label: 'Отлично' }]
+            );
+          }, 3500);
         } else {
-          aiRecruitOrUpgrade(actor, true);
           closeBattleScreen();
+          closeAllDrawers();
           openModal(
-            'Отступление',
-            `Ваш отряд отступил перед «${actor.name}», сохранив полученный опыт.`,
-            [{ label: 'Понятно' }]
+            'Вы погибли',
+            `Ваш отряд был разбит в бою с «${actor.name}». Игра окончена.`,
+            [
+              {
+                label: 'Загрузить',
+                onClick: () => {
+                  try {
+                    const raw = localStorage.getItem(SAVE_KEY);
+                    if (raw) {
+                      const parsed = JSON.parse(raw);
+                      if (parsed && parsed.hero && parsed.formation && parsed.mapGrid) {
+                        state = parsed;
+                        state.hero.moving = false;
+                        state.hero.path = [];
+                        state.hero.followActorId = null;
+                        state.hero.selectedActorId = null;
+                        state.hero.selectedTarget = null;
+                        if (!Array.isArray(state.formation)) state.formation = [];
+                        while (state.formation.length < 8) state.formation.push(null);
+                        if (state.formation.length > 8) state.formation = state.formation.slice(0, 8);
+                        ensureExploredArray();
+                        centerCameraOnHero(true);
+                        updateHUD();
+                        showToast('Последнее сохранение загружено');
+                        return;
+                      }
+                    }
+                  } catch (_) {}
+                  state = createDefaultState();
+                  ensureExploredArray();
+                  revealFogAround(state.hero.x, state.hero.y, HERO_VISION);
+                  centerCameraOnHero(true);
+                  refreshShopsIfNeeded();
+                  updateHUD();
+                  saveGame();
+                  showToast('Сохранений не найдено — начата новая игра');
+                }
+              },
+              {
+                label: 'Новая игра',
+                onClick: () => {
+                  try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+                  state = createDefaultState();
+                  ensureExploredArray();
+                  revealFogAround(state.hero.x, state.hero.y, HERO_VISION);
+                  selectedSlot = 0;
+                  swapMode = false;
+                  swapSource = null;
+                  showTreeView = false;
+                  centerCameraOnHero(true);
+                  refreshShopsIfNeeded();
+                  updateHUD();
+                  saveGame();
+                  showToast('Начата новая игра');
+                }
+              }
+            ]
           );
         }
         updateHUD();
@@ -5200,27 +7199,8 @@
         const nextU = currentActor();
         if (nextU) {
           nextU.guarding = false;
+          clearExpiredStatusesForUnit(nextU);
           nextU.actionsLeft = nextU.actionsMax + ((nextU.ability === 'fastAttack' && battle.round === 1) ? 1 : 0);
-          if (nextU.blessed && nextU._blessAppliedRound !== undefined && battle.round > nextU._blessAppliedRound) {
-            const d = nextU._blessDelta || {};
-            nextU.atk = Math.max(1, nextU.atk - (d.atk || 0));
-            nextU.defMelee = Math.max(0, nextU.defMelee - (d.def || 0));
-            nextU.defRanged = Math.max(0, nextU.defRanged - (d.def || 0));
-            nextU.init = Math.max(1, nextU.init - (d.init || 0));
-            nextU.actionsMax = Math.max(1, nextU.actionsMax - (d.act || 0));
-            nextU.blessed = false;
-            nextU._blessDelta = null;
-          }
-          if (nextU.cursed && nextU._curseAppliedRound !== undefined && battle.round > nextU._curseAppliedRound) {
-            const d = nextU._curseDelta || {};
-            nextU.atk += (d.atk || 0);
-            nextU.defMelee += (d.defM || 0);
-            nextU.defRanged += (d.defR || 0);
-            nextU.init += (d.init || 0);
-            nextU.actionsMax += (d.act || 0);
-            nextU.cursed = false;
-            nextU._curseDelta = null;
-          }
           if (nextU.hp > 0 && (nextU.regen || nextU.poisoned)) {
             const netPct = (nextU.regen || 0) - (nextU.poisoned ? 0.15 : 0);
             const delta = Math.round(nextU.maxHp * netPct);
@@ -5276,6 +7256,7 @@
         const act = currentActor();
         const inspected = findBattleUnit(battle.inspectUid) || act;
         const isPlayerTurn = act && act.side === 'ally' && !battle.auto;
+        const isHealerTurn = isPlayerTurn && isSupportUnit(act);
         const validTargets = isPlayerTurn ? getValidTargetsFor(act) : [];
         const validSet = new Set(validTargets.map(u => u.uid));
         const meleeBlockedInBack = isPlayerTurn && act.atkType === 'melee' && act.slotIdx >= 4;
@@ -5285,13 +7266,15 @@
             const canMoveHere = isPlayerTurn && side === 'ally';
             return `<div class="b-cell empty ${canMoveHere ? 'targetable' : ''}" data-move-slot="${canMoveHere ? slotIdx : ''}">${slotIdx < 4 ? '1 ряд' : '2 ряд'}</div>`;
           }
-          const missingPct = Math.max(0, Math.min(100, (1 - u.hp / u.maxHp) * 100));
+          const missingPct = Math.max(0, Math.min(100, (1 - u.hp / Math.max(1, u.maxHp)) * 100));
           const isActing = act && act.uid === u.uid;
           const isIns = inspected && inspected.uid === u.uid;
           const isTgt = validSet.has(u.uid);
-          const isTgtSel = battle.targetUid === u.uid && isTgt;
+          const tgtCls = isTgt ? (isHealerTurn ? (u.hp < u.maxHp ? 'bt-healable' : (!u.blessed ? 'bt-blessable' : '')) : 'bt-attackable') : '';
+          const xpInfo = (battle.victoryXpMap && u.side === 'ally') ? battle.victoryXpMap[u.uid] : null;
           return `
-            <div class="b-cell ${isActing ? 'acting' : ''} ${isIns ? 'inspected' : ''} ${isTgt ? 'targetable' : ''} ${isTgtSel ? 'target-sel' : ''} ${(battle.lastFx && battle.lastFx.uid === u.uid && battle.lastFx.kind === 'dmg') ? 'hit-flash' : ''}" data-buid="${u.uid}">
+            <div class="b-cell ${isActing && !battle.over ? 'acting' : ''} ${isIns ? 'inspected' : ''} ${!battle.over ? tgtCls : ''} ${xpInfo ? 'xp-glow' : ''} ${(battle.lastFx && battle.lastFx.uid === u.uid && battle.lastFx.kind === 'dmg') ? 'hit-flash' : ''}" data-buid="${u.uid}">
+              ${xpInfo ? `<div class="b-xp-overlay">${xpInfo.leveled > 0 ? '<div class="b-xp-star">★</div>' : ''}<div class="b-xp-gain">+${xpInfo.gain} оп.</div></div>` : ''}
               ${(u.cursed || u.blessed || u.poisoned) ? `<div class="b-status-dots">${u.cursed ? '<span class="b-status-dot curse" title="Проклятие"></span>' : ''}${u.blessed ? '<span class="b-status-dot bless" title="Благословение"></span>' : ''}${u.poisoned ? '<span class="b-status-dot poison" title="Отравление"></span>' : ''}</div>` : ''}
               <div class="b-dmg-fill" style="height:${missingPct}%"></div>
               ${svgIcon(u.icon)}
@@ -5301,50 +7284,69 @@
           `;
         };
 
-        // Render Enemy Back Row (4..7) on TOP and Enemy Front Row (0..3) on BOTTOM facing Player's Front Row!
+        // Enemy Back Row (4..7) on TOP and Enemy Front Row (0..3) facing Player's Front Row
         const enemyDisplayOrder = [4, 5, 6, 7, 0, 1, 2, 3];
         const enemyGrid = enemyDisplayOrder.map(i => renderCell(battle.enemies[i], i, 'enemy')).join('');
         const allyGrid = battle.allies.map((u, i) => renderCell(u, i, 'ally')).join('');
 
+        const insHtml = inspected ? `
+          <aside class="dt-unit-panel">
+            <div class="dt-hero-portrait" style="min-height:78px;">${svgIcon(inspected.icon)}</div>
+            <div class="dt-unit-name">${inspected.name}</div>
+            <div class="dt-unit-lvl-row">
+              <span>${inspected.side === 'ally' ? 'Союзник' : 'Враг'} · Ур. ${inspected.level}</span>
+              <span>Ряд ${inspected.slotIdx < 4 ? 1 : 2}</span>
+            </div>
+            ${(() => {
+              const bd = inspected._blessDelta || {};
+              const cd = inspected._curseDelta || {};
+              const fmtM = (cur, b, c) => {
+                b = b || 0; c = c || 0;
+                const base = cur - b + c;
+                if (!b && !c) return `<b>${cur}</b>`;
+                let expr = `${base}`;
+                if (b > 0) expr += `<span style="color:#60a5fa;">+${b}</span>`;
+                if (c > 0) expr += `<span style="color:#f87171;">−${c}</span>`;
+                const resCol = b > c ? '#60a5fa' : (c > b ? '#f87171' : 'var(--gold-bright)');
+                return `${expr}=<b style="color:${resCol};">${cur}</b>`;
+              };
+              const curActs = isPlayerTurn && act.uid === inspected.uid ? act.actionsLeft : inspected.actionsMax;
+              return `
+            <div class="dt-stat-table">
+              <div class="dt-stat-line"><span>Жизнь (хиты)</span><b>${inspected.hp}/${inspected.maxHp}</b></div>
+              <div class="dt-stat-line"><span>Атака</span><span>${fmtM(inspected.atk, bd.atk, cd.atk)}</span></div>
+              <div class="dt-stat-line"><span>Защита рукопашная</span><span>${fmtM(inspected.defMelee, bd.def, cd.defM)}</span></div>
+              <div class="dt-stat-line"><span>Защита стрелковая</span><span>${fmtM(inspected.defRanged, bd.def, cd.defR)}</span></div>
+              ${Math.round((inspected.magicResist || 0) * 100) > 0 ? `<div class="dt-stat-line"><span>Иммунитет к магии</span><b>${Math.round(inspected.magicResist * 100)}%</b></div>` : ''}
+              ${inspected.physResist >= 0.99 ? `<div class="dt-stat-line"><span>Физ. неуязвимость</span><b>100%</b></div>` : (inspected.physResist > 0 ? `<div class="dt-stat-line"><span>Сопр. физ. урону</span><b>${Math.round(inspected.physResist * 100)}%</b></div>` : '')}
+              <div class="dt-stat-line"><span>Инициатива</span><span>${fmtM(inspected.init, bd.init, cd.init)}</span></div>
+              <div class="dt-stat-line"><span>Действия</span><span>${curActs}/${fmtM(inspected.actionsMax, bd.act, cd.act)}</span></div>`;
+            })()}
+              ${inspected.healAmt > 0 ? `<div class="dt-stat-line"><span>Лечение</span><b>+${inspected.healAmt}</b></div>` : ''}
+              ${inspected.regen > 0 ? `<div class="dt-stat-line"><span>Регенерация</span><b>${Math.round(inspected.regen * 100)}%</b></div>` : ''}
+              ${inspected.lifesteal > 0 ? `<div class="dt-stat-line"><span>Вампиризм</span><b>${Math.round(inspected.lifesteal * 100)}%</b></div>` : ''}
+              ${inspected.bonusPureDmg > 0 ? `<div class="dt-stat-line"><span>Чистый урон</span><b>+${inspected.bonusPureDmg}</b></div>` : ''}
+              ${(inspected.blessAtk || inspected.blessDef) ? `<div class="dt-stat-line"><span>Благосл.</span><b>+${inspected.blessAtk || 0}/+${inspected.blessDef || 0}</b></div>` : ''}
+              ${(inspected.curseAtk || inspected.curseDef) ? `<div class="dt-stat-line"><span>Прокл.</span><b>−${inspected.curseAtk || 0}/−${inspected.curseDef || 0}</b></div>` : ''}
+            </div>
+            ${inspected.poisoned ? `<div class="dt-stat-line" style="color:#86efac;"><span>Статус</span><b>Отравлен (−15%/ход)</b></div>` : ''}
+            ${(inspected.ability && ABILITY_LABELS[inspected.ability]) ? `<div class="dt-ability-box"><strong>Способность:</strong> ${ABILITY_LABELS[inspected.ability].text}</div>` : ''}
+            <div class="hint-tiny" style="text-align:center;opacity:0.75;font-size:8.5px;margin-top:auto;">Удержание — статы · 2× на активном — пропуск</div>
+          </aside>
+        ` : '';
+
         battleDrawerBody.innerHTML = `
-          ${inspected ? `
-          <div class="unit-card">
-            <div class="unit-card-top">
-              <div class="unit-avatar">${svgIcon(inspected.icon)}</div>
-              <div class="unit-meta">
-                <div class="unit-name">${inspected.name}</div>
-                <div class="unit-sub">${inspected.side === 'ally' ? 'Союзник' : 'Враг'} · Ур. ${inspected.level} · Ряд ${inspected.slotIdx < 4 ? 1 : 2}</div>
-                <div class="unit-trait">${inspected.trait} · Ходов: ${inspected.actionsMax}</div>
+          <div class="bt-layout">
+            ${insHtml}
+            <section class="bt-field-col">
+              <div class="bt-top-banner">${battle.log}</div>
+              <div class="bt-grid">${enemyGrid}</div>
+              <div class="bt-divider">
+                <span>Раунд ${battle.round} · Враг: ${battle.actor.name}</span>
+                <span>${meleeBlockedInBack ? '2-й ряд: только переход' : (act ? `Ход: ${act.name} (${act.actionsLeft}/${act.actionsMax})` : '')}</span>
               </div>
-            </div>
-            <div class="stat-row">
-              <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${inspected.hp}/${inspected.maxHp}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Атака</div><div class="stat-box-val">${inspected.atk}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Инициатива</div><div class="stat-box-val">${inspected.init}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Ходов</div><div class="stat-box-val">${isPlayerTurn && act.uid === inspected.uid ? act.actionsLeft : inspected.actionsMax}/${inspected.actionsMax}</div></div>
-            </div>
-            <div class="stat-row">
-              <div class="stat-box"><div class="stat-box-label">Рук. защ.</div><div class="stat-box-val">${inspected.defMelee}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Стр. защ.</div><div class="stat-box-val">${inspected.defRanged}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Маг. защ.</div><div class="stat-box-val">${Math.round((inspected.magicResist || 0) * 100)}%</div></div>
-              <div class="stat-box"><div class="stat-box-label">Скорость</div><div class="stat-box-val">${inspected.spd}</div></div>
-            </div>
-            ${formatUnitAbilitiesHtml(inspected)}
-          </div>` : ''}
-
-          <div class="section-bar"><span>Враг · ${battle.actor.name}</span><span>${meleeBlockedInBack ? '2-й ряд: только переход!' : 'Ряд 1 / 2'}</span></div>
-          <div class="formation-grid">${enemyGrid}</div>
-
-          <div class="battle-log">${battle.log}</div>
-
-          <div class="section-bar"><span>Ваш отряд · Ход: ${act ? act.name : '—'}${isPlayerTurn ? `<span class="b-turn-banner">· ${act.actionsLeft}/${act.actionsMax} х.</span>` : ''}</span></div>
-          <div class="formation-grid">${allyGrid}</div>
-
-          <div class="battle-actions">
-            <button id="btnBatAtk" class="btn-medieval" type="button" ${(isPlayerTurn && validTargets.length) ? '' : 'disabled'}>${(act && act.treeKey === 'cleric') ? '✚ Лечить' : '⚔ Атака'}</button>
-            <button id="btnBatDef" class="btn-medieval" type="button" ${isPlayerTurn ? '' : 'disabled'}>🛡 Защита</button>
-            <button id="btnBatSkip" class="btn-medieval" type="button" ${isPlayerTurn ? '' : 'disabled'}>⏳ Ждать</button>
-            <button id="btnBatAuto" class="btn-medieval" type="button">${battle.auto ? '⏸ Стоп' : '⚡ Авто'}</button>
+              <div class="bt-grid">${allyGrid}</div>
+            </section>
           </div>
         `;
 
@@ -5366,73 +7368,71 @@
           });
         });
 
+        // Battle cell interactions:
+        // - Long-press (~420ms) inspects unit stats in the left panel
+        // - Single tap on red/green highlighted target immediately attacks/heals
+        // - Double tap on the active unit itself skips its turn
         battleDrawerBody.querySelectorAll('[data-buid]').forEach(el => {
+          const uid = el.dataset.buid;
+          let lpTimer = null;
+          let lpFired = false;
+          const startLp = () => {
+            lpFired = false;
+            clearTimeout(lpTimer);
+            lpTimer = setTimeout(() => {
+              lpFired = true;
+              battle.inspectUid = uid;
+              Sound.click();
+              renderBattle();
+            }, 420);
+          };
+          const cancelLp = () => { clearTimeout(lpTimer); };
+          el.addEventListener('pointerdown', startLp);
+          el.addEventListener('pointerup', cancelLp);
+          el.addEventListener('pointerleave', cancelLp);
+          el.addEventListener('pointercancel', cancelLp);
+
           el.addEventListener('click', () => {
-            const uid = el.dataset.buid;
+            if (lpFired) { lpFired = false; return; }
             const u = findBattleUnit(uid);
             if (!u) return;
-            const alreadyTarget = battle.targetUid === uid;
-            battle.inspectUid = uid;
-            if (validSet.has(uid)) {
-              battle.targetUid = uid;
-              if (alreadyTarget && isPlayerTurn) {
-                executeStrikeAnimated(act, u);
+
+            // Single tap on highlighted enemy/ally -> immediate attack/heal!
+            // Acolytes can also heal THEMSELVES with 1 tap when wounded!
+            const canSelfHeal = isHealerTurn && uid === act.uid && act.hp < act.maxHp;
+            if (isPlayerTurn && validSet.has(uid) && (!isHealerTurn || uid !== act.uid || canSelfHeal)) {
+              executeStrikeAnimated(act, u);
+              return;
+            }
+
+            // Double tap on the active unit itself -> skip turn (defend)
+            const now = Date.now();
+            if (isPlayerTurn && act && uid === act.uid) {
+              if (window._lastBatSelfTapUid === uid && (now - (window._lastBatSelfTapTime || 0)) < 380) {
+                window._lastBatSelfTapUid = null;
+                act.guarding = true;
+                battle.lastFx = null;
+                battle.log = `${act.name} пропускает ход (защита).`;
+                Sound.click();
+                consumeActionOrEndTurn();
                 return;
               }
+              window._lastBatSelfTapUid = uid;
+              window._lastBatSelfTapTime = now;
+              if (isHealerTurn && validSet.has(uid)) {
+                battle.inspectUid = uid;
+                renderBattle();
+              }
+              return;
             }
+
+            // Fallback: tap shows target info lightly
+            battle.inspectUid = uid;
             Sound.click();
             renderBattle();
           });
         });
-
-        const btnAtk = document.getElementById('btnBatAtk');
-        if (btnAtk && isPlayerTurn && validTargets.length) {
-          btnAtk.addEventListener('click', () => {
-            let tgt = findBattleUnit(battle.targetUid);
-            if (!tgt || !validSet.has(tgt.uid)) tgt = validTargets[0];
-            executeStrikeAnimated(act, tgt);
-          });
-        }
-        const btnDef = document.getElementById('btnBatDef');
-        if (btnDef && isPlayerTurn) {
-          btnDef.addEventListener('click', () => {
-            act.guarding = true;
-            battle.log = `${act.name} встал в защиту.`;
-            Sound.click();
-            consumeActionOrEndTurn();
-          });
-        }
-        const btnSkip = document.getElementById('btnBatSkip');
-        if (btnSkip && isPlayerTurn) {
-          btnSkip.addEventListener('click', () => {
-            act.actionsLeft = 1;
-            battle.order.splice(battle.turnIdx, 1);
-            battle.order.push(act.uid);
-            battle.turnIdx -= 1;
-            battle.lastFx = null;
-            battle.log = `${act.name} выжидает (ходит в конце раунда).`;
-            Sound.click();
-            consumeActionOrEndTurn();
-          });
-        }
-        document.getElementById('btnBatAuto').addEventListener('click', () => {
-          battle.auto = !battle.auto;
-          renderBattle();
-          if (battle.auto) maybeTriggerAiTurn();
-        });
       }
-
-      document.getElementById('btnBattleRetreat').addEventListener('click', () => {
-        if (!battle) return;
-        Sound.click();
-        aiRecruitOrUpgrade(battle.actor, true);
-        battle.allUnitsCache.forEach(bu => {
-          if (bu.side === 'ally') bu.refUnit.hp = Math.max(bu.hp > 0 ? bu.hp : 1, 1);
-        });
-        closeBattleScreen();
-        saveGame();
-        showToast('Вы отступили с поля боя');
-      });
 
       function openActorMenu(actor) {
         ensureActorRoster(actor);
@@ -5456,7 +7456,8 @@
               );
             }
           });
-        } else if (!isPeaceful && distH <= 3.5) {
+        }
+        if (distH <= 3.5) {
           buttons.unshift({
             label: 'Атаковать!',
             onClick: () => startBattle(actor)
@@ -5478,15 +7479,31 @@
         if (state.formation.length > 8) state.formation = state.formation.slice(0, 8);
       }
 
+      function openFocusedEvoModal(unit) {
+        if (!unit) return;
+        const ctx = getUnitEvoContext(unit);
+        inlineEvoMode = true;
+        inlineEvoPreviewNodeId = ctx.nextNodes[0]?.id || ctx.curNodeId || unit.nodeId;
+        renderArmyDrawer();
+      }
+
+      let selectedInvId = null;
+      let selectedEquipSlotKey = null;
+      let inlineEvoMode = false;
+      let inlineEvoPreviewNodeId = null;
+
       function renderArmyDrawer() {
         ensureFormation8();
+        const closeBtn = drawerArmy.querySelector('[data-close-drawer]');
+        if (closeBtn) closeBtn.style.display = 'none';
+
         if (showTreeView) {
           armyDrawerTitle.textContent = 'Древо развития';
           btnArmyBack.style.display = 'inline-block';
           renderEvolutionTree();
           return;
         }
-        armyDrawerTitle.textContent = 'Армия и инвентарь';
+        armyDrawerTitle.textContent = 'Характеристики и состав армии Героя';
         btnArmyBack.style.display = 'none';
 
         let unit = state.formation[selectedSlot];
@@ -5495,231 +7512,454 @@
           if (firstIdx >= 0) { selectedSlot = firstIdx; unit = state.formation[firstIdx]; }
         }
         if (!unit) return;
+        // Auto-repair legacy corrupted unit (if previously evolved via string nodeId)
+        if (!unit.name || unit.name === 'undefined' || !Number.isFinite(unit.maxHp) || !Number.isFinite(unit.atk)) {
+          const tree = EVO_TREES[unit.treeKey] || EVO_TREES.militia;
+          const tIdx = Math.max(0, Math.min(unit.tier || 0, tree.length - 1));
+          const fixNode = (tree[tIdx] || []).find(n => n.id === unit.nodeId) || (tree[tIdx] || [])[0] || tree[0][0];
+          if (fixNode) {
+            unit.nodeId = fixNode.id;
+            unit.name = fixNode.name;
+            unit.role = fixNode.role;
+            unit.trait = fixNode.trait;
+            unit.maxHp = fixNode.hp;
+            unit.hp = fixNode.hp;
+            unit.atk = fixNode.atk;
+            unit.def = fixNode.def ?? 0;
+            unit.defMelee = fixNode.defMelee ?? fixNode.def ?? 0;
+            unit.defRanged = fixNode.defRanged ?? fixNode.def ?? 0;
+            unit.init = fixNode.init ?? 10;
+            unit.actions = fixNode.actions ?? 1;
+            unit.ability = fixNode.ability || null;
+            saveGame();
+          }
+        }
 
-        const st = computeUnitStats(unit);
-        const slotLabels = [
-          { key: 'weapon', label: 'Оружие' },
-          { key: 'armor', label: 'Броня' },
-          { key: 'acc1', label: 'Кольцо/Амулет' },
-          { key: 'acc2', label: '2-й/Реликвия' }
-        ];
+        const evoCtx = getUnitEvoContext(unit);
+        const curTierArr = (evoCtx.tree && evoCtx.tree[evoCtx.curTier]) || [];
+        const curNode = curTierArr.find(n => n.id === evoCtx.curNodeId) || curTierArr[0] || unit;
+        const previewNext = inlineEvoMode ? evoCtx.nextNodes.find(n => n.id === inlineEvoPreviewNodeId) : null;
+        const displayUnit = previewNext
+          ? { ...unit, ...previewNext, name: previewNext.name, role: previewNext.role, icon: previewNext.icon || unit.icon, hp: previewNext.hp, maxHp: previewNext.hp, atk: previewNext.atk, def: previewNext.def ?? 0, defMelee: previewNext.defMelee ?? previewNext.def ?? 0, defRanged: previewNext.defRanged ?? previewNext.def ?? 0, init: previewNext.init ?? 10, actions: previewNext.actions ?? 1 }
+          : unit;
+        const st = previewNext
+          ? { hp: previewNext.hp, maxHp: previewNext.hp, atk: previewNext.atk, defMelee: previewNext.defMelee ?? previewNext.def ?? 0, defRanged: previewNext.defRanged ?? previewNext.def ?? 0, init: previewNext.init ?? 10, xp: unit.xp || 0, maxXp: unit.maxXp || 100 }
+          : computeUnitStats(unit);
+        const unitActs = (u) => u.actions || getUnitActionsMax(
+          u.treeKey,
+          (u.treeKey === 'archer' || u.treeKey === 'crossbow' || u.treeKey === 'huntress' || u.treeKey === 'artillery' || u.nodeId === 'poacher')
+            ? 'ranged'
+            : ((u.treeKey === 'mage' || u.treeKey === 'cleric' || u.treeKey === 'abbot' || u.treeKey === 'ghost') ? 'magic' : 'melee'),
+          u.name, u.actions
+        );
 
-        const equipHtml = slotLabels.map(sl => {
-          const it = unit.equip[sl.key];
+        // Keep selected item valid
+        let descItem = null;
+        let descSource = null; // 'inv' | 'equip'
+        if (selectedEquipSlotKey && unit.equip[selectedEquipSlotKey]) {
+          descItem = unit.equip[selectedEquipSlotKey];
+          descSource = 'equip';
+        } else {
+          selectedEquipSlotKey = null;
+          if (selectedInvId) {
+            descItem = state.items.find(x => x.id === selectedInvId) || null;
+          }
+          if (!descItem && state.items.length) {
+            descItem = state.items[0];
+            selectedInvId = descItem.id;
+          }
+          if (descItem) descSource = 'inv';
+        }
+
+        const makeEqSlotHtml = (key, label) => {
+          const it = unit.equip[key];
+          const isSel = selectedEquipSlotKey === key && !!it;
           return `
-            <div class="equip-slot ${it ? 'filled' : ''}" data-unequip-slot="${sl.key}" title="Двойное нажатие снимает">
-              ${it ? svgIcon(it.icon) : ''}
-              <span class="equip-slot-label ${it ? '' : 'equip-slot-empty'}">${it ? it.name : sl.label}</span>
+            <div class="dt-eq-slot ${it ? '' : 'empty'} ${isSel ? 'selected' : ''}" data-eq-slot="${key}" title="${it ? it.name : label}">
+              ${it ? svgIcon(it.icon) : `<span class="dt-eq-placeholder">${label}</span>`}
             </div>
           `;
-        }).join('');
+        };
 
-        const invHtml = state.items.length
-          ? state.items.map(it => {
-              const allowed = !it.allowed || it.allowed.includes(unit.treeKey);
-              const rCls = it.rarity ? `rarity-${it.rarity}` : '';
-              return `
-                <div class="inv-item ${rCls} ${allowed ? '' : 'restricted'}" data-inv-id="${it.id}">
-                  ${svgIcon(it.icon)}
-                  <div class="inv-item-name">${it.name}</div>
-                  <div class="inv-item-stat">${allowed ? it.statText : 'Не подходит'}</div>
-                </div>
-              `;
-            }).join('')
-          : `<div class="hint-tiny" style="padding:8px;">Инвентарь пуст</div>`;
-
-        const gridHtml = state.formation.map((u, idx) => {
-          if (!u) {
-            return `<div class="unit-cell empty" data-slot="${idx}">Пусто</div>`;
+        const invCellsHtml = [];
+        const minSlots = Math.max(12, Math.ceil(state.items.length / 4) * 4);
+        for (let i = 0; i < minSlots; i++) {
+          const it = state.items[i];
+          if (!it) {
+            invCellsHtml.push(`<div class="dt-inv-cell"></div>`);
+          } else {
+            const allowed = it.consumable || !it.allowed || it.allowed.includes(unit.treeKey);
+            const isSel = descSource === 'inv' && descItem && descItem.id === it.id;
+            invCellsHtml.push(`
+              <div class="dt-inv-cell ${isSel ? 'selected' : ''} ${allowed ? '' : 'restricted'}" data-inv-select="${it.id}" title="${it.name}">
+                ${svgIcon(it.icon)}
+              </div>
+            `);
           }
-          const pct = Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100));
+        }
+
+        const slotTitle = (it) => {
+          if (!it) return '';
+          if (it.consumable) return 'Расходник';
+          return { weapon: 'Оружие', armor: 'Броня', ring: 'Кольцо', amulet: 'Амулет', relic: 'Реликвия' }[it.slot] || 'Артефакт';
+        };
+        const descAllowed = descItem ? (descItem.consumable || !descItem.allowed || descItem.allowed.includes(unit.treeKey)) : true;
+
+        const descHtml = descItem ? `
+          <div>
+            <div class="dt-desc-heading">Описание артефакта</div>
+            <div class="dt-desc-name">${descItem.name}</div>
+            <div class="dt-desc-sub">${slotTitle(descItem)}${!descAllowed ? ' · нельзя использовать' : ''}</div>
+            <div class="dt-desc-stats" style="margin-top:4px;">${descItem.statText || ''}</div>
+          </div>
+          <div class="dt-desc-sub" style="opacity:0.8;font-size:9px;">
+            ${descSource === 'equip' ? '2× нажатие по слоту — снять' : (descAllowed ? (descItem.consumable ? '2× нажатие — использовать' : '2× нажатие — надеть') : 'Нельзя использовать')}
+          </div>
+        ` : `
+          <div class="dt-desc-heading">Описание артефакта</div>
+          <div class="dt-desc-sub" style="margin:auto 0;">Инвентарь пуст. Выберите вещь или экипированный слот.</div>
+        `;
+
+        const formHtml = state.formation.map((u, idx) => {
+          if (!u) {
+            return `<div class="dt-form-card empty" data-slot="${idx}">Пусто</div>`;
+          }
+          const ust = computeUnitStats(u);
+          const lossPct = Math.max(0, Math.min(100, (1 - (u.hp / Math.max(1, u.maxHp))) * 100));
           const isSel = idx === selectedSlot;
           const isSwapSrc = swapMode && swapSource === idx;
+          const isDead = !!u.dead || u.hp <= 0;
+          const hasEvo = !isDead && (u.evoPoints || 0) > 0 && getUnitEvoContext(u).nextNodes.length > 0;
           return `
-            <div class="unit-cell ${isSel ? 'selected' : ''} ${isSwapSrc ? 'swap-source' : ''}" data-slot="${idx}" draggable="true">
-              ${svgIcon(u.icon)}
-              <div class="unit-cell-name">${u.name}</div>
-              <div class="unit-cell-lvl">Ур. ${u.level}</div>
-              ${(u && (u.evoPoints || 0) > 0 && getUnitEvoContext(u).nextNodes.length > 0) ? '<div class="slot-evo-star" title="Доступно развитие">★</div>' : ''}
-              <div class="hp-bar"><div class="hp-bar-fill" style="width:${pct}%"></div></div>
+            <div class="dt-form-card ${isSel ? 'selected' : ''} ${isSwapSrc ? 'swap-source' : ''} ${isDead ? 'dead' : ''}" data-slot="${idx}" draggable="true">
+              ${!isDead && lossPct > 0 ? `<div class="dt-hp-overlay" style="height:${lossPct}%;"></div>` : ''}
+              ${isDead ? '<div class="dt-dead-badge">ПОГИБ</div>' : (hasEvo ? '<div class="slot-evo-star" title="Доступно развитие">★</div>' : '')}
+              <div class="dt-form-art">${svgIcon(u.icon)}</div>
+              <div class="dt-form-name">${u.name}</div>
+              <div class="dt-form-stats">
+                <div>A: <b>${ust.atk}</b> &nbsp;D: <b>${ust.defMelee}/${ust.defRanged}</b></div>
+                <div>Д: <b>${unitActs(u)}</b> &nbsp;И: <b>${ust.init}</b></div>
+                <div>${isDead ? '<b>ПОГИБ</b>' : `Хиты: <b>${u.hp}/${u.maxHp}</b>`}</div>
+              </div>
             </div>
           `;
         }).join('');
 
+        const hasEvoNow = getUnitEvoContext(unit).nextNodes.length > 0 && (unit.evoPoints || 0) > 0;
+
         armyDrawerBody.innerHTML = `
-          <div class="unit-card">
-            <div class="unit-card-top">
-              <div class="unit-avatar">${svgIcon(unit.icon)}</div>
-              <div class="unit-meta">
-                <div class="unit-name">${unit.name}</div>
-                <div class="unit-sub">${unit.role} · Уровень ${unit.level}</div>
-                <div class="unit-trait">Особенность: ${unit.trait}</div>
+          <div class="dt-army-layout">
+            <aside class="dt-unit-panel">
+              <div class="dt-portrait-row">
+                <div class="dt-equip-col">
+                  ${makeEqSlotHtml('acc1', 'Ам.')}
+                  ${makeEqSlotHtml('acc2', 'Рел.')}
+                </div>
+                <div class="dt-hero-portrait">${svgIcon(displayUnit.icon)}</div>
+                <div class="dt-equip-col">
+                  ${makeEqSlotHtml('weapon', 'Оруж.')}
+                  ${makeEqSlotHtml('armor', 'Брон.')}
+                </div>
               </div>
-              <button id="btnOpenTree" class="btn-medieval btn-tree-icon" type="button" title="Ветка развития">
-                ${svgIcon('tree')}
-                <span>Ветка</span>
-              </button>
-              <button id="btnDismissUnit" class="btn-medieval btn-tree-icon" type="button" title="Уволить бойца" style="border-color:#9b3e33;color:#fca5a5;">
-                <span style="font-size:14px;line-height:1;">×</span>
-                <span>Увол.</span>
-              </button>
-            </div>
-            <div class="stat-row">
-              <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${st.hp}/${st.maxHp}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Атака</div><div class="stat-box-val">${st.atk}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Инициатива</div><div class="stat-box-val">${st.init}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Ходов</div><div class="stat-box-val">${unit.actions || getUnitActionsMax(unit.treeKey, (unit.treeKey === 'archer' || unit.treeKey === 'crossbow' || unit.treeKey === 'huntress' || unit.treeKey === 'artillery' || unit.nodeId === 'poacher') ? 'ranged' : ((unit.treeKey === 'mage' || unit.treeKey === 'cleric' || unit.treeKey === 'abbot' || unit.treeKey === 'ghost') ? 'magic' : 'melee'), unit.name, unit.actions)}</div></div>
-            </div>
-            <div class="stat-row">
-              <div class="stat-box"><div class="stat-box-label">Рук. защ.</div><div class="stat-box-val">${st.defMelee}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Стр. защ.</div><div class="stat-box-val">${st.defRanged}</div></div>
-              <div class="stat-box"><div class="stat-box-label">Маг. защ.</div><div class="stat-box-val">${Math.round((unit.magicResist || 0) * 100)}%</div></div>
-              <div class="stat-box"><div class="stat-box-label">Опыт</div><div class="stat-box-val">${st.xp}/${st.maxXp}</div></div>
-            </div>
-            ${formatUnitAbilitiesHtml(unit)}
-            ${(getUnitEvoContext(unit).nextNodes.length > 0 && (unit.evoPoints || 0) > 0) ? `<button id="btnQuickEvo" class="btn-medieval evo-ready-btn" type="button">★ Выбрать развитие (${unit.evoPoints})</button>` : ''}
-            <div class="hint-tiny">Экипировка · Двойное нажатие снимает вещь обратно в инвентарь</div>
-            <div class="equip-grid">${equipHtml}</div>
-          </div>
+              <div class="dt-unit-name">${displayUnit.name}${previewNext ? ' <span style="font-size:10px;color:#fde047;">(предпросмотр)</span>' : ''}</div>
+              <div class="dt-unit-lvl-row">
+                <span>Уровень ${unit.level}</span>
+                <span>Опыт ${st.xp} / ${st.maxXp}</span>
+              </div>
+              <div class="dt-stat-table">
+                <div class="dt-stat-line"><span>Жизнь (хиты)</span><b>${st.hp}/${st.maxHp}</b></div>
+                <div class="dt-stat-line"><span>Атака</span><b>${st.atk}</b></div>
+                <div class="dt-stat-line"><span>Защита рукопашная</span><b>${st.defMelee}</b></div>
+                <div class="dt-stat-line"><span>Защита стрелковая</span><b>${st.defRanged}</b></div>
+                ${Math.round((displayUnit.magicResist || 0) * 100) > 0 ? `<div class="dt-stat-line"><span>Иммунитет к магии</span><b>${Math.round(displayUnit.magicResist * 100)}%</b></div>` : ''}
+                ${displayUnit.physResist >= 0.99 ? `<div class="dt-stat-line"><span>Физ. неуязвимость</span><b>100%</b></div>` : (displayUnit.physResist > 0 ? `<div class="dt-stat-line"><span>Сопр. физ. урону</span><b>${Math.round(displayUnit.physResist * 100)}%</b></div>` : '')}
+                <div class="dt-stat-line"><span>Инициатива</span><b>${st.init}</b></div>
+                <div class="dt-stat-line"><span>Количество действий</span><b>${unitActs(displayUnit)}</b></div>
+                <div class="dt-stat-line"><span>Жалованье</span><b>${displayUnit.upkeep ?? unit.upkeep ?? 0} зол./день</b></div>
+                ${unit.healAmt > 0 ? `<div class="dt-stat-line"><span>Лечение</span><b>+${unit.healAmt}</b></div>` : ''}
+                ${unit.regen > 0 ? `<div class="dt-stat-line"><span>Регенерация</span><b>${Math.round(unit.regen * 100)}%</b></div>` : ''}
+                ${unit.lifesteal > 0 ? `<div class="dt-stat-line"><span>Вампиризм</span><b>${Math.round(unit.lifesteal * 100)}%</b></div>` : ''}
+                ${unit.bonusPureDmg > 0 ? `<div class="dt-stat-line"><span>Чистый урон</span><b>+${unit.bonusPureDmg}</b></div>` : ''}
+                ${(unit.blessAtk || unit.blessDef) ? `<div class="dt-stat-line"><span>Благосл. (Атк/Защ)</span><b>+${unit.blessAtk || 0}/+${unit.blessDef || 0}</b></div>` : ''}
+                ${(unit.blessInit || unit.blessActions) ? `<div class="dt-stat-line"><span>Благосл. (Иниц/Ход)</span><b>+${unit.blessInit || 0}${unit.blessActions ? '/+' + unit.blessActions : ''}</b></div>` : ''}
+                ${(unit.curseAtk || unit.curseDef) ? `<div class="dt-stat-line"><span>Прокл. (Атк/Защ)</span><b>−${unit.curseAtk || 0}/−${unit.curseDef || 0}</b></div>` : ''}
+                ${(unit.curseInit || unit.curseActions) ? `<div class="dt-stat-line"><span>Прокл. (Иниц/Ход)</span><b>−${unit.curseInit || 0}${unit.curseActions ? '/−' + unit.curseActions : ''}</b></div>` : ''}
+                ${(unit.name === 'Лич' || unit.name === 'Рыцарь смерти') ? `<div class="dt-stat-line"><span>Проклятие смерти</span><b>Убийца гибнет</b></div>` : (unit.deathCurse > 0 ? `<div class="dt-stat-line"><span>Ответный урон</span><b>${Math.round(unit.deathCurse * 100)}%</b></div>` : '')}
+              </div>
+              ${(displayUnit.ability && ABILITY_LABELS[displayUnit.ability]) ? `<div class="dt-ability-box"><strong>Способность:</strong> ${ABILITY_LABELS[displayUnit.ability].text}</div>` : ''}
+              ${(!unit.dead && unit.hp > 0 && hasEvoNow) ? `<button id="btnQuickEvo" class="btn-medieval evo-ready-btn" type="button" style="padding:5px;font-size:10.5px;">★ Выбрать развитие (${unit.evoPoints})</button>` : ''}
+              <div class="hint-tiny" style="text-align:center;opacity:0.75;font-size:8.5px;margin-top:2px;">Удержание на бойце — развитие</div>
+            </aside>
 
-          <div class="section-bar"><span>Инвентарь отряда</span><span class="hint-tiny" style="text-transform:none;">Нажми — надеть / выпить</span></div>
-          <div class="inv-strip">${invHtml}</div>
+            <section class="dt-right-col">
+              ${inlineEvoMode ? `
+                <div class="dt-evo-panel">
+                  <div class="dt-evo-head">
+                    <span class="dt-evo-title">Развитие: ${unit.name}</span>
+                    <button id="btnInlineEvoClose" class="btn-medieval" type="button" style="padding:3px 9px;font-size:10px;">← Назад</button>
+                  </div>
+                  <div id="dtEvoStage" class="dt-evo-stage">
+                    <svg id="dtEvoSvg" class="dt-evo-svg"></svg>
+                    <div class="dt-evo-row">
+                      <div class="dt-evo-node current ${!previewNext ? 'selected' : ''}" data-evo-node="${curNode.id}">
+                        ${svgIcon(unit.icon)}
+                        <div class="dt-evo-node-name">${unit.name}</div>
+                        <div class="dt-evo-node-role">Текущий · Ур. ${unit.level}</div>
+                      </div>
+                    </div>
+                    ${evoCtx.nextNodes.length ? `
+                      <div class="dt-evo-row">
+                        ${evoCtx.nextNodes.map(n => `
+                          <div class="dt-evo-node ${inlineEvoPreviewNodeId === n.id ? 'selected' : ''}" data-evo-node="${n.id}">
+                            ${svgIcon(n.icon || unit.icon)}
+                            <div class="dt-evo-node-name">${n.name}</div>
+                            <div class="dt-evo-node-role">${n.role || 'Следующий'}</div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : '<div class="hint-tiny" style="text-align:center;">Максимальная ступень ветки</div>'}
+                  </div>
+                  <div class="dt-evo-foot">
+                    <span class="hint-tiny">${(unit.evoPoints || 0) > 0 ? `Очков развития: ${unit.evoPoints}` : 'Нажми на класс, чтобы сравнить статы слева'}</span>
+                    ${(previewNext && (unit.evoPoints || 0) > 0) ? `<button id="btnInlineEvoConfirm" class="btn-medieval evo-ready-btn" type="button" style="padding:5px 11px;font-size:11px;">★ Развить в «${previewNext.name}»</button>` : ''}
+                  </div>
+                </div>
+              ` : `
+              <div class="dt-inv-row">
+                <div class="dt-inv-grid">${invCellsHtml.join('')}</div>
+                <div class="dt-item-desc-box">${descHtml}</div>
+              </div>
 
-          <div class="section-bar">
-            <span>Боевое построение · 2 × 4</span>
-            <button id="btnSwapToggle" class="btn-swap-toggle ${swapMode ? 'active' : ''}" type="button">
-              ${swapMode ? '⇄ Выбери цель' : '⇄ Перестановка'}
-            </button>
+              <div>
+                <div class="dt-form-head">
+                  <span>Состав отряда · 2 × 4</span>
+                  <button id="btnDismissUnit" class="btn-medieval" type="button" style="padding:2px 8px;font-size:9.5px;border-color:#9b3e33;color:#fca5a5;">
+                    ${(unit.dead || unit.hp <= 0) ? 'Похоронить' : 'Выгнать'}
+                  </button>
+                </div>
+                <div class="dt-form-grid">${formHtml}</div>
+              </div>
+              `}
+            </section>
           </div>
-          <div class="formation-grid">${gridHtml}</div>
         `;
 
         const btnQE = document.getElementById('btnQuickEvo');
         if (btnQE) {
           btnQE.addEventListener('click', () => {
-            showTreeView = true;
-            selectedTreeNodeId = getUnitEvoContext(unit).nextNodes[0]?.id || unit.nodeId;
-            renderArmyDrawer();
+            Sound.click();
+            openFocusedEvoModal(unit);
           });
         }
-        // Dismiss unit (keep at least 1 in squad)
-        document.getElementById('btnDismissUnit').addEventListener('click', () => {
+        const _btnDis = document.getElementById('btnDismissUnit');
+        if (_btnDis) _btnDis.addEventListener('click', () => {
+          const isDeadUnit = !!unit.dead || unit.hp <= 0;
           if (getUnitCount() <= 1) {
-            showToast('Нельзя уволить последнего бойца отряда');
+            showToast('Нельзя убрать последнего бойца отряда');
             return;
           }
           const name = unit.name;
-          // Return equipped items to inventory
-          for (const k of ['weapon', 'armor', 'acc1', 'acc2']) {
-            if (unit.equip[k]) state.items.push(unit.equip[k]);
+          const slotToRemove = selectedSlot;
+          Sound.click();
+          openModal(
+            isDeadUnit ? 'Похоронить бойца' : 'Выгнать бойца',
+            isDeadUnit
+              ? `Похоронить павшего бойца «${name}»? Его снаряжение вернётся в инвентарь.`
+              : `Выгнать «${name}» из отряда? Его снаряжение вернётся в инвентарь.`,
+            [
+              {
+                label: isDeadUnit ? 'Похоронить' : 'Выгнать',
+                onClick: () => {
+                  const targetU = state.formation[slotToRemove];
+                  if (!targetU) return;
+                  for (const k of ['weapon', 'armor', 'acc1', 'acc2']) {
+                    if (targetU.equip[k]) state.items.push(targetU.equip[k]);
+                  }
+                  state.formation[slotToRemove] = null;
+                  selectedSlot = state.formation.findIndex(Boolean);
+                  updateHUD();
+                  saveGame();
+                  showToast(isDeadUnit ? `${name} похоронен` : `${name} покинул отряд`);
+                  renderArmyDrawer();
+                }
+              },
+              { label: 'Отмена' }
+            ]
+          );
+        });
+
+
+        // Inline branching evolution overlay handlers + SVG connector lines
+        if (inlineEvoMode) {
+          const btnBackEvo = document.getElementById('btnInlineEvoClose');
+          if (btnBackEvo) {
+            btnBackEvo.addEventListener('click', () => {
+              Sound.click();
+              inlineEvoMode = false;
+              inlineEvoPreviewNodeId = null;
+              renderArmyDrawer();
+            });
           }
-          state.formation[selectedSlot] = null;
-          selectedSlot = state.formation.findIndex(Boolean);
-          Sound.click();
-          updateHUD();
-          saveGame();
-          showToast(`${name} покинул отряд (вещи вернулись в инвентарь)`);
-          renderArmyDrawer();
-        });
+          armyDrawerBody.querySelectorAll('[data-evo-node]').forEach(el => {
+            el.addEventListener('click', () => {
+              Sound.click();
+              inlineEvoPreviewNodeId = el.dataset.evoNode;
+              renderArmyDrawer();
+            });
+          });
+          const btnConf = document.getElementById('btnInlineEvoConfirm');
+          if (btnConf && previewNext) {
+            btnConf.addEventListener('click', () => {
+              Sound.levelUp();
+              inlineEvoMode = false;
+              inlineEvoPreviewNodeId = null;
+              evolveUnitToNode(unit, evoCtx.curTier + 1, previewNext);
+            });
+          }
+          requestAnimationFrame(() => {
+            const stage = document.getElementById('dtEvoStage');
+            const svg = document.getElementById('dtEvoSvg');
+            if (!stage || !svg) return;
+            const sRect = stage.getBoundingClientRect();
+            const curEl = stage.querySelector('.dt-evo-node.current');
+            const nextEls = stage.querySelectorAll('.dt-evo-row:nth-of-type(2) .dt-evo-node');
+            if (!curEl || !nextEls.length) { svg.innerHTML = ''; return; }
+            const cRect = curEl.getBoundingClientRect();
+            const cx = cRect.left + cRect.width / 2 - sRect.left;
+            const cy = cRect.bottom - sRect.top;
+            let lines = '';
+            nextEls.forEach(ne => {
+              const nRect = ne.getBoundingClientRect();
+              const nx = nRect.left + nRect.width / 2 - sRect.left;
+              const ny = nRect.top - sRect.top;
+              const midY = (cy + ny) / 2;
+              lines += `<path d="M${cx},${cy} L${cx},${midY} L${nx},${midY} L${nx},${ny}" fill="none" stroke="#ecd084" stroke-width="2" stroke-linecap="round" opacity="0.88"/>`;
+            });
+            svg.setAttribute('viewBox', `0 0 ${Math.max(1, sRect.width)} ${Math.max(1, sRect.height)}`);
+            svg.innerHTML = lines;
+          });
+        }
 
-        // Open Evolution Tree
-        document.getElementById('btnOpenTree').addEventListener('click', () => {
-          Sound.click();
-          showTreeView = true;
-          selectedTreeNodeId = unit.nodeId;
-          renderArmyDrawer();
-        });
-
-        // Swap toggle
-        document.getElementById('btnSwapToggle').addEventListener('click', () => {
-          Sound.click();
-          swapMode = !swapMode;
-          swapSource = swapMode ? selectedSlot : null;
-          if (swapMode) showToast('Нажми на клетку или другого воина, чтобы поменять местами');
-          renderArmyDrawer();
-        });
-
-        // Double-tap unequip
-        armyDrawerBody.querySelectorAll('[data-unequip-slot]').forEach(el => {
-          const slKey = el.dataset.unequipSlot;
+        // Select / double-tap unequip on equipped slots flanking portrait
+        armyDrawerBody.querySelectorAll('[data-eq-slot]').forEach(el => {
+          const slKey = el.dataset.eqSlot;
           let lastTap = 0;
           el.addEventListener('click', () => {
+            const item = unit.equip[slKey];
+            if (!item) return;
             const now = Date.now();
             if (now - lastTap < 360) {
-              const item = unit.equip[slKey];
-              if (item) {
-                state.items.push(item);
-                unit.equip[slKey] = null;
-                Sound.equip();
-                showToast(`Снято: ${item.name}`);
-                saveGame();
-                renderArmyDrawer();
-              }
+              state.items.push(item);
+              unit.equip[slKey] = null;
+              selectedEquipSlotKey = null;
+              Sound.equip();
+              showToast(`Снято: ${item.name}`);
+              saveGame();
+              renderArmyDrawer();
+              return;
             }
             lastTap = now;
-          });
-        });
-
-        // Equip / use inventory item
-        armyDrawerBody.querySelectorAll('[data-inv-id]').forEach(el => {
-          el.addEventListener('click', () => {
-            const id = el.dataset.invId;
-            const idx = state.items.findIndex(x => x.id === id);
-            if (idx < 0) return;
-            const item = state.items[idx];
-            if (item.consumable) {
-              if (item.healAll) {
-                state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + item.healAll); });
-                showToast(`Свиток исцелил весь отряд (+${item.healAll} HP)`);
-              } else {
-                if (item.heal) unit.hp = Math.min(unit.maxHp, unit.hp + item.heal);
-                if (item.mana) state.mana += item.mana;
-                showToast(`${unit.name}: использовано «${item.name}»`);
-              }
-              state.items.splice(idx, 1);
-              Sound.spell();
-              updateHUD();
-            } else {
-              if (item.allowed && !item.allowed.includes(unit.treeKey)) {
-                Sound.click();
-                showToast(`${unit.name} не может взять «${item.name}»!`);
-                return;
-              }
-              let targetSlot = item.slot;
-              if (item.slot === 'ring' || item.slot === 'amulet') {
-                targetSlot = !unit.equip.acc1 ? 'acc1' : (!unit.equip.acc2 ? 'acc2' : 'acc1');
-              } else if (item.slot === 'relic') {
-                targetSlot = 'acc2';
-              }
-              const prev = unit.equip[targetSlot];
-              unit.equip[targetSlot] = item;
-              state.items.splice(idx, 1);
-              if (prev) state.items.push(prev);
-              Sound.equip();
-              showToast(`Экипировано: ${item.name}`);
-            }
-            saveGame();
+            selectedEquipSlotKey = slKey;
+            selectedInvId = null;
+            Sound.click();
             renderArmyDrawer();
           });
         });
 
-        // Formation cells (tap select, swap mode, and drag-and-drop)
+        // Single tap selects item for description; double tap equips / uses immediately
+        armyDrawerBody.querySelectorAll('[data-inv-select]').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = el.dataset.invSelect;
+            const now = Date.now();
+            if (window._lastInvTapId === id && (now - (window._lastInvTapTime || 0)) < 380) {
+              window._lastInvTapId = null;
+              const idx = state.items.findIndex(x => x.id === id);
+              if (idx < 0) return;
+              const item = state.items[idx];
+              if (item.consumable) {
+                if (item.healAll) {
+                  state.formation.forEach(u => { if (u && !u.dead && u.hp > 0) u.hp = Math.min(u.maxHp, u.hp + item.healAll); });
+                  showToast(`Свиток исцелил живых бойцов (+${item.healAll} HP)`);
+                } else {
+                  if (item.heal && (unit.dead || unit.hp <= 0)) {
+                    showToast('Погибшего нельзя вылечить — воскресите его в церкви');
+                    return;
+                  }
+                  if (item.heal) unit.hp = Math.min(unit.maxHp, unit.hp + item.heal);
+                  if (item.mana) state.mana += item.mana;
+                  showToast(`${unit.name}: использовано «${item.name}»`);
+                }
+                state.items.splice(idx, 1);
+                selectedInvId = null;
+                Sound.spell();
+                updateHUD();
+              } else {
+                if (item.allowed && !item.allowed.includes(unit.treeKey)) {
+                  Sound.click();
+                  showToast(`${unit.name} не может взять «${item.name}»!`);
+                  return;
+                }
+                let targetSlot = item.slot;
+                if (item.slot === 'ring' || item.slot === 'amulet') {
+                  targetSlot = !unit.equip.acc1 ? 'acc1' : (!unit.equip.acc2 ? 'acc2' : 'acc1');
+                } else if (item.slot === 'relic') {
+                  targetSlot = 'acc2';
+                }
+                const prev = unit.equip[targetSlot];
+                unit.equip[targetSlot] = item;
+                state.items.splice(idx, 1);
+                if (prev) state.items.push(prev);
+                selectedEquipSlotKey = targetSlot;
+                selectedInvId = null;
+                Sound.equip();
+                showToast(`Экипировано: ${item.name}`);
+              }
+              saveGame();
+              renderArmyDrawer();
+              return;
+            }
+            window._lastInvTapId = id;
+            window._lastInvTapTime = now;
+            selectedInvId = id;
+            selectedEquipSlotKey = null;
+            Sound.click();
+            renderArmyDrawer();
+          });
+        });
+
+        // Formation cells (tap select, double-tap activates swap mode, and drag-and-drop)
         let dragSrcSlot = null;
         armyDrawerBody.querySelectorAll('[data-slot]').forEach(el => {
           const slotIdx = Number(el.dataset.slot);
-
+          let lpTimer = null;
+          let lpFired = false;
+          const startLp = () => {
+            if (!state.formation[slotIdx]) return;
+            lpFired = false;
+            clearTimeout(lpTimer);
+            lpTimer = setTimeout(() => {
+              lpFired = true;
+              Sound.click();
+              openFocusedEvoModal(state.formation[slotIdx]);
+            }, 480);
+          };
+          const cancelLp = () => { clearTimeout(lpTimer); };
+          el.addEventListener('pointerdown', startLp);
+          el.addEventListener('pointerup', cancelLp);
+          el.addEventListener('pointerleave', cancelLp);
+          el.addEventListener('pointercancel', cancelLp);
           el.addEventListener('click', () => {
+            if (lpFired) { lpFired = false; return; }
+            const now = Date.now();
             Sound.click();
             if (swapMode) {
               if (swapSource === null) {
-                if (state.formation[slotIdx]) {
-                  swapSource = slotIdx;
-                  renderArmyDrawer();
-                }
+                if (state.formation[slotIdx]) { swapSource = slotIdx; renderArmyDrawer(); }
                 return;
               }
               if (swapSource === slotIdx) {
                 swapSource = null;
+                swapMode = false;
                 renderArmyDrawer();
                 return;
               }
@@ -5736,11 +7976,21 @@
               return;
             }
             if (state.formation[slotIdx]) {
+              if (window._lastArmyTapSlot === slotIdx && (now - (window._lastArmyTapTime || 0)) < 380) {
+                window._lastArmyTapSlot = null;
+                swapMode = true;
+                swapSource = slotIdx;
+                showToast('Перестановка: нажмите на клетку цели');
+                renderArmyDrawer();
+                return;
+              }
+              window._lastArmyTapSlot = slotIdx;
+              window._lastArmyTapTime = now;
               selectedSlot = slotIdx;
+              selectedEquipSlotKey = null;
               renderArmyDrawer();
             }
           });
-
           el.addEventListener('dragstart', () => { dragSrcSlot = slotIdx; });
           el.addEventListener('dragover', (e) => e.preventDefault());
           el.addEventListener('drop', (e) => {
@@ -5750,8 +8000,8 @@
             state.formation[dragSrcSlot] = state.formation[slotIdx];
             state.formation[slotIdx] = tmp;
             selectedSlot = slotIdx;
-            dragSrcSlot = null;
             Sound.equip();
+            showToast('Бойцы переставлены');
             saveGame();
             renderArmyDrawer();
           });
@@ -6510,10 +8760,19 @@
           wCtx.roundRect(wx - tw / 2 - 5, ly - 7, tw + 10, 14, 4);
           wCtx.fill();
           wCtx.stroke();
-          wCtx.fillStyle = p.captured ? '#bbf7d0' : '#f3e6c9';
+          wCtx.fillStyle = p.ownerFaction === 'player' || p.captured ? '#bbf7d0' : '#f3e6c9';
           wCtx.textAlign = 'center';
           wCtx.textBaseline = 'middle';
           wCtx.fillText(p.name, wx, ly);
+          if (hasGarrisonSupport(p)) {
+            wCtx.fillStyle = getFactionColor(p.ownerFaction);
+            wCtx.strokeStyle = '#1a120b';
+            wCtx.lineWidth = 1;
+            wCtx.beginPath();
+            wCtx.arc(wx - tw / 2 - 5, ly, 3.6, 0, Math.PI * 2);
+            wCtx.fill();
+            wCtx.stroke();
+          }
 
           const hasQuest = hasActiveQuestOnPoi(p.id);
           // Uncollected tribute coin badge above villages
@@ -7088,16 +9347,20 @@
         for (const a of actors) {
           if (!a.defeated) continue;
           if (absHour >= (a.respawnAtAbsHour || 0)) {
-            const home = state.pois.find(p => p.id === a.homeId);
-            const stillOwned = home && (!home.ownerFaction || home.ownerFaction === a.faction);
-            if (stillOwned) {
+            const home = state.pois.find(p => p.id === a.homeId) || state.pois.find(p => p.ownerFaction === a.faction) || state.pois[0];
+            if (home) {
               const sp = a.waterOnly
                 ? { x: 19, y: 28 }
                 : (home.entrance || { x: home.x, y: home.y });
               a.x = sp.x; a.y = sp.y; a.renderX = sp.x; a.renderY = sp.y;
-              a.power = Math.max(25, Math.round(a.maxPower * 0.35)); // minimal army on respawn!
+              a.power = Math.max(25, Math.round(a.maxPower * 0.4));
               a.defeated = false;
-              showToast(`${a.name} вернулся у «${home.name}» с малым отрядом.`);
+              if (home.ownerFaction && home.ownerFaction !== a.faction) {
+                a.travelGoal = home.entrance ? { ...home.entrance } : { x: home.x, y: home.y };
+                showToast(`${a.name} вернулся, чтобы отбить «${home.name}»!`);
+              } else {
+                showToast(`${a.name} вернулся у «${home.name}» с малым отрядом.`);
+              }
             }
           }
         }
@@ -7131,6 +9394,7 @@
             if (d <= 6) {
               // Non-story AI never chases/attacks protected story characters!
               if (b.isStory && !a.isStory) continue;
+              if (a.faction === 'undead' && (b.faction === 'bandit' || b.faction === 'pirate') && Math.random() < 0.9) continue;
               if (a.power > b.power * 1.05 && d < dWeak) { dWeak = d; targetWeak = b; }
               else if (b.power > a.power * 1.05 && d < dStrong) { dStrong = d; targetStrong = b; }
             }
@@ -7174,18 +9438,46 @@
             );
             pick = candidates[0];
           } else {
-            // Land & amphibious AI: 70% prefer own holdings/nearby villages, 30% travel to foreign lands!
             if (!a.travelGoal || Math.hypot(a.x - a.travelGoal.x, a.y - a.travelGoal.y) <= 1.5 || Math.random() < 0.08) {
               const home = state.pois.find(p => p.id === a.homeId);
+              const ownHoldings = state.pois.filter(p => hasGarrisonSupport(p) && p.ownerFaction === a.faction && !p.waterTiles);
               const villages = state.pois.filter(p => p.kind === 'village');
-              const foreignPois = state.pois.filter(p => p.ownerFaction && p.ownerFaction !== a.faction && !p.waterTiles);
+              const ownVillages = (home && Array.isArray(home.villageIds) && home.villageIds.length)
+                ? villages.filter(v => home.villageIds.includes(v.id))
+                : villages;
+              const churches = state.pois.filter(p => p.kind === 'church' || p.kind === 'monastery');
+              const markets = state.pois.filter(p => p.kind === 'market');
+              const taverns = state.pois.filter(p => p.kind === 'tavern');
+              const altars = state.pois.filter(p => p.kind === 'altar');
+              const ruins = state.pois.filter(p => p.kind === 'ruins');
+              const towers = state.pois.filter(p => p.kind === 'tower' || p.kind === 'bandit_tower');
+              const foreignPois = state.pois.filter(p => hasGarrisonSupport(p) && p.ownerFaction && p.ownerFaction !== a.faction && !p.waterTiles);
+
+              const pickRand = (arr) => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
               let goalPoi = home;
               const r = Math.random();
-              if (r < 0.30 && foreignPois.length) {
-                goalPoi = foreignPois[Math.floor(Math.random() * foreignPois.length)];
-              } else if (r < 0.68 && villages.length) {
-                goalPoi = villages[Math.floor(Math.random() * villages.length)];
+
+              if (home && home.ownerFaction && home.ownerFaction !== a.faction && r < 0.55) {
+                goalPoi = home;
+              } else if (a.faction === 'feudal_blue' || a.faction === 'feudal_red') {
+                if (r < 0.30 && ownHoldings.length) goalPoi = pickRand(ownHoldings);
+                else if (r < 0.55 && ownVillages.length) goalPoi = pickRand(ownVillages);
+                else if (r < 0.70 && churches.length) goalPoi = pickRand(churches);
+                else if (r < 0.80 && markets.length) goalPoi = pickRand(markets);
+                else if (foreignPois.length) goalPoi = pickRand(foreignPois);
+              } else if (a.faction === 'bandit' || a.faction === 'pirate') {
+                if (r < 0.25 && ownHoldings.length) goalPoi = pickRand(ownHoldings);
+                else if (r < 0.45 && taverns.length) goalPoi = pickRand(taverns);
+                else if (r < 0.62 && villages.length) goalPoi = pickRand(villages);
+                else if (r < 0.67 && churches.length) goalPoi = pickRand(churches);
+                else if (foreignPois.length) goalPoi = pickRand(foreignPois);
+              } else if (a.faction === 'undead') {
+                if (r < 0.38 && ruins.length) goalPoi = pickRand(ruins);
+                else if (r < 0.66 && altars.length) goalPoi = pickRand(altars);
+                else if (r < 0.88 && villages.length) goalPoi = pickRand(villages);
+                else if (towers.length) goalPoi = pickRand(towers);
               }
+
               if (goalPoi) {
                 a.travelGoal = goalPoi.entrance ? { ...goalPoi.entrance } : { x: goalPoi.x, y: goalPoi.y };
               }
@@ -7216,6 +9508,44 @@
           // Shared 12-hour village tribute rule (undead do NOT collect!)
           const poi = findPoiAt(a.x, a.y);
           if (poi) { aiTryBuyItem(a, poi); aiRecruitOrUpgrade(a, false); }
+          if (poi && hasGarrisonSupport(poi) && !a.isStory && !a.waterOnly && a.faction !== 'player' && poi.ownerFaction !== a.faction) {
+            const gar = ensurePoiGarrison(poi);
+            const gPow = getGarrisonPower(poi);
+            const wasPlayer = poi.ownerFaction === 'player';
+            const inc = getHoldingIncome(poi);
+            if (gPow <= 0) {
+              poi.ownerFaction = a.faction;
+              poi.captured = false;
+              poi.garrisonInit = true;
+              poi.garrison = [buildTieredUnit(a.faction, 'weak')];
+              if (wasPlayer) {
+                state.dailyIncome = Math.max(0, state.dailyIncome - inc);
+                showToast(`ВНИМАНИЕ! «${poi.name}» захвачено отрядом ${a.name}! Доход −${inc}/день.`);
+              } else {
+                showToast(`${a.name} занял владение «${poi.name}».`);
+              }
+            } else if (Math.random() < 0.35) {
+              if (a.power >= gPow * 1.05) {
+                a.power = Math.max(25, a.power - Math.round(gPow * 0.45));
+                poi.ownerFaction = a.faction;
+                poi.captured = false;
+                poi.garrisonInit = true;
+                poi.garrison = [buildTieredUnit(a.faction, 'weak')];
+                if (wasPlayer) {
+                  state.dailyIncome = Math.max(0, state.dailyIncome - inc);
+                  showToast(`ПОТЕРЯ! ${a.name} разбил гарнизон и захватил «${poi.name}»! Доход −${inc}/день.`);
+                } else {
+                  showToast(`${a.name} захватил «${poi.name}»!`);
+                }
+              } else {
+                if (wasPlayer) {
+                  showToast(`Гарнизон «${poi.name}» отбил атаку отряда ${a.name}!`);
+                }
+                a.defeated = true;
+                a.respawnAtAbsHour = absHour + 12;
+              }
+            }
+          }
           if (poi && poi.kind === 'village' && (a.faction.startsWith('feudal') || a.faction === 'bandit')) {
             const elapsed = absHour - (poi.lastTributeAbsHour ?? -24);
             if (elapsed >= 12) {
@@ -7233,6 +9563,9 @@
           for (let j = i + 1; j < actors.length; j++) {
             const b = actors[j];
             if (b.defeated || b.faction === a.faction) continue;
+            if ((a.faction === 'undead' && (b.faction === 'bandit' || b.faction === 'pirate')) || (b.faction === 'undead' && (a.faction === 'bandit' || a.faction === 'pirate'))) {
+              if (Math.random() < 0.88) continue;
+            }
             if (Math.hypot(a.x - b.x, a.y - b.y) <= 1.2) {
               // 10% chance undead or feudal lord casts a spell before attacking!
               if ((a.faction === 'undead' || a.faction.startsWith('feudal')) && Math.random() < 0.10) {
@@ -7337,8 +9670,17 @@
                 state.hero.moving = false;
                 setInfoText('Цель скрылась или повержена.');
               } else {
-                const distA = Math.hypot(targetA.x - state.hero.x, targetA.y - state.hero.y);
-                if (distA <= 1.6) {
+                if (!isTileExplored(targetA.x, targetA.y)) {
+                  state.hero.followActorId = null;
+                  state.hero.path = [];
+                  state.hero.moving = false;
+                  state.hero.selectedTarget = null;
+                  state.hero.selectedActorId = null;
+                  setInfoText(`«${targetA.name}» скрылся в тумане войны. Преследование отменено.`);
+                  showToast(`Цель скрылась в тумане войны — ход остановлен`);
+                } else {
+                  const distA = Math.hypot(targetA.x - state.hero.x, targetA.y - state.hero.y);
+                  if (distA <= 1.6) {
                   state.hero.followActorId = null;
                   state.hero.path = [];
                   state.hero.moving = false;
@@ -7356,13 +9698,24 @@
                   } else {
                     startBattle(targetA);
                   }
-                } else {
-                  const newP = findPath(state.hero.x, state.hero.y, targetA.x, targetA.y);
-                  if (newP.length) state.hero.path = newP;
-                  else {
-                    state.hero.followActorId = null;
-                    state.hero.moving = false;
-                    showToast(`Путь к «${targetA.name}» перекрыт`);
+                  } else {
+                    const newP = findPath(state.hero.x, state.hero.y, targetA.x, targetA.y);
+                    if (!newP.length) {
+                      state.hero.followActorId = null;
+                      state.hero.path = [];
+                      state.hero.moving = false;
+                      showToast(`Путь к «${targetA.name}» перекрыт`);
+                    } else if (isPathBlockedByFog(newP)) {
+                      state.hero.followActorId = null;
+                      state.hero.path = [];
+                      state.hero.moving = false;
+                      state.hero.selectedTarget = null;
+                      state.hero.selectedActorId = null;
+                      setInfoText(`Путь до «${targetA.name}» ушёл в туман войны. Преследование отменено.`);
+                      showToast(`Путь перекрыт туманом войны — ход остановлен`);
+                    } else {
+                      state.hero.path = newP;
+                    }
                   }
                 }
               }
@@ -7437,6 +9790,18 @@
                 longPressFired = true;
                 Sound.click();
                 openActorArmyDrawer(actor);
+              } else {
+                const poi = findPoiAt(t.x, t.y);
+                if (poi && hasGarrisonSupport(poi)) {
+                  longPressFired = true;
+                  Sound.click();
+                  const garActor = buildPoiInspectActor(poi);
+                  if (!garActor.roster.length) {
+                    showToast(`Гарнизон «${poi.name}» пуст.`);
+                  } else {
+                    openActorArmyDrawer(garActor);
+                  }
+                }
               }
             }
           }, 450);
@@ -7556,6 +9921,19 @@
         // Check if user tapped an AI actor
         const tappedActor = (state.actors || []).find(a => !a.defeated && Math.hypot(a.renderX - tile.x, a.renderY - tile.y) <= 1.25);
 
+        // If hero is already standing in a building and player taps ANY tile of that same building -> open building tab directly without walking
+        const heroPoi = findPoiAt(state.hero.x, state.hero.y);
+        if (poi && heroPoi && poi.id === heroPoi.id && !tappedActor) {
+          state.hero.selectedActorId = null;
+          state.hero.selectedTarget = null;
+          state.hero.path = [];
+          state.hero.moving = false;
+          state.hero.followActorId = null;
+          Sound.click();
+          checkPoiArrival(poi.x, poi.y);
+          return;
+        }
+
         // 2nd tap on the ALREADY selected actor -> immediately pursue!
         if (tappedActor && state.hero.selectedActorId === tappedActor.id) {
           state.hero.selectedActorId = null;
@@ -7582,7 +9960,23 @@
 
         // 1st tap on an AI actor -> preview route to them & wait for 2nd tap to pursue
         if (tappedActor) {
+          if (!isTileExplored(tappedActor.x, tappedActor.y)) {
+            state.hero.selectedActorId = null;
+            state.hero.selectedTarget = null;
+            state.hero.path = [];
+            setInfoText(`${tappedActor.name} скрыт в тумане войны — преследование невозможно.`);
+            showToast('Цель в тумане войны');
+            return;
+          }
           const pathToActor = findPath(state.hero.x, state.hero.y, tappedActor.x, tappedActor.y);
+          if (isPathBlockedByFog(pathToActor)) {
+            state.hero.selectedActorId = null;
+            state.hero.selectedTarget = null;
+            state.hero.path = [];
+            setInfoText(`Путь к «${tappedActor.name}» перекрыт туманом войны — преследование невозможно.`);
+            showToast('Путь перекрыт туманом войны');
+            return;
+          }
           state.hero.moving = false;
           state.hero.followActorId = null;
           state.hero.selectedActorId = tappedActor.id;
