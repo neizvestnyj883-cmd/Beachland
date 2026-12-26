@@ -2914,10 +2914,10 @@
         { tplId: 'oak_staff', name: 'Дубовый посох', slot: 'weapon', icon: 'staff', statText: '+5 Атк · +2 Защ', atk: 5, def: 2, price: 80, rarity: 'common', allowed: MAGIC, shop: 'market' },
         { tplId: 'storm_staff', name: 'Посох бури', slot: 'weapon', icon: 'staff', statText: '+10 Атк · +6 Маг.защ.', atk: 10, defMagic: 6, init: 2, price: 195, rarity: 'rare', allowed: MAGIC, shop: 'market' },
         // Armor
-        { tplId: 'chainmail', name: 'Кольчуга', slot: 'armor', icon: 'armor', statText: '+5 Защ', def: 5, price: 85, rarity: 'common', allowed: HEAVY_ARMOR, shop: 'market' },
-        { tplId: 'helm', name: 'Шлем', slot: 'armor', icon: 'helm', statText: '+3 Защ', def: 3, price: 50, rarity: 'common', allowed: HEAVY_ARMOR, shop: 'market' },
+        { tplId: 'chainmail', name: 'Кольчуга', slot: 'armor', icon: 'armor', statText: '+5 Защ', def: 5, price: 85, rarity: 'common', allowed: ALL_UNITS, shop: 'market' },
+        { tplId: 'helm', name: 'Шлем', slot: 'armor', icon: 'helm', statText: '+3 Защ', def: 3, price: 50, rarity: 'common', allowed: ALL_UNITS, shop: 'market' },
         { tplId: 'plate_armor', name: 'Рыцарские латы', slot: 'armor', icon: 'armor', statText: '+8 Рук · +7 Стр.защ.', def: 10, defMelee: 8, defRanged: 7, price: 190, rarity: 'rare', allowed: HEAVY_ARMOR, shop: 'market' },
-        { tplId: 'leather_armor', name: 'Кожаный доспех', slot: 'armor', icon: 'armor', statText: '+4 Защ · +1 Скр', def: 4, spd: 1, price: 70, rarity: 'common', allowed: LIGHT_ARMOR, shop: 'market' },
+        { tplId: 'leather_armor', name: 'Кожаный доспех', slot: 'armor', icon: 'armor', statText: '+4 Защ · +1 Скр', def: 4, spd: 1, price: 70, rarity: 'common', allowed: ALL_UNITS, shop: 'market' },
         { tplId: 'novice_robe', name: 'Мантия послушника', slot: 'armor', icon: 'mage', statText: '+4 Защ · +2 Атк', def: 4, atk: 2, price: 95, rarity: 'uncommon', allowed: MAGIC, shop: 'market' },
         // Accessories (all units)
         { tplId: 'ring_str', name: 'Кольцо силы', slot: 'ring', icon: 'ring', statText: '+3 Атк · +2 Защ', atk: 3, def: 2, price: 110, rarity: 'uncommon', allowed: ALL_UNITS, shop: 'market' },
@@ -2935,7 +2935,13 @@
         { tplId: 'saint_cross', name: 'Крест святого', slot: 'relic', icon: 'cross', statText: '+4 Атк · +8 Маг.защ.', atk: 4, def: 4, defMagic: 8, price: 220, rarity: 'holy', allowed: ALL_UNITS, shop: 'church' },
         { tplId: 'holy_grail', name: 'Священный грааль', slot: 'relic', icon: 'grail', statText: '+6 Атк · +6 Все защ · +4 Ин', atk: 6, def: 6, defMelee: 6, defRanged: 6, defMagic: 6, init: 4, price: 380, rarity: 'holy', allowed: ALL_UNITS, shop: 'church' },
         { tplId: 'holy_water', name: 'Святая вода', slot: 'item', icon: 'potion', statText: '+60 HP · +10 маны', heal: 60, mana: 10, consumable: true, price: 110, rarity: 'holy', allowed: ALL_UNITS, shop: 'church' },
-        { tplId: 'heal_scroll', name: 'Свиток исцеления', slot: 'item', icon: 'scrollItem', statText: '+30 HP отряду', healAll: 30, consumable: true, price: 150, rarity: 'holy', allowed: ALL_UNITS, shop: 'church' }
+        { tplId: 'heal_scroll', name: 'Свиток исцеления', slot: 'item', icon: 'scrollItem', statText: '+30 HP отряду', healAll: 30, consumable: true, price: 150, rarity: 'holy', allowed: ALL_UNITS, shop: 'church' },
+        { tplId: 'church_heal_pot', name: 'Церковное зелье', slot: 'item', icon: 'potion', statText: '+55 HP', heal: 55, consumable: true, price: 55, rarity: 'common', allowed: ALL_UNITS, shop: 'church' },
+        { tplId: 'church_mana_pot', name: 'Освящённый эликсир маны', slot: 'item', icon: 'potion', statText: '+35 маны', mana: 35, consumable: true, price: 80, rarity: 'uncommon', allowed: ALL_UNITS, shop: 'church' },
+        { tplId: 'astral_relic', name: 'Астральная реликвия', slot: 'relic', icon: 'cross', statText: '+3 Атк · +10 Маг.защ · +2 Ин', atk: 3, defMagic: 10, init: 2, price: 245, rarity: 'holy', allowed: ALL_UNITS, shop: 'church' },
+        { tplId: 'arcane_ring', name: 'Перстень волхва', slot: 'ring', icon: 'ring', statText: '+4 Атк · +8 Маг.защ · +2 Ин', atk: 4, defMagic: 8, init: 2, price: 215, rarity: 'rare', allowed: ALL_UNITS, shop: 'market' },
+        { tplId: 'brigandine', name: 'Бригантина', slot: 'armor', icon: 'armor', statText: '+6 Защ · +1 Атк', def: 6, atk: 1, price: 115, rarity: 'uncommon', allowed: ALL_UNITS, shop: 'market' },
+        { tplId: 'mystic_amulet', name: 'Амулет тайного света', slot: 'amulet', icon: 'grail', statText: '+2 Атк · +12 Маг.защ', atk: 2, defMagic: 12, price: 230, rarity: 'rare', allowed: ALL_UNITS, shop: 'church' }
       ];
 
       function cloneCatalogItem(tplId) {
@@ -4048,9 +4054,9 @@
                   rewardGold: 100, rewardMana: 40,
                   rewardItem: { name: 'Серебряный крест', slot: 'acc1', atk: 1, def: 2, magicResist: 0.12, desc: 'Дар епископа. Защищает от тьмы и нежити.' },
                   infoDialogue: [
-                    { speaker: 'Епископ', text: 'Прими этот Серебряный крест и благословение маны. Возвращайся в свой замок — скоро могут прийти важные вести.' }
+                    { speaker: 'Епископ', text: 'Прими этот Серебряный крест и благословение маны. Возвращайся в свой замок — скоро придут срочные вести об алтаре и некроманте.' }
                   ],
-                  unlocks: ['s_msg_king1']
+                  unlocks: ['s_msg_bishop2']
                 }
               ],
               dialogue: []
@@ -4076,28 +4082,28 @@
                   title: 'Явиться к королю в столицу Вальдгорн',
                   poiId: 'city_capital',
                   infoDialogue: [
-                    { speaker: 'Король', text: 'Феодалы грызутся друг с другом, но твой отряд пока слаб для большой войны. Очисти для начала мост от двух шаек бандитов!' }
+                    { speaker: 'Король', text: 'Феодалы грызутся друг с другом, но сперва помоги мне с тайным делом: отправляйся к «Руинам старого аббатства», забери важный свиток секретаря и доставь его мне!' }
                   ],
-                  unlocks: ['s_king_br1', 's_king_br2']
+                  unlocks: ['s_king_ruins_cap']
                 },
                 {
                   id: 's_king_br1', kind: 'goal', received: false, completed: false,
                   title: 'Разбить бандитов у моста (1/2)',
                   targetActorId: 'q_bandit_br1',
-                  unlocks: ['s_king_ruins_task']
+                  unlocks: ['s_king_south_talks']
                 },
                 {
                   id: 's_king_br2', kind: 'goal', received: false, completed: false,
                   title: 'Разбить бандитов у моста (2/2)',
                   targetActorId: 'q_bandit_br2',
-                  unlocks: ['s_king_ruins_task']
+                  unlocks: ['s_king_south_talks']
                 },
                 {
-                  id: 's_king_ruins_task', kind: 'goal', received: false, completed: false, requiresAll: ['s_king_br1', 's_king_br2'],
-                  title: 'Получить следующее задание у короля',
+                  id: 's_king_ruins_task', kind: 'goal', received: false, completed: false,
+                  title: 'Получить задание о документе в руинах',
                   poiId: 'city_capital',
                   infoDialogue: [
-                    { speaker: 'Король', text: 'Молодец! Теперь отправляйся к «Руинам старого аббатства» — там когда-то был замок моего секретаря. Отвоюй их и принеси важный свиток.' }
+                    { speaker: 'Король', text: 'Теперь отправляйся к «Руинам старого аббатства» — там когда-то был замок моего секретаря. Отвоюй их и принеси важный свиток.' }
                   ],
                   unlocks: ['s_king_ruins_cap']
                 },
@@ -4118,10 +4124,10 @@
                   poiId: 'city_capital',
                   rewardGold: 250, rewardMana: 20,
                   infoDialogue: [
-                    { speaker: 'Король', text: 'Бесценный документ! Но есть тревожные вести: доходят жалобы на рынок — не все товары в наличии, а цены баснословные. Пойди в свободное время на рынок и узнай у торговца, в чём дело.' },
-                    { speaker: 'Король', text: 'А пока главное поручение: отправляйся в город Остпорт на юге восточного берега и проведи переговоры. Нам нужно точно знать, на чьей они стороне.' }
+                    { speaker: 'Король', text: 'Бесценный документ! Теперь очисти переправу у каменного моста от двух шаек бандитов.' },
+                    { speaker: 'Король', text: 'И в свободное время загляни на рынок — доходят жалобы, что товары пропали, а цены баснословные.' }
                   ],
-                  unlocks: ['s_king_market_check', 's_king_south_talks']
+                  unlocks: ['s_king_br1', 's_king_br2', 's_king_market_check']
                 },
                 {
                   id: 's_king_market_check', kind: 'goal', received: false, completed: false,
@@ -4142,7 +4148,7 @@
                   ]
                 },
                 {
-                  id: 's_king_south_talks', kind: 'goal', received: false, completed: false,
+                  id: 's_king_south_talks', kind: 'goal', received: false, completed: false, requiresAll: ['s_king_br1', 's_king_br2'],
                   title: 'Переговоры в городе Остпорт (на юге)',
                   poiId: 'city_east_trade',
                   infoDialogue: [
@@ -4179,7 +4185,7 @@
                   rewardGold: 350, rewardMana: 30,
                   rewardItem: { name: 'Перстень наместника', slot: 'acc1', atk: 2, def: 3, init: 1, desc: 'Королевская награда за спасение восточных земель от дезертиров.' },
                   infoDialogue: [
-                    { speaker: 'Король', text: 'Прекрасная работа! Без главарей бандиты в той зоне разбежались. Теперь ступай в южный город Остпорт и узнай, какая помощь им ещё требуется.' }
+                    { speaker: 'Король', text: 'Прекрасная работа! Без главарей бандиты в той зоне разбежались. Теперь у меня есть важное поручение о потерянном документе в руинах.' }
                   ],
                   unlocks: ['s_king_final_aid']
                 },
@@ -4349,7 +4355,7 @@
                   infoDialogue: [
                     { speaker: 'Епископ', text: 'Тьма отступила от наших земель! Да хранит тебя Свет. Отправляйся в свой замок — король наверняка ищет тебя.' }
                   ],
-                  unlocks: ['s_msg_king_final']
+                  unlocks: ['s_msg_king1']
                 }
               ],
               dialogue: []
@@ -4467,7 +4473,7 @@
         };
       }
 
-      const SAVE_KEY = 'vremena_razdora_v40';
+      const SAVE_KEY = 'vremena_razdora_v42';
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -4895,6 +4901,19 @@
 
       function getHoldingIncome(poi) {
         if (!poi) return 0;
+        if (poi.kind === 'ruins' || poi.kind === 'altar') return 0;
+        if (poi.kind === 'castle' || poi.kind === 'fortress') {
+          const base = (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) ? poi.dailyIncome * 2 : 100;
+          return Math.max(100, base);
+        }
+        if (poi.kind === 'castle_port') {
+          const base = (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) ? poi.dailyIncome * 2 : 110;
+          return Math.max(110, base);
+        }
+        if (poi.kind === 'city') {
+          const base = (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) ? poi.dailyIncome * 2 : 140;
+          return Math.max(140, base);
+        }
         if (poi.kind === 'mill' || poi.kind === 'mine') {
           if (typeof poi.incomeBonus === 'number' && poi.incomeBonus > 0) return poi.incomeBonus * 4;
           if (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) return poi.dailyIncome * 4;
@@ -4902,17 +4921,11 @@
         if (typeof poi.incomeBonus === 'number' && poi.incomeBonus > 0) return poi.incomeBonus * 2;
         if (typeof poi.dailyIncome === 'number' && poi.dailyIncome > 0) return poi.dailyIncome * 2;
         switch (poi.kind) {
-          case 'city': return 120;
-          case 'castle_port': return 90;
-          case 'castle': return 70;
-          case 'fortress': return 60;
           case 'mine': return 100;
-          case 'altar': return 50;
           case 'bandit_tower': return 50;
           case 'tower': return 40;
           case 'garrison': return 40;
           case 'mill': return 60;
-          case 'ruins': return 60;
           default: return 0;
         }
       }
@@ -4982,7 +4995,10 @@
         const ownerPow = ownerActor ? (ownerActor.power || 100) : 95;
         let grp = 'weak';
         let count = 3;
-        if (poi.kind === 'city' || poi.kind === 'castle_port' || poi.kind === 'castle' || poi.kind === 'fortress') {
+        if (poi.kind === 'city') {
+          grp = 'strong';
+          count = 8;
+        } else if (poi.kind === 'castle_port' || poi.kind === 'castle' || poi.kind === 'fortress') {
           grp = ownerPow >= 130 ? 'strong' : 'medium';
           count = ownerPow >= 130 ? 6 : 5;
         } else if (poi.kind === 'bandit_tower' || poi.kind === 'altar') {
@@ -6078,7 +6094,7 @@
                 });
                 slot.appendChild(rBtn);
               } else if (missing > 0) {
-                const hCost = isFreeHeal ? 0 : Math.max(5, Math.round(missing * 0.6));
+                const hCost = isFreeHeal ? 0 : Math.max(2, missing * 2);
                 const hBtn = document.createElement('button');
                 hBtn.type = 'button';
                 hBtn.className = 'gar-slot-action';
@@ -6205,6 +6221,7 @@
         };
 
         const getResurrectCost = (u) => {
+          if (u) return Math.max(10, Math.round((u.maxHp || 50) * 10));
           let basePrice = 0;
           for (const pool of Object.values(RECRUIT_POOL)) {
             const hit = pool.find(p => p.nodeId === u.nodeId || p.name === u.name);
@@ -6226,7 +6243,7 @@
           const woundedUnits = aliveUnits.filter(u => u.hp < u.maxHp);
           const totalMissingHp = woundedUnits.reduce((acc, u) => acc + (u.maxHp - u.hp), 0);
           const isFreeChurch = (poi.kind === 'church' || poi.kind === 'monastery');
-          const healCost = isFreeChurch ? 0 : (woundedUnits.length ? Math.max(10, Math.round(totalMissingHp * 0.6)) : 0);
+          const healCost = isFreeChurch ? 0 : (woundedUnits.length ? Math.max(2, totalMissingHp * 2) : 0);
 
           const box = document.createElement('div');
           box.className = 'bldg-info-box';
@@ -6837,7 +6854,7 @@
       }
 
       const ABILITY_LABELS = {
-        longWeapon: { text: 'Длинное оружие (Защ. ×3)', cls: '' },
+        longWeapon: { text: 'Длинное оружие (Защ. ×3 в 1-й раунд)', cls: '' },
         pierce: { text: 'Проникающий удар (Защ. цели = 0)', cls: '' },
         garrison: { text: 'Гарнизон (+70% защ. в строении)', cls: 'pos' },
         healBless: { text: 'Лекарское умение', cls: 'grn' },
@@ -6970,6 +6987,18 @@
             defMagic += it.defMagic || 0;
             init += it.init || 0;
             acc += it.acc || 0;
+          }
+        }
+        const nowAbsBuff = (state.day - 1) * 24 + state.hour;
+        if (Array.isArray(state.activeBuffs)) {
+          for (const bf of state.activeBuffs) {
+            if (bf && bf.expiresAtAbsHour > nowAbsBuff) {
+              atk += (bf.bonusAtk || 0);
+              def += (bf.bonusDef || 0);
+              defMelee += (bf.bonusDef || 0);
+              defRanged += (bf.bonusDef || 0);
+              init += (bf.bonusInit || 0);
+            }
           }
         }
         return { atk, def, defMelee, defRanged, defMagic, init, acc: Math.min(99, acc), hp: u.hp, maxHp: u.maxHp, spd, xp: u.xp, maxXp: u.maxXp };
@@ -7598,11 +7627,13 @@
         if (!battle) return;
         const alive = allLivingBattleUnits();
         const atkSide = battle.attackerSide || 'ally';
+        const effInit = (u) => (u.init || 10) * (u.side === atkSide ? 1.2 : 1);
         alive.sort((a, b) => {
           const aBarrage = a.ability === 'splash' && b.init <= 35;
           const bBarrage = b.ability === 'splash' && a.init <= 35;
           if (aBarrage !== bBarrage) return aBarrage ? -1 : 1;
-          if (b.init !== a.init) return b.init - a.init;
+          const bi = effInit(b), ai = effInit(a);
+          if (bi !== ai) return bi - ai;
           return a.side === atkSide ? -1 : (b.side === atkSide ? 1 : 0);
         });
         battle.order = alive.map(u => u.uid);
@@ -7795,7 +7826,7 @@
         let rawDef = !isPhys ? 0
           : (attacker.atkType === 'ranged' ? (defender.defRanged || 0) : (defender.defMelee || 0));
         // LONG_WEAPON (Стражник, Алебардист, Гвардеец): Защита * 3 против физ. атак!
-        if (isPhys && defender.ability === 'longWeapon') rawDef *= 3;
+        if (isPhys && defender.ability === 'longWeapon' && battle.round === 1) rawDef *= 3;
         // GARRISON: +70% защиты союзникам при обороне строения
         const defFriends = defender.side === 'ally' ? battle.allies : battle.enemies;
         const hasGarrison = defFriends.some(f => f && f.ability === 'garrison');
@@ -8801,12 +8832,13 @@
         // Select / double-tap unequip on equipped slots flanking portrait
         armyDrawerBody.querySelectorAll('[data-eq-slot]').forEach(el => {
           const slKey = el.dataset.eqSlot;
-          let lastTap = 0;
           el.addEventListener('click', () => {
             const item = unit.equip[slKey];
             if (!item) return;
             const now = Date.now();
-            if (now - lastTap < 360) {
+            if (window._lastEqTapKey === slKey && (now - (window._lastEqTapTime || 0)) < 420) {
+              window._lastEqTapKey = null;
+              window._lastEqTapTime = 0;
               state.items.push(item);
               unit.equip[slKey] = null;
               selectedEquipSlotKey = null;
@@ -8816,7 +8848,8 @@
               renderArmyDrawer();
               return;
             }
-            lastTap = now;
+            window._lastEqTapKey = slKey;
+            window._lastEqTapTime = now;
             selectedEquipSlotKey = slKey;
             selectedInvId = null;
             Sound.click();
@@ -9238,16 +9271,18 @@
             } else {
               state.mana -= sp.cost; state.periodStats.manaOut += sp.cost;
               Sound.spell();
-              advanceHours(sp.castHours, true);
-              const exp = (state.day - 1) * 24 + state.hour + sp.durationHours;
-              if (sp.healAll) state.formation.forEach(u => { if (u) u.hp = Math.min(u.maxHp, u.hp + sp.healAll); });
+              advanceHours(sp.castHours || 1, false);
+              const exp = (state.day - 1) * 24 + state.hour + (sp.durationHours || 12);
+              if (sp.healAll) state.formation.forEach(u => { if (u && !u.dead) u.hp = Math.min(u.maxHp, u.hp + sp.healAll); });
               if (!Array.isArray(state.activeBuffs)) state.activeBuffs = [];
-              state.activeBuffs.push({ name: sp.name, bonusAtk: sp.bonusAtk || 0, bonusDef: sp.bonusDef || 0, expiresAtAbsHour: exp });
-              spellAnims.push({ x: state.hero.renderX, y: state.hero.renderY, color: '#7ee081', kind: 'ring', t: 0, dur: 1.0 });
+              state.activeBuffs = state.activeBuffs.filter(b => b && b.expiresAtAbsHour > ((state.day - 1) * 24 + state.hour) && b.name !== sp.name);
+              state.activeBuffs.push({ name: sp.name, bonusAtk: sp.bonusAtk || 0, bonusDef: sp.bonusDef || 0, bonusInit: sp.bonusInit || 0, expiresAtAbsHour: exp });
+              spellAnims.push({ x: state.hero.renderX, y: state.hero.renderY, color: '#fde047', kind: 'ring', t: 0, dur: 1.35 });
+              spellAnims.push({ x: state.hero.renderX, y: state.hero.renderY, color: '#86efac', kind: 'ring', t: 0, dur: 1.65 });
               showToast(`«${sp.name}» наложено на отряд (${sp.durationHours} ч.)`);
               updateHUD();
               saveGame();
-              renderSpellsDrawer();
+              closeAllDrawers();
             }
           });
         }
@@ -9263,7 +9298,7 @@
 
       // ---------- DRAWING THE ISOMETRIC WORLD ----------
       function resizeCanvases() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         const w = mapStage.clientWidth;
         const h = mapStage.clientHeight;
         const targetW = Math.max(1, Math.floor(w * dpr));
@@ -9287,7 +9322,7 @@
       }
 
       function drawWorld(timeMs) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         const vw = mapStage.clientWidth;
         const vh = mapStage.clientHeight;
         const targetW = Math.max(1, Math.floor(vw * dpr));
@@ -10333,6 +10368,13 @@
         const actors = state.actors || [];
         const absHour = (state.day - 1) * 24 + state.hour;
 
+        // Regenerate AI roster HP (+10% every 12h) & heal at friendly castles/churches/monasteries/cities
+        if (absHour > 0 && absHour % 12 === 0) {
+          for (const a of actors) {
+            if (a.defeated || !Array.isArray(a.roster)) continue;
+            a.roster.forEach(u => { if (u && u.hp > 0 && u.hp < (u.maxHp || u.hp)) u.hp = Math.min(u.maxHp || u.hp, u.hp + Math.max(1, Math.round((u.maxHp || u.hp) * 0.1))); });
+          }
+        }
         // Grow AI garrisons gradually over time, capped by owner's power
         if (absHour > 0 && absHour % 12 === 0) {
           for (const p of (state.pois || [])) {
@@ -10410,7 +10452,8 @@
 
           let candidates = dirs
             .map(([dx, dy]) => ({ x: a.x + dx, y: a.y + dy }))
-            .filter(p => actorCanEnter(a, p.x, p.y));
+            .filter(p => actorCanEnter(a, p.x, p.y))
+            .filter(p => !actors.some(other => other.id !== a.id && !other.defeated && other.x === p.x && other.y === p.y && other.faction === a.faction));
           if (!candidates.length) continue;
 
           let pick = candidates[Math.floor(Math.random() * candidates.length)];
@@ -10774,8 +10817,15 @@
 
         updateActorsVisual(dt);
         for (let i = spellAnims.length - 1; i >= 0; i--) { spellAnims[i].t += dt; if (spellAnims[i].t >= spellAnims[i].dur) spellAnims.splice(i, 1); }
-        drawWorld(ts);
-        drawMinimap();
+        const uiCoveringMap = Boolean(openDrawer && openDrawer !== 'map') || modalBackdrop.classList.contains('open') || Boolean(document.getElementById('dtInspectCard'));
+        const isActiveMotion = state.hero.moving || spellAnims.length > 0 || Math.abs(cam.targetX - cam.x) > 0.5 || Math.abs(cam.targetY - cam.y) > 0.5;
+        if (!uiCoveringMap) {
+          if (isActiveMotion || (ts - (tick._lastDrawTs || 0)) >= 220) {
+            tick._lastDrawTs = ts;
+            drawWorld(ts);
+            if (isActiveMotion) drawMinimap();
+          }
+        }
         requestAnimationFrame(tick);
       }
 
